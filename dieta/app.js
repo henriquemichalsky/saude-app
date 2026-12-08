@@ -1,0 +1,481 @@
+import { lerConexao, conectar, sair, criarStore } from "../lib/conexao.js";
+import { ConflitoErro, SemConexaoErro, AuthErro } from "../lib/storage.js";
+import { registrarSW } from "../lib/pwa.js";
+import { Dieta, OPS, mensagemCommit } from "./servico.js";
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const fmt = (x, d = 0) => x == null ? "?" : Number(x).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const parseNum = (s) => { const v = parseFloat(String(s).replace(",", ".")); return Number.isFinite(v) ? v : null; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+const hojeISO = () => iso(new Date());
+const agora = () => new Date().toTimeString().slice(0, 5);
+const UN = { "100g": "g", "100ml": "ml", un: "un" };
+const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const CIRC = 2 * Math.PI * 52;
+const ICON_FIRE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-2 2-2 4-3 5-1-2-2-3-4-4 0 4-3 6-3 9 0 3 3 6 7 6z"/></svg>';
+const ICON_TIP = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17201A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
+const ICON_WARN = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
+const ICON_OK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17201A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+let estado = null, diasComArquivo = new Set(), escolhido = null, modo = "busca", refSel = null, origem = "pesado", view = "hoje";
+
+function toast(t, ms = 3500) { const el = $("#toast"); el.textContent = t; el.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hide"), ms); }
+
+// ------------------------------------------------------------ dados: GitHub com cópia local e fila offline
+// As rotas /api/... continuam as mesmas do servidor Python, mas são resolvidas aqui (servico.js).
+let conexao = lerConexao(), store = null, dieta = null;
+
+function iniciarDados() {
+  store = criarStore(conexao, { app: "dieta", ops: OPS, mensagem: mensagemCommit });
+  dieta = new Dieta(store);
+  store.ouvir(mostrarSync);
+  mostrarSync(store.estado());
+  $("#avatar").textContent = conexao.owner[0].toUpperCase();
+  $("#conInfo").textContent = `Repositório ${conexao.owner}/${conexao.repo}. Token guardado só neste navegador.`;
+}
+
+async function api(path, body) {
+  const u = new URL(path, "http://app.local");
+  try {
+    return body ? await dieta.post(u.pathname, body) : await dieta.get(u.pathname, Object.fromEntries(u.searchParams));
+  } catch (e) {
+    if (e instanceof AuthErro) { toast(e.message, 6000); }
+    if (e instanceof ConflitoErro) { setTimeout(() => estado && carregar(estado.data), 0); }
+    throw e;
+  }
+}
+
+function mostrarSync(s) {
+  const el = $("#sync");
+  let txt, cls = "sync";
+  if (s.sincronizando) txt = "enviando…";
+  else if (!s.online && s.pendentes) { txt = `sem conexão · ${s.pendentes}`; cls += " off"; }
+  else if (!s.online) { txt = "sem conexão"; cls += " off"; }
+  else if (s.pendentes) { txt = `${s.pendentes} a enviar`; cls += " off"; }
+  else txt = "salvo";
+  if (s.rejeitadas.length) { txt = `${s.rejeitadas.length} não aplicada${s.rejeitadas.length > 1 ? "s" : ""}`; cls = "sync err"; }
+  el.textContent = txt;
+  el.className = cls;
+  el.title = s.rejeitadas.length ? s.rejeitadas.map((r) => `${r.op.tipo} ${r.op.args?.data || ""}: ${r.motivo}`).join("\n") : "Sincronizar agora";
+}
+
+async function sincronizarAgora() {
+  const s = store.estado();
+  if (s.rejeitadas.length) {
+    alert("Estas alterações feitas sem conexão não puderam ser aplicadas (o arquivo mudou em outro aparelho):\n\n" +
+      s.rejeitadas.map((r) => `• ${r.op.tipo} ${r.op.args?.data || ""}: ${r.motivo}`).join("\n") + "\n\nConfira o dia e refaça se precisar.");
+    store.limparRejeitadas();
+  }
+  try { await store.sincronizar(); dieta.esquecerContexto(); if (estado) await carregar(estado.data); }
+  catch (e) { toast(e instanceof SemConexaoErro ? "Ainda sem conexão. As alterações ficam guardadas neste aparelho." : e.message); }
+}
+$("#sync").onclick = sincronizarAgora;
+$("#sincronizar").onclick = sincronizarAgora;
+window.addEventListener("online", () => store && sincronizarAgora());
+window.addEventListener("offline", () => store && mostrarSync({ ...store.estado(), online: false }));
+
+$("#sair").onclick = async () => {
+  const p = store?.estado().pendentes || 0;
+  const aviso = p ? `\n\nAtenção: ${p} alteração(ões) feitas sem conexão ainda não foram enviadas e serão perdidas.` : "";
+  if (!confirm("Sair e apagar deste aparelho o token e a cópia local dos dados?" + aviso)) return;
+  await sair();
+  conexao = null; store = null; dieta = null; estado = null;
+  mostrarLogin();
+  toast("Token e dados locais apagados deste aparelho.");
+};
+
+function mostrarLogin() {
+  document.body.classList.add("login-mode");
+  ["hoje", "add", "peso", "alim", "arq"].forEach((t) => show($("#v-" + t), false));
+  show($("#v-login"), true);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  show($("#lApiBox"), local);
+  $("#lToken").value = "";
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#lEntrar");
+  btn.disabled = true; btn.textContent = "Testando o token…";
+  try {
+    conexao = await conectar({ owner: $("#lOwner").value, repo: $("#lRepo").value, token: $("#lToken").value,
+      apiBase: $("#lApiBox").classList.contains("hide") ? "" : $("#lApi").value });
+    $("#lToken").value = "";
+    document.body.classList.remove("login-mode");
+    show($("#v-login"), false);
+    iniciarDados();
+    ir("hoje");
+    carregar(hojeISO());
+  } catch (err) {
+    toast(err instanceof SemConexaoErro ? "Sem conexão com o GitHub." : err.message, 6000);
+  } finally { btn.disabled = false; btn.textContent = "Conectar"; }
+});
+
+const show = (el, on) => el.classList.toggle("hide", !on);
+
+// ------------------------------------------------------------ navegação
+function ir(v) {
+  view = v;
+  ["hoje", "add", "peso", "alim", "arq"].forEach((t) => show($("#v-" + t), t === v));
+  $$("nav.tabs button").forEach((b) => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  window.scrollTo(0, 0);
+  if (v === "peso") carregarPeso();
+  if (v === "alim") carregarAlim();
+  if (v === "add") prepararAdd();
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) ir(b.dataset.go); });
+
+// ------------------------------------------------------------ dia
+async function carregar(data) {
+  $("#data").value = data;
+  try {
+    const [s, dias] = await Promise.all([api("/api/dia?data=" + data), api("/api/dias")]);
+    diasComArquivo = new Set(dias);
+    render(s);
+    if (!s.existe) mostrarVariantes();
+  } catch (e) { toast(e.message); }
+}
+
+function semana(data) {
+  const d = new Date(data + "T12:00"), ini = new Date(d); ini.setDate(d.getDate() - d.getDay());
+  $("#mesLbl").textContent = MESES[d.getMonth()][0].toUpperCase() + MESES[d.getMonth()].slice(1) + " " + d.getFullYear();
+  const hoje = hojeISO();
+  $("#semana").innerHTML = Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(ini); x.setDate(ini.getDate() + i); const k = iso(x);
+    const cls = ["day", k === data ? "sel" : "", diasComArquivo.has(k) ? "has" : "", k === hoje ? "today" : ""].join(" ");
+    return `<button class="${cls}" data-dia="${k}" ${k === data ? 'aria-current="date"' : ""} aria-label="${DIAS[x.getDay()]} ${x.getDate()}"><span>${"DSTQQSS"[i]}</span><b>${String(x.getDate()).padStart(2, "0")}</b><i></i></button>`;
+  }).join("");
+}
+
+function render(s) {
+  estado = s;
+  const d = new Date(s.data + "T12:00");
+  const h = new Date().getHours();
+  $("#saud").textContent = h < 12 ? "Bom dia!" : h < 18 ? "Boa tarde!" : "Boa noite!";
+  semana(s.data);
+  show($("#vazio"), !s.existe);
+  show($("#dia"), s.existe); show($("#dia2"), s.existe); show($("#avisos"), s.existe);
+  $("#vazioTit").textContent = `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} sem registro`;
+  $("#md").textContent = s.markdown || "Sem arquivo para este dia.";
+  if (!s.existe) { $("#fechInfo").textContent = "Dia sem arquivo."; return; }
+  const a = s.analise, c = a.consumido, p = a.projetado;
+  const temPlano = a.refeicoes.some((m) => m.plano);
+
+  $("#diaLbl").textContent = `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  $("#kc").textContent = fmt(c.kcal);
+  $("#falta").innerHTML = a.falta.kcal >= 0 ? `de ${fmt(a.meta_kcal)} kcal · <b>faltam ${fmt(a.falta.kcal)}</b>` : `de ${fmt(a.meta_kcal)} kcal · <b>passou ${fmt(-a.falta.kcal)}</b>`;
+  const fc = c.kcal / a.meta_kcal, fp = p.kcal / a.meta_kcal;
+  $("#rCons").setAttribute("stroke-dasharray", `${Math.min(fc, 1) * CIRC} ${CIRC}`);
+  $("#rProj").setAttribute("stroke-dasharray", `${temPlano ? Math.min(fp, 1) * CIRC : 0} ${CIRC}`);
+  $("#pct").textContent = Math.round(fc * 100) + "%";
+  $("#pctProj").textContent = temPlano ? Math.round(fp * 100) + "% c/ plano" : "da meta";
+  $("#ringSvg").setAttribute("aria-label", `${Math.round(fc * 100)}% da meta consumida` + (temPlano ? `; ${Math.round(fp * 100)}% com o plano` : ""));
+
+  $("#mp").innerHTML = `${fmt(c.p)}<small> /${fmt(a.piso_proteina)} g</small>`;
+  $("#barP .cons").style.width = Math.min(100, 100 * c.p / a.piso_proteina) + "%";
+  $("#barP .proj").style.width = temPlano ? Math.min(100, 100 * p.p / a.piso_proteina) + "%" : "0";
+  $("#mpx").textContent = temPlano ? `piso · proj. ${fmt(p.p)}` : "piso";
+  $("#mc").innerHTML = `${fmt(c.c)}<small> g</small>`;
+  $("#barC").style.width = Math.min(100, 100 * c.c / 450) + "%";
+  $("#mg").innerHTML = `${fmt(c.g)}<small> g</small>`;
+  const gmax = s.limites?.gordura_max || 120;
+  $("#barG").style.width = Math.min(100, 100 * c.g / gmax) + "%";
+  $("#mgx").textContent = s.limites ? `${fmt(s.limites.gordura_min)} a ${fmt(gmax)} g` : "";
+
+  let av = "";
+  a.erros.forEach((t) => av += `<div class="note e">${ICON_WARN}<div>${esc(t)}</div></div>`);
+  if (a.sugestao.length) av += `<div class="tip"><div class="ic">${ICON_TIP}</div><div style="display:flex;flex-direction:column;gap:4px"><div class="lbl">Sugestão opcional</div>${a.sugestao.map((t) => `<div style="font-size:14px">${esc(t.replace(/^Opcional: /, ""))}</div>`).join("")}</div></div>`;
+  a.alertas.forEach((t) => av += `<div class="note w">${ICON_WARN}<div>${esc(t)}</div></div>`);
+  $("#avisos").innerHTML = av;
+
+  const comidas = a.refeicoes.filter((m) => !m.plano).length, planos = a.refeicoes.length - comidas;
+  $("#contRef").textContent = `${comidas} comida${comidas === 1 ? "" : "s"} · ${planos} no plano`;
+  $("#refeicoes").innerHTML = a.refeicoes.map((m) => `
+    <article class="meal ${m.plano ? "plan" : ""}">
+      <div class="hd">
+        <div style="min-width:0"><div class="mute" style="font-size:12px">${m.plano ? "Plano" : esc(m.hora || "—")}</div><h3>${esc(m.nome)}</h3></div>
+        ${m.plano ? `<button class="pill dark" data-comi="${m.idx}">Comi</button>` : `<span class="kc num">${ICON_FIRE}${fmt(m.total.kcal)} kcal</span>`}
+      </div>
+      <div class="mac num">${m.plano ? fmt(m.total.kcal) + " kcal · " : ""}${fmt(m.total.p)} P · ${fmt(m.total.c)} C · ${fmt(m.total.g)} G</div>
+      ${m.itens.map((it, i) => `
+        <div class="item">
+          <div style="min-width:0">
+            <div class="n">${esc(it.nome)}${it.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
+            ${it.erro ? `<div class="chips"><span class="tag e">${esc(it.erro)}</span></div>` : `
+            <div class="chips">
+              <button class="q num" data-qtd="${m.idx}:${i}" aria-label="Mudar quantidade de ${esc(it.nome)}">${fmt(it.qtd, it.qtd % 1 ? 1 : 0)} ${esc(it.unidade)}</button>
+              ${it.unidade === "un" ? '<span class="tag">unidade</span>' : `<button class="tag ${it.origem_qtd === "pesado" ? "ok" : "w"}" data-orig="${m.idx}:${i}" aria-label="Trocar entre pesado e estimado">${esc(it.origem_qtd)}</button>`}
+              <span class="tag ${it.origem_valor === "rótulo" ? "ok" : it.origem_valor === "estimado" ? "w" : ""}">${esc(it.origem_valor)}</span>
+              ${it.faltando.length ? `<span class="tag w">sem ${esc(it.faltando.join(", ").toUpperCase())}</span>` : ""}
+            </div>`}
+          </div>
+          <div class="num" style="text-align:right;font-size:14px;font-weight:700">${fmt(it.kcal)}<div class="mute" style="font-weight:500;font-size:12px">${fmt(it.p, 1)} P</div></div>
+          <button class="x" data-rm="${m.idx}:${i}" aria-label="Remover ${esc(it.nome)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>`).join("")}
+      ${m.notas.length ? `<div class="mute" style="font-size:13px;padding:6px 0">${m.notas.map(esc).join("<br>")}</div>` : ""}
+    </article>`).join("");
+
+  $("#fechInfo").textContent = a.fechamento
+    ? `Fechado: ${a.fechamento.texto}` + (a.fechamento.dkcal && Math.abs(a.fechamento.dkcal) >= 1 ? ` · recalculado ${a.fechamento.dkcal > 0 ? "+" : ""}${fmt(a.fechamento.dkcal)} kcal` : "")
+    : "Dia ainda não fechado. O fechamento grava os totais; se um valor mudar depois, a diferença aparece aqui.";
+}
+
+async function acao(path, extra) {
+  try {
+    const s = await api(path, { data: estado.data, ...extra });
+    render(s); diasComArquivo.add(estado.data); semana(estado.data);
+    if (s.pendente) toast("Sem conexão: salvo neste aparelho. Envio ao GitHub quando a conexão voltar.", 5000);
+    return true;
+  } catch (e) {
+    toast(e instanceof ConflitoErro ? "Este dia mudou em outro aparelho. Recarreguei a versão mais nova; confira e refaça." : e.message, 6000);
+    return false;
+  }
+}
+
+$("#semana").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) carregar(b.dataset.dia); });
+const mover = (n) => { const d = new Date($("#data").value + "T12:00"); d.setDate(d.getDate() + n); carregar(iso(d)); };
+$("#semAnt").onclick = () => mover(-7);
+$("#semProx").onclick = () => mover(7);
+$("#data").onchange = () => $("#data").value && carregar($("#data").value);
+$("#irHoje").onclick = () => carregar(hojeISO());
+
+$("#refeicoes").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.comi) {
+    const h = prompt("Hora em que comeu (HH:MM):", agora());
+    if (h !== null) acao("/api/comi", { idx: +b.dataset.comi, hora: h });
+  } else if (b.dataset.rm) {
+    const [idx, item] = b.dataset.rm.split(":").map(Number);
+    if (confirm("Remover este item?")) acao("/api/remover", { idx, item });
+  } else if (b.dataset.qtd) {
+    const [idx, item] = b.dataset.qtd.split(":").map(Number);
+    const v = prompt("Nova quantidade (vale só para esta refeição):", b.textContent.trim().split(" ")[0]);
+    const n = v == null ? null : parseNum(v);
+    if (n != null && n >= 0) acao("/api/qtd", { idx, item, qtd: n });
+  } else if (b.dataset.orig) {
+    const [idx, item] = b.dataset.orig.split(":").map(Number);
+    acao("/api/origem", { idx, item, origem: b.textContent.trim() === "pesado" ? "estimado" : "pesado" });
+  }
+});
+// Botões de variante vêm de padrao.md (seção "# Variantes"), nada fixo no código.
+$("#vazio").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-novo]"); if (!b) return;
+  const t = b.dataset.novo;
+  acao("/api/novo", t === "vazio" ? { vazio: true } : t === "padrao" ? {} : { variantes: [b.dataset.var] });
+});
+async function mostrarVariantes() {
+  try {
+    const vs = await api("/api/variantes");
+    $("#variantes").innerHTML = vs.map((v) => `<button class="pill line" data-novo="variante" data-var="${esc(v)}">${esc(v)}</button>`).join("")
+      + '<button class="pill line" data-novo="vazio">Dia vazio</button>';
+  } catch { /* sem variantes: fica só "Dia vazio" */ }
+}
+$("#fechar").onclick = () => estado?.existe ? confirm("Gravar o fechamento do dia com os totais atuais?") && acao("/api/fechar", {}) : toast("Este dia ainda não tem arquivo.");
+
+// ------------------------------------------------------------ adicionar
+function prepararAdd() {
+  if (!estado?.existe) { toast("Crie o dia primeiro."); ir("hoje"); return; }
+  const d = new Date(estado.data + "T12:00");
+  $("#addDia").textContent = `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const refs = estado.analise.refeicoes;
+  if (refSel === null || (refSel !== "nova" && !refs.some((m) => m.idx === refSel))) {
+    const comidas = refs.filter((m) => !m.plano);
+    refSel = comidas.length ? comidas.at(-1).idx : "nova";
+  }
+  $("#refChips").innerHTML = refs.map((m) => `<button class="chip" data-ref="${m.idx}" aria-pressed="${refSel === m.idx}">${esc((m.plano ? "Plano: " : "") + m.nome)}</button>`).join("")
+    + `<button class="chip" data-ref="nova" aria-pressed="${refSel === "nova"}">+ Nova</button>`;
+  show($("#novaRefBox"), refSel === "nova");
+  if (!$("#ahora").value) $("#ahora").value = agora();
+  previa();
+}
+$("#refChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ref]"); if (!b) return;
+  refSel = b.dataset.ref === "nova" ? "nova" : +b.dataset.ref;
+  prepararAdd();
+});
+
+let buscaT;
+$("#busca").addEventListener("input", () => {
+  clearTimeout(buscaT);
+  escolhido = null; previa();
+  const q = $("#busca").value.trim();
+  if (!q) { show($("#resultados"), false); return; }
+  buscaT = setTimeout(async () => {
+    const lista = await api("/api/alimentos?q=" + encodeURIComponent(q));
+    const tag = (f) => f.status === "pendente" ? '<span class="tag e">pendente</span>' : f.status === "marca" ? '<span class="tag w">marca?</span>' : `<span class="tag ${f.origem === "rótulo" ? "ok" : ""}">${esc(f.origem)}</span>`;
+    $("#resultados").innerHTML = lista.slice(0, 8).map((f, i) => `
+      <button class="res" data-i="${i}" ${f.status === "pendente" ? "disabled" : ""}>
+        <span class="ic"></span>
+        <span class="t"><b>${esc(f.nome)}</b><span class="num">${f.status === "pendente" ? "sem fonte: mande o rótulo ou cite a tabela" : `${fmt(f.kcal)} kcal · ${fmt(f.p, 1)} g P por ${f.base === "un" ? "unidade" : f.base.replace("100", "100 ")}`}</span></span>
+        ${tag(f)}
+      </button>`).join("") || '<div class="mute" style="padding:12px;font-size:14px">Nada encontrado. Use “Avulso com fonte” ou cadastre em alimentos.md.</div>';
+    show($("#resultados"), true);
+    $$("#resultados .res").forEach((b) => b.onclick = () => {
+      escolhido = lista[+b.dataset.i];
+      $$("#resultados .res").forEach((x) => { x.classList.toggle("sel", x === b); x.querySelector(".ic").innerHTML = x === b ? ICON_OK : ""; });
+      const un = UN[escolhido.base];
+      $("#aun").textContent = un;
+      if (un === "un" && !parseNum($("#aqtd").value)) $("#aqtd").value = "1";
+      origemUI();
+      previa();
+    });
+  }, 150);
+});
+
+function unidadeAtual() { return modo === "avulso" ? ($("#vbase").value === "un" ? "un" : "g") : (escolhido ? UN[escolhido.base] : "g"); }
+function origemUI() {
+  const un = unidadeAtual() === "un";
+  show($("#origBox"), !un);
+  $$("#origBox button").forEach((b) => b.setAttribute("aria-checked", b.dataset.o === origem));
+}
+$("#origBox").addEventListener("click", (e) => { const b = e.target.closest("[data-o]"); if (b) { origem = b.dataset.o; origemUI(); } });
+
+function linhaAtual() {
+  const q = parseNum($("#aqtd").value);
+  if (!q || q <= 0) return null;
+  const un = unidadeAtual(), oq = un === "un" ? "unidade" : origem;
+  if (modo === "busca") {
+    if (!escolhido) return null;
+    const f = un === "un" ? q : q / 100;
+    return { linha: `${escolhido.id} | ${q} ${un} | ${oq}`, v: [escolhido.kcal, escolhido.p, escolhido.c, escolhido.g].map((x) => x == null ? null : x * f) };
+  }
+  const nome = $("#vnome").value.trim().replace(/\|/g, "/"), fonte = $("#vfonte").value.trim().replace(/\|/g, "/");
+  const v = ["#vk", "#vp", "#vc", "#vg"].map((s) => $(s).value.trim());
+  if (!nome || !fonte || parseNum(v[0]) == null) return null;
+  const base = $("#vbase").value, f = un === "un" ? q : q / 100;
+  return { linha: `@${nome} | ${q} ${un} | ${oq} | ${base === "un" ? "porun" : "por100g"}=${v.join(";")} | origem=${$("#vorig").value} | fonte=${fonte}`,
+           v: v.map((x) => parseNum(x) == null ? null : parseNum(x) * f) };
+}
+function previa() {
+  const l = linhaAtual();
+  $("#addBtn").disabled = !l;
+  const tiles = $$("#previa b");
+  tiles.forEach((b, i) => b.textContent = l ? (l.v[i] == null ? "?" : fmt(l.v[i], i ? 1 : 0)) : "–");
+  $("#previaMsg").textContent = l ? "" : modo === "avulso" ? "Avulso exige nome, kcal e fonte." : escolhido ? "Informe a quantidade." : "Busque e escolha um alimento.";
+  const refs = estado?.analise?.refeicoes || [];
+  const alvo = refSel === "nova" ? ($("#anome").value.trim() || "nova refeição") : (refs.find((m) => m.idx === refSel)?.nome || "");
+  $("#addBtn").textContent = alvo ? `Adicionar em ${alvo}` : "Adicionar";
+}
+["#aqtd", "#vnome", "#vk", "#vp", "#vc", "#vg", "#vfonte", "#anome"].forEach((s) => $(s).addEventListener("input", previa));
+$("#vbase").addEventListener("change", () => { $("#aun").textContent = unidadeAtual(); origemUI(); previa(); });
+const passo = () => unidadeAtual() === "un" ? 1 : 10;
+$("#mais").onclick = () => { $("#aqtd").value = Math.max(0, (parseNum($("#aqtd").value) || 0) + passo()); previa(); };
+$("#menos").onclick = () => { $("#aqtd").value = Math.max(0, (parseNum($("#aqtd").value) || 0) - passo()); previa(); };
+
+function setModo(m) {
+  modo = m;
+  show($("#boxBusca"), m === "busca"); show($("#boxAvulso"), m === "avulso");
+  $("#modoBusca").setAttribute("aria-selected", m === "busca"); $("#modoAvulso").setAttribute("aria-selected", m === "avulso");
+  $("#aun").textContent = unidadeAtual(); origemUI(); previa();
+}
+$("#modoBusca").onclick = () => setModo("busca");
+$("#modoAvulso").onclick = () => setModo("avulso");
+
+$("#addBtn").onclick = async () => {
+  const l = linhaAtual(); if (!l) return;
+  const refeicao = refSel === "nova" ? $("#anome").value.trim() : refSel;
+  if (refSel === "nova" && !refeicao) { toast("Dê um nome à refeição."); return; }
+  const ok = await acao("/api/item", { refeicao, linha: l.linha, hora: $("#ahora").value, plano: $("#aplano").checked });
+  if (!ok) return;
+  toast(store.estado().pendentes ? "Adicionado neste aparelho. Envio ao GitHub quando a conexão voltar." : "Adicionado.", 4500);
+  if (refSel === "nova") { const m = estado.analise.refeicoes.at(-1); refSel = m ? m.idx : null; $("#anome").value = ""; }
+  $("#aqtd").value = ""; $("#busca").value = ""; show($("#resultados"), false); escolhido = null;
+  ["#vnome", "#vk", "#vp", "#vc", "#vg", "#vfonte"].forEach((s) => $(s).value = "");
+  ir("hoje");
+};
+
+// ------------------------------------------------------------ peso
+async function carregarPeso(r) {
+  try { r = r || await api("/api/peso"); } catch (e) { toast(e.message); return; }
+  const ult = r.validas.at(-1);
+  $("#pKg").textContent = ult ? fmt(ult[1], 1) : "–";
+  $("#pUlt").textContent = ult ? `Última pesagem válida · ${ult[0].split("-").reverse().slice(0, 2).join("/")}` : "Sem pesagem válida";
+  $("#imc").textContent = r.imc ? fmt(r.imc, 1) : "–";
+  const okMeta = ult && r.meta_min && r.meta_max;
+  show($("#metaBox"), !!okMeta);
+  if (okMeta) {
+    const kg = ult[1], lo = Math.min(kg, r.meta_min) - 2, hi = Math.max(kg, r.meta_max) + 1, pos = (x) => 100 * (x - lo) / (hi - lo);
+    $("#mbA").textContent = fmt(kg, 1) + " kg";
+    $("#mbB").textContent = `meta ${fmt(r.meta_min)} a ${fmt(r.meta_max)} kg`;
+    $("#mbZone").style.left = pos(r.meta_min) + "%"; $("#mbZone").style.right = (100 - pos(r.meta_max)) + "%";
+    $("#mbDot").style.left = pos(kg) + "%";
+    $("#mbTxt").textContent = kg < r.meta_min ? `Faltam ${fmt(r.meta_min - kg, 1)} kg até o início da faixa` : kg <= r.meta_max ? "Dentro da faixa da meta" : "Acima da faixa da meta";
+  }
+  const alerta = /desatualizada|Sem pesagem|não ajustar/i.test(r.decisao);
+  $("#decisao").className = "note " + (alerta ? "w" : "ok");
+  $("#decisao").innerHTML = ICON_WARN + `<div>${esc(r.decisao)}</div>`;
+  // semanas: pesagens válidas dos últimos 28 dias, até 4
+  const lim = iso(Date.now() - 27 * 864e5);
+  const rec = r.validas.filter(([d]) => d >= lim).slice(-4);
+  $("#slotTxt").textContent = `${rec.length} de 4 semanas`;
+  $("#slots").innerHTML = Array.from({ length: 4 }, (_, i) => rec[i]
+    ? `<div class="slot on"><b class="num">${fmt(rec[i][1], 1)}</b>${rec[i][0].split("-").reverse().slice(0, 2).join("/")}</div>`
+    : `<div class="slot">sem ${i + 1}</div>`).join("");
+  const hist = r.pesagens.slice().reverse().map((p) => `
+    <div class="item" style="grid-template-columns:1fr auto auto">
+      <div><div class="n">${esc(p.data.split("-").reverse().join("/"))}</div><div class="mute" style="font-size:12px">${esc(p.nota)}</div></div>
+      <div class="num" style="font-weight:700">${fmt(p.kg, 1)} kg</div>
+      <span class="tag ${p.valida ? "ok" : "w"}">${p.valida ? "válida" : "não vale"}</span>
+    </div>`).join("") || '<div class="mute">Nenhuma pesagem.</div>';
+  $$(".plist").forEach((el) => el.innerHTML = hist);
+  perfil(r, ult);
+}
+
+// ------------------------------------------------------------ dados para o IMC
+const classeImc = (v) => v < 18.5 ? "abaixo do peso" : v < 25 ? "faixa normal" : v < 30 ? "sobrepeso" : "obesidade";
+function perfil(r, ult) {
+  if (r.altura_m && document.activeElement !== $("#fAlt")) $("#fAlt").value = fmt(r.altura_m, 2);
+  if (r.nascimento && document.activeElement !== $("#fNasc")) $("#fNasc").value = r.nascimento;
+  $("#fIdade").textContent = r.idade != null ? `${r.idade} anos` : "idade ?";
+  const h = r.altura_m;
+  $("#fImc").textContent = ult && h ? fmt(ult[1] / h / h, 1) : "–";
+  $("#fClasse").textContent = ult && h ? classeImc(ult[1] / h / h) : "sem pesagem";
+  if (h && r.meta_min && r.meta_max) {
+    $("#fImcMeta").textContent = `${fmt(r.meta_min / h / h, 1)} a ${fmt(r.meta_max / h / h, 1)}`;
+    $("#fMetaKg").textContent = `${fmt(r.meta_min)} a ${fmt(r.meta_max)} kg`;
+  }
+  $("#fRef").textContent = ult
+    ? `Peso usado: ${fmt(ult[1], 1)} kg de ${ult[0].split("-").reverse().join("/")}` + (r.dias_desde > 10 ? `, há ${r.dias_desde} dias. Não é recente: pese em jejum para atualizar o IMC.` : ".")
+    : "Sem pesagem válida: o IMC aparece depois da primeira.";
+}
+$("#fSalvar").onclick = async () => {
+  const alt = parseNum($("#fAlt").value);
+  if (!alt || alt < 1 || alt > 2.5) { toast("Altura em metros, ex.: 1,75."); return; }
+  if (!$("#fNasc").value) { toast("Informe a data de nascimento."); return; }
+  try { await carregarPeso(await api("/api/perfil", { data: hojeISO(), altura_m: alt, nascimento: $("#fNasc").value })); toast("Dados salvos."); }
+  catch (e) { toast(e.message); }
+};
+
+// PC: Enter na busca escolhe o primeiro resultado; Enter na quantidade adiciona
+$("#busca").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setTimeout(() => $("#resultados .res:not(:disabled)")?.click(), 200); $("#aqtd").focus(); } });
+$("#aqtd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("#addBtn").disabled) $("#addBtn").click(); });
+$("#padd").onclick = async () => {
+  const kg = parseNum($("#pkg").value);
+  if (!kg || kg < 30 || kg > 250) { toast("Peso inválido."); return; }
+  try { await carregarPeso(await api("/api/peso", { data: $("#pdata").value, kg, valida: $("#pval").checked, nota: $("#pnota").value })); $("#pkg").value = ""; $("#pnota").value = ""; toast("Pesagem salva."); }
+  catch (e) { toast(e.message); }
+};
+
+// ------------------------------------------------------------ alimentos
+let todos = [];
+async function carregarAlim() { try { todos = await api("/api/alimentos"); filtrar(); } catch (e) { toast(e.message); } }
+function filtrar() {
+  const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const q = n($("#abusca").value);
+  $("#alist").innerHTML = todos.filter((f) => n(f.nome + " " + f.id).includes(q)).map((f) => `
+    <div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+      <div class="row between" style="align-items:flex-start"><b style="font-size:15px">${esc(f.nome)}</b>
+        <span class="tag ${f.status === "ok" ? "ok" : f.status === "marca" ? "w" : "e"}">${f.status === "marca" ? "marca?" : esc(f.status)}</span></div>
+      <div class="num" style="font-size:14px">${fmt(f.kcal)} kcal · ${fmt(f.p, 1)} P · ${fmt(f.c, 1)} C · ${fmt(f.g, 1)} G <span class="mute">por ${f.base === "un" ? "unidade" : f.base.replace("100", "100 ")}</span></div>
+      <div class="mute" style="font-size:12px">${esc(f.origem)} · ${esc(f.fonte)} · <code>${esc(f.id)}</code></div>
+    </div>`).join("");
+}
+$("#abusca").addEventListener("input", filtrar);
+
+$("#pdata").value = hojeISO();
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+  "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
+if (conexao) { iniciarDados(); carregar(hojeISO()); } else mostrarLogin();

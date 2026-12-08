@@ -1,0 +1,10 @@
+{
+  "name": "saude-app",
+  "private": true,
+  "type": "module",
+  "description": "Apps de saúde (dieta, treino) em páginas estáticas; dados em markdown num repositório privado do GitHub.",
+  "scripts": {
+    "test": "node --test \"testes/*.test.mjs\"",
+    "servidor-teste": "node ferramentas/servidor-teste.mjs"
+  }
+}

@@ -1,0 +1,1215 @@
+{
+ "br": [
+  [
+   "0",
+   "0,0",
+   "0,00"
+  ],
+  [
+   "0",
+   "0,5",
+   "0,50"
+  ],
+  [
+   "2",
+   "1,5",
+   "1,50"
+  ],
+  [
+   "2",
+   "2,5",
+   "2,50"
+  ],
+  [
+   "0",
+   "0,2",
+   "0,25"
+  ],
+  [
+   "0",
+   "0,1",
+   "0,12"
+  ],
+  [
+   "3",
+   "2,7",
+   "2,67"
+  ],
+  [
+   "1.234",
+   "1.234,5",
+   "1.234,50"
+  ],
+  [
+   "-0",
+   "-0,3",
+   "-0,30"
+  ],
+  [
+   "-2",
+   "-2,5",
+   "-2,50"
+  ],
+  [
+   "1.000.000",
+   "1.000.000,1",
+   "1.000.000,05"
+  ],
+  [
+   "3.250",
+   "3.249,5",
+   "3.249,50"
+  ],
+  [
+   "53",
+   "53,0",
+   "52,95"
+  ],
+  [
+   "102",
+   "102,5",
+   "102,45"
+  ],
+  [
+   "29",
+   "29,1",
+   "29,05"
+  ]
+ ],
+ "busca": {
+  "a": [
+   "agua",
+   "aveia-flocos",
+   "azeite",
+   "arroz-branco-cozido",
+   "salgado-assado",
+   "banana",
+   "clara-ovo",
+   "pao-forma",
+   "leite-desnatado",
+   "suco-laranja",
+   "feijao-carioca-cozido",
+   "frango-grelhado",
+   "whey-x"
+  ],
+  "arroz": [
+   "arroz-branco-cozido"
+  ],
+  "banana": [
+   "banana"
+  ],
+  "frango gr": [
+   "frango-grelhado"
+  ],
+  "leite po": [],
+  "ovo": [
+   "ovo-inteiro",
+   "clara-ovo"
+  ],
+  "pao": [
+   "pao-forma"
+  ],
+  "requeijão": [],
+  "x": [
+   "whey-x"
+  ]
+ },
+ "cenario": {
+  "add_avulso": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | pesado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 877 kcal | 38,9 P | 118,3 C | 27,3 G\n- Falta para 2.800: 1.923 kcal | 101,1 P (até o piso de 140)\n- Plano restante: 1.973 kcal | 141,3 P | 292,0 C | 24,1 G\n- Projeção do dia: 2.850 kcal | 180,2 P | 410,3 C | 51,4 G (diferença para a meta: -50 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 2 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 210 g (-51 kcal, -1,0 g P).\n- Alerta: Proteína 180,2 g acima da referência de 180 g (não é limite de segurança).\n- Alerta: Gordura projetada 51,4 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "add_cafe": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | pesado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 527 kcal | 33,9 P | 68,3 C | 13,3 G\n- Falta para 2.800: 2.273 kcal | 106,1 P (até o piso de 140)\n- Plano restante: 1.973 kcal | 141,3 P | 292,0 C | 24,1 G\n- Projeção do dia: 2.500 kcal | 175,2 P | 360,3 C | 37,4 G (diferença para a meta: 300 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 1 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 410 g (+141 kcal, +2,8 g P).\n- Alerta: Gordura projetada 37,4 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "comi": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n\n## Plano: Colação\n- aveia-flocos | 40 g | pesado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 449 kcal | 32,9 P | 47,5 C | 13,2 G\n- Falta para 2.800: 2.351 kcal | 107,1 P (até o piso de 140)\n- Plano restante: 1.973 kcal | 141,3 P | 292,0 C | 24,1 G\n- Projeção do dia: 2.422 kcal | 174,2 P | 339,5 C | 37,3 G (diferença para a meta: 378 kcal)\n- Origem das quantidades: 2 pesado, 0 estimado, 1 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Alerta: Gordura projetada 37,3 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "comi2": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## 10:00 Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 1.238 kcal | 56,0 P | 185,6 C | 30,8 G\n- Falta para 2.800: 1.562 kcal | 84,0 P (até o piso de 140)\n- Plano restante: 915 kcal | 78,3 P | 128,4 C | 7,0 G\n- Projeção do dia: 2.153 kcal | 134,3 P | 314,0 C | 37,8 G (diferença para a meta: 647 kcal)\n- Origem das quantidades: 4 pesado, 2 estimado, 2 por unidade\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Sugestão: Opcional: Lanche da tarde, Pão de forma 50 → 75 g (+63 kcal, +2,3 g P).\n- Sugestão: Mesmo com os ajustes, faltam 392 kcal.\n- Alerta: Proteína projetada 134,3 g abaixo do piso de 140 g.\n- Alerta: Gordura projetada 37,8 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "fechar": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\nfechamento: 1238 kcal | 56,0 P | 185,6 C | 30,8 G (2026-12-08)\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## 10:00 Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 1.238 kcal | 56,0 P | 185,6 C | 30,8 G\n- Falta para 2.800: 1.562 kcal | 84,0 P (até o piso de 140)\n- Plano restante: 915 kcal | 78,3 P | 128,4 C | 7,0 G\n- Projeção do dia: 2.153 kcal | 134,3 P | 314,0 C | 37,8 G (diferença para a meta: 647 kcal)\n- Origem das quantidades: 4 pesado, 2 estimado, 2 por unidade\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Sugestão: Opcional: Lanche da tarde, Pão de forma 50 → 75 g (+63 kcal, +2,3 g P).\n- Sugestão: Mesmo com os ajustes, faltam 392 kcal.\n- Alerta: Proteína projetada 134,3 g abaixo do piso de 140 g.\n- Alerta: Gordura projetada 37,8 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "novo": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## Plano: Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n\n## Plano: Colação\n- aveia-flocos | 40 g | pesado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 0 kcal | 0,0 P | 0,0 C | 0,0 G\n- Falta para 2.800: 2.800 kcal | 140,0 P (até o piso de 140)\n- Plano restante: 2.422 kcal | 174,2 P | 339,5 C | 37,3 G\n- Projeção do dia: 2.422 kcal | 174,2 P | 339,5 C | 37,3 G (diferença para a meta: 378 kcal)\n- Origem das quantidades: 0 pesado, 0 estimado, 0 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Alerta: Gordura projetada 37,3 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "origem": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 877 kcal | 38,9 P | 118,3 C | 27,3 G\n- Falta para 2.800: 1.923 kcal | 101,1 P (até o piso de 140)\n- Plano restante: 1.973 kcal | 141,3 P | 292,0 C | 24,1 G\n- Projeção do dia: 2.850 kcal | 180,2 P | 410,3 C | 51,4 G (diferença para a meta: -50 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 2 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 210 g (-51 kcal, -1,0 g P).\n- Alerta: Proteína 180,2 g acima da referência de 180 g (não é limite de segurança).\n- Alerta: Gordura projetada 51,4 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "qtd": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | pesado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 877 kcal | 38,9 P | 118,3 C | 27,3 G\n- Falta para 2.800: 1.923 kcal | 101,1 P (até o piso de 140)\n- Plano restante: 1.973 kcal | 141,3 P | 292,0 C | 24,1 G\n- Projeção do dia: 2.850 kcal | 180,2 P | 410,3 C | 51,4 G (diferença para a meta: -50 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 2 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 210 g (-51 kcal, -1,0 g P).\n- Alerta: Proteína 180,2 g acima da referência de 180 g (não é limite de segurança).\n- Alerta: Gordura projetada 51,4 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "recalc": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\nfechamento: 1238 kcal | 56,0 P | 185,6 C | 30,8 G (2026-12-08)\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 120 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## 10:00 Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 1.289 kcal | 57,9 P | 194,8 C | 31,5 G\n- Falta para 2.800: 1.511 kcal | 82,1 P (até o piso de 140)\n- Plano restante: 915 kcal | 78,3 P | 128,4 C | 7,0 G\n- Projeção do dia: 2.204 kcal | 136,2 P | 323,2 C | 38,5 G (diferença para a meta: 596 kcal)\n- Origem das quantidades: 4 pesado, 2 estimado, 2 por unidade\n- Recalculado: +51 kcal desde o fechamento (1238 kcal | 56,0 P | 185,6 C | 30,8 G (2026-12-08))\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Sugestão: Opcional: Lanche da tarde, Pão de forma 50 → 75 g (+63 kcal, +2,3 g P).\n- Sugestão: Mesmo com os ajustes, faltam 341 kcal.\n- Alerta: Proteína projetada 136,2 g abaixo do piso de 140 g.\n- Alerta: Gordura projetada 38,5 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "remover": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 877 kcal | 38,9 P | 118,3 C | 27,3 G\n- Falta para 2.800: 1.923 kcal | 101,1 P (até o piso de 140)\n- Plano restante: 1.884 kcal | 141,3 P | 292,0 C | 14,1 G\n- Projeção do dia: 2.762 kcal | 180,2 P | 410,3 C | 41,4 G (diferença para a meta: 38 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 2 por unidade\n- Sugestão: Plano restante fecha a meta (diferença de 38 kcal). Nada a ajustar.\n- Alerta: Proteína 180,2 g acima da referência de 180 g (não é limite de segurança).\n- Alerta: Gordura projetada 41,4 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "remover_vazia": "---\ndata: 2027-01-04\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 04/01/2027 (segunda)\n\n## 07:30 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n- banana | 80 g | estimado\n\n## Plano: Colação\n- aveia-flocos | 40 g | estimado\n- leite-desnatado | 300 ml | pesado\n- banana | 100 g | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## 16:00 Extra\n- @Bolo caseiro | 1 un | unidade | porun=350;5;50;14 | origem=estimado | fonte=receita da mãe\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 877 kcal | 38,9 P | 118,3 C | 27,3 G\n- Falta para 2.800: 1.923 kcal | 101,1 P (até o piso de 140)\n- Plano restante: 1.276 kcal | 95,4 P | 195,7 C | 10,5 G\n- Projeção do dia: 2.153 kcal | 134,3 P | 314,0 C | 37,8 G (diferença para a meta: 647 kcal)\n- Origem das quantidades: 2 pesado, 1 estimado, 2 por unidade\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Sugestão: Opcional: Colação, Aveia em flocos 40 → 60 g (+79 kcal, +2,8 g P).\n- Sugestão: Opcional: Lanche da tarde, Pão de forma 50 → 75 g (+63 kcal, +2,3 g P).\n- Sugestão: Mesmo com os ajustes, faltam 313 kcal.\n- Alerta: Proteína projetada 134,3 g abaixo do piso de 140 g.\n- Alerta: Gordura projetada 37,8 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n<!-- auto:fim -->\n",
+  "variante": "---\ndata: 2027-01-05\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 05/01/2027 (terça)\n\n## Plano: Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | pesado\n\n## Plano: Colação sem leite em pó\n- aveia-flocos | 50 g | pesado\n- banana | 120 g | pesado\n- agua | 300 ml | pesado\n\n## Plano: Almoço\n- arroz-branco-cozido | 300 g | pesado\n- feijao-carioca-cozido | 150 g | pesado\n- frango-grelhado | 150 g | pesado\n- azeite | 10 g | pesado\n\n## Plano: Lanche da tarde\n- pao-forma | 50 g | pesado\n- clara-ovo | 100 g | pesado\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- banana | 100 g | pesado\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 0 kcal | 0,0 P | 0,0 C | 0,0 G\n- Falta para 2.800: 2.800 kcal | 140,0 P (até o piso de 140)\n- Plano restante: 2.376 kcal | 165,7 P | 336,6 C | 38,2 G\n- Projeção do dia: 2.376 kcal | 165,7 P | 336,6 C | 38,2 G (diferença para a meta: 424 kcal)\n- Origem das quantidades: 0 pesado, 0 estimado, 0 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).\n- Sugestão: Opcional: Almoço, Arroz branco cozido 300 → 450 g (+192 kcal, +3,8 g P).\n- Sugestão: Opcional: Colação sem leite em pó, Aveia em flocos 50 → 70 g (+79 kcal, +2,8 g P).\n- Alerta: Gordura projetada 38,2 g fora de 60 a 100 g.\n<!-- auto:fim -->\n",
+  "vazio": "---\ndata: 2027-01-06\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 06/01/2027 (quarta)\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 0 kcal | 0,0 P | 0,0 C | 0,0 G\n- Falta para 2.800: 2.800 kcal | 140,0 P (até o piso de 140)\n- Origem das quantidades: 0 pesado, 0 estimado, 0 por unidade\n<!-- auto:fim -->\n"
+ },
+ "checar_cen": [
+  "dias/2026-11-02.md: Janta, item 3: 'Proteína em pó X' está pendente de fonte; mande o rótulo ou cite tabela online"
+ ],
+ "checar_real": [
+  "dias/2026-11-02.md: Janta, item 3: 'Proteína em pó X' está pendente de fonte; mande o rótulo ou cite tabela online"
+ ],
+ "dias": {
+  "2026-11-02.md": {
+   "analise": {
+    "alertas": [
+     "Gordura projetada 43,8 g fora de 60 a 100 g.",
+     "Macros não registrados (contados como 0): Leite desnatado (G).",
+     "Valor genérico ⚑ (marca não identificada): Salgado assado (genérico)."
+    ],
+    "consumido": {
+     "c": 242.78000000000003,
+     "g": 40.33,
+     "kcal": 1819.2,
+     "p": 112.29999999999998
+    },
+    "contagem": {
+     "estimado": 3,
+     "pesado": 4,
+     "unidade": 2
+    },
+    "erros": [
+     "Janta, item 3: 'Proteína em pó X' está pendente de fonte; mande o rótulo ou cite tabela online"
+    ],
+    "falta": {
+     "kcal": 980.8,
+     "p": 27.700000000000017
+    },
+    "fechamento": null,
+    "gap": 470.0,
+    "meta_kcal": 2800.0,
+    "piso_proteina": 140.0,
+    "planejado": {
+     "c": 70.25,
+     "g": 3.5,
+     "kcal": 510.79999999999995,
+     "p": 44.65
+    },
+    "projetado": {
+     "c": 313.03000000000003,
+     "g": 43.83,
+     "kcal": 2330.0,
+     "p": 156.95
+    },
+    "refeicoes": [
+     {
+      "hora": "07:40",
+      "idx": 0,
+      "itens": [
+       {
+        "c": 46.0,
+        "erro": "",
+        "faltando": [],
+        "fonte": "rótulo de teste",
+        "g": 3.4,
+        "kcal": 253.0,
+        "linha": "pao-forma | 100 g | pesado",
+        "nome": "Pão de forma",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "rótulo",
+        "p": 9.4,
+        "qtd": 100.0,
+        "ref": "pao-forma",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 0.8,
+        "erro": "",
+        "faltando": [],
+        "fonte": "rótulo de teste",
+        "g": 9.6,
+        "kcal": 144.0,
+        "linha": "ovo-inteiro | 2 un | unidade",
+        "nome": "Ovo inteiro",
+        "nota": "",
+        "origem_qtd": "unidade",
+        "origem_valor": "rótulo",
+        "p": 12.6,
+        "qtd": 2.0,
+        "ref": "ovo-inteiro",
+        "status": "ok",
+        "unidade": "un"
+       },
+       {
+        "c": 0.7,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 0.2,
+        "kcal": 52.0,
+        "linha": "clara-ovo | 100 g | estimado",
+        "nome": "Clara de ovo",
+        "nota": "",
+        "origem_qtd": "estimado",
+        "origem_valor": "tabela",
+        "p": 10.9,
+        "qtd": 100.0,
+        "ref": "clara-ovo",
+        "status": "ok",
+        "unidade": "g"
+       }
+      ],
+      "nome": "Café",
+      "notas": [],
+      "plano": false,
+      "total": {
+       "c": 47.5,
+       "g": 13.2,
+       "kcal": 449.0,
+       "p": 32.9
+      }
+     },
+     {
+      "hora": "12:30",
+      "idx": 1,
+      "itens": [
+       {
+        "c": 89.92000000000002,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 0.6400000000000001,
+        "kcal": 409.6,
+        "linha": "arroz-branco-cozido | 320 g | pesado",
+        "nome": "Arroz branco cozido",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "tabela",
+        "p": 8.0,
+        "qtd": 320.0,
+        "ref": "arroz-branco-cozido",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 20.4,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 0.75,
+        "kcal": 114.0,
+        "linha": "feijao-carioca-cozido | 150 g | estimado",
+        "nome": "Feijão carioca cozido",
+        "nota": "",
+        "origem_qtd": "estimado",
+        "origem_valor": "tabela",
+        "p": 7.199999999999999,
+        "qtd": 150.0,
+        "ref": "feijao-carioca-cozido",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 0.0,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 3.5,
+        "kcal": 222.6,
+        "linha": "frango-grelhado | 140 g | pesado",
+        "nome": "Peito de frango grelhado",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "tabela",
+        "p": 44.8,
+        "qtd": 140.0,
+        "ref": "frango-grelhado",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 35.0,
+        "erro": "",
+        "faltando": [],
+        "fonte": "média de rótulos de teste",
+        "g": 12.0,
+        "kcal": 290.0,
+        "linha": "salgado-assado | 1 un | unidade | lanchonete",
+        "nome": "Salgado assado (genérico)",
+        "nota": "lanchonete",
+        "origem_qtd": "unidade",
+        "origem_valor": "estimado",
+        "p": 9.0,
+        "qtd": 1.0,
+        "ref": "salgado-assado",
+        "status": "marca",
+        "unidade": "un"
+       },
+       {
+        "c": 9.8,
+        "erro": "",
+        "faltando": [
+         "g"
+        ],
+        "fonte": "rótulo de teste",
+        "g": 0.0,
+        "kcal": 70.0,
+        "linha": "leite-desnatado | 200 ml | pesado",
+        "nome": "Leite desnatado",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "rótulo",
+        "p": 6.8,
+        "qtd": 200.0,
+        "ref": "leite-desnatado",
+        "status": "ok",
+        "unidade": "ml"
+       },
+       {
+        "c": 40.160000000000004,
+        "erro": "",
+        "faltando": [],
+        "fonte": "receita de teste",
+        "g": 10.240000000000002,
+        "kcal": 264.0,
+        "linha": "@Bolo de cenoura | 80 g | estimado | por100g=330;4,5;50,2;12,8 | origem=estimado | fonte=receita de teste",
+        "nome": "Bolo de cenoura",
+        "nota": "",
+        "origem_qtd": "estimado",
+        "origem_valor": "estimado",
+        "p": 3.6,
+        "qtd": 80.0,
+        "ref": "@Bolo de cenoura",
+        "status": "ok",
+        "unidade": "g"
+       }
+      ],
+      "nome": "Almoço",
+      "notas": [
+       "Notas: comeu fora."
+      ],
+      "plano": false,
+      "total": {
+       "c": 195.28000000000003,
+       "g": 27.130000000000003,
+       "kcal": 1370.2,
+       "p": 79.39999999999999
+      }
+     },
+     {
+      "hora": "",
+      "idx": 2,
+      "itens": [
+       {
+        "c": 70.25,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 0.5,
+        "kcal": 320.0,
+        "linha": "arroz-branco-cozido | 250 g | pesado",
+        "nome": "Arroz branco cozido",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "tabela",
+        "p": 6.25,
+        "qtd": 250.0,
+        "ref": "arroz-branco-cozido",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 0.0,
+        "erro": "",
+        "faltando": [],
+        "fonte": "tabela de teste",
+        "g": 3.0,
+        "kcal": 190.79999999999998,
+        "linha": "frango-grelhado | 120 g | pesado",
+        "nome": "Peito de frango grelhado",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "tabela",
+        "p": 38.4,
+        "qtd": 120.0,
+        "ref": "frango-grelhado",
+        "status": "ok",
+        "unidade": "g"
+       },
+       {
+        "c": 0.0,
+        "erro": "'Proteína em pó X' está pendente de fonte; mande o rótulo ou cite tabela online",
+        "faltando": [],
+        "fonte": "",
+        "g": 0.0,
+        "kcal": 0.0,
+        "linha": "whey-x | 30 g | pesado",
+        "nome": "Proteína em pó X",
+        "nota": "",
+        "origem_qtd": "pesado",
+        "origem_valor": "estimado",
+        "p": 0.0,
+        "qtd": 30.0,
+        "ref": "whey-x",
+        "status": "pendente",
+        "unidade": "g"
+       }
+      ],
+      "nome": "Janta",
+      "notas": [],
+      "plano": true,
+      "total": {
+       "c": 70.25,
+       "g": 3.5,
+       "kcal": 510.79999999999995,
+       "p": 44.65
+      }
+     }
+    ],
+    "sugestao": [
+     "Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).",
+     "Mesmo com os ajustes, faltam 310 kcal."
+    ]
+   },
+   "igual_arquivo": false,
+   "texto": "---\ndata: 2026-11-02\nmeta_kcal: 2800\npiso_proteina: 140\n---\n# 02/11/2026 (segunda)\n\nDia de teste com um pouco de tudo.\n\n## 07:40 Café\n- pao-forma | 100 g | pesado\n- ovo-inteiro | 2 un | unidade\n- clara-ovo | 100 g | estimado\n\n## 12:30 Almoço\n- arroz-branco-cozido | 320 g | pesado\n- feijao-carioca-cozido | 150 g | estimado\n- frango-grelhado | 140 g | pesado\n- salgado-assado | 1 un | unidade | lanchonete\n- leite-desnatado | 200 ml | pesado\n- @Bolo de cenoura | 80 g | estimado | por100g=330;4,5;50,2;12,8 | origem=estimado | fonte=receita de teste\nNotas: comeu fora.\n\n## Plano: Janta\n- arroz-branco-cozido | 250 g | pesado\n- frango-grelhado | 120 g | pesado\n- whey-x | 30 g | pesado\n\n<!-- auto:inicio (gerado por dieta.py; não editar à mão) -->\n## Acumulado\n- Consumido: 1.819 kcal | 112,3 P | 242,8 C | 40,3 G\n- Falta para 2.800: 981 kcal | 27,7 P (até o piso de 140)\n- Plano restante: 511 kcal | 44,6 P | 70,2 C | 3,5 G\n- Projeção do dia: 2.330 kcal | 156,9 P | 313,0 C | 43,8 G (diferença para a meta: 470 kcal)\n- Origem das quantidades: 4 pesado, 3 estimado, 2 por unidade\n- Sugestão: Opcional: Janta, Arroz branco cozido 250 → 375 g (+160 kcal, +3,1 g P).\n- Sugestão: Mesmo com os ajustes, faltam 310 kcal.\n- Alerta: Gordura projetada 43,8 g fora de 60 a 100 g.\n- Alerta: Macros não registrados (contados como 0): Leite desnatado (G).\n- Alerta: Valor genérico ⚑ (marca não identificada): Salgado assado (genérico).\n- ERRO: Janta, item 3: 'Proteína em pó X' está pendente de fonte; mande o rótulo ou cite tabela online\n<!-- auto:fim -->\n"
+  }
+ },
+ "erros": {
+  "ambigua": null,
+  "nao_existe": "'xyz' não está em alimentos.md nem no catálogo",
+  "qtd_ruim": "quantidade inválida: 'muito' (ex.: 120 g, 300 ml, 1 un)",
+  "sem_fonte": "item avulso sem fonte=... (regra: número sem origem não entra)",
+  "sem_qtd": "faltou a quantidade (formato: id | 100 g)",
+  "unidade": "'Banana prata' é por 100g; use a unidade g"
+ },
+ "foods": [
+  {
+   "arquivo": "alimentos.md:5",
+   "base": "100g",
+   "c": 28.1,
+   "fonte": "tabela de teste",
+   "g": 0.2,
+   "id": "arroz-branco-cozido",
+   "kcal": 128.0,
+   "nome": "Arroz branco cozido",
+   "origem": "tabela",
+   "p": 2.5,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:11",
+   "base": "100g",
+   "c": 66.6,
+   "fonte": "rótulo de teste",
+   "g": 8.5,
+   "id": "aveia-flocos",
+   "kcal": 394.0,
+   "nome": "Aveia em flocos",
+   "origem": "rótulo",
+   "p": 13.9,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:14",
+   "base": "100g",
+   "c": 0.0,
+   "fonte": "tabela de teste",
+   "g": 100.0,
+   "id": "azeite",
+   "kcal": 884.0,
+   "nome": "Azeite de oliva",
+   "origem": "tabela",
+   "p": 0.0,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:12",
+   "base": "100g",
+   "c": 26.0,
+   "fonte": "tabela de teste",
+   "g": 0.1,
+   "id": "banana",
+   "kcal": 98.0,
+   "nome": "Banana prata",
+   "origem": "tabela",
+   "p": 1.3,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:9",
+   "base": "100g",
+   "c": 0.7,
+   "fonte": "tabela de teste",
+   "g": 0.2,
+   "id": "clara-ovo",
+   "kcal": 52.0,
+   "nome": "Clara de ovo",
+   "origem": "tabela",
+   "p": 10.9,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:6",
+   "base": "100g",
+   "c": 13.6,
+   "fonte": "tabela de teste",
+   "g": 0.5,
+   "id": "feijao-carioca-cozido",
+   "kcal": 76.0,
+   "nome": "Feijão carioca cozido",
+   "origem": "tabela",
+   "p": 4.8,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:13",
+   "base": "100ml",
+   "c": 4.9,
+   "fonte": "rótulo de teste",
+   "g": null,
+   "id": "leite-desnatado",
+   "kcal": 35.0,
+   "nome": "Leite desnatado",
+   "origem": "rótulo",
+   "p": 3.4,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:8",
+   "base": "un",
+   "c": 0.4,
+   "fonte": "rótulo de teste",
+   "g": 4.8,
+   "id": "ovo-inteiro",
+   "kcal": 72.0,
+   "nome": "Ovo inteiro",
+   "origem": "rótulo",
+   "p": 6.3,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:7",
+   "base": "100g",
+   "c": 0.0,
+   "fonte": "tabela de teste",
+   "g": 2.5,
+   "id": "frango-grelhado",
+   "kcal": 159.0,
+   "nome": "Peito de frango grelhado",
+   "origem": "tabela",
+   "p": 32.0,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:15",
+   "base": "100g",
+   "c": null,
+   "fonte": "",
+   "g": null,
+   "id": "whey-x",
+   "kcal": null,
+   "nome": "Proteína em pó X",
+   "origem": "estimado",
+   "p": null,
+   "status": "pendente"
+  },
+  {
+   "arquivo": "alimentos.md:10",
+   "base": "100g",
+   "c": 46.0,
+   "fonte": "rótulo de teste",
+   "g": 3.4,
+   "id": "pao-forma",
+   "kcal": 253.0,
+   "nome": "Pão de forma",
+   "origem": "rótulo",
+   "p": 9.4,
+   "status": "ok"
+  },
+  {
+   "arquivo": "catalogo-locais.md:5",
+   "base": "un",
+   "c": 35.0,
+   "fonte": "média de rótulos de teste",
+   "g": 12.0,
+   "id": "salgado-assado",
+   "kcal": 290.0,
+   "nome": "Salgado assado (genérico)",
+   "origem": "estimado",
+   "p": 9.0,
+   "status": "marca"
+  },
+  {
+   "arquivo": "catalogo-locais.md:6",
+   "base": "100ml",
+   "c": 10.4,
+   "fonte": "tabela de teste",
+   "g": 0.2,
+   "id": "suco-laranja",
+   "kcal": 45.0,
+   "nome": "Suco de laranja",
+   "origem": "tabela",
+   "p": 0.7,
+   "status": "ok"
+  },
+  {
+   "arquivo": "alimentos.md:16",
+   "base": "100ml",
+   "c": 0.0,
+   "fonte": "água",
+   "g": 0.0,
+   "id": "agua",
+   "kcal": 0.0,
+   "nome": "Água",
+   "origem": "tabela",
+   "p": 0.0,
+   "status": "ok"
+  }
+ ],
+ "metas": {
+  "ajuste": [
+   "arroz-branco-cozido",
+   "aveia-flocos",
+   "pao-forma"
+  ],
+  "altura_m": 1.8,
+  "gordura_max": 100.0,
+  "gordura_min": 60.0,
+  "kcal_max": 3000.0,
+  "kcal_min": 2600.0,
+  "meta_kcal": 2800.0,
+  "nascimento": "1990-06-15",
+  "peso_meta_max": 80.0,
+  "peso_meta_min": 75.0,
+  "piso_absoluto_proteina": 120.0,
+  "piso_proteina": 140.0,
+  "teto_proteina_ref": 180.0
+ },
+ "pesos": {
+  "2026-10-15": {
+   "altura_m": 1.8,
+   "decisao": "Ainda não há 4 pesagens semanais seguidas (2 em 7 dias). Manter as calorias; não ajustar por pesagem isolada.",
+   "dias_desde": 3,
+   "idade": 36,
+   "imc": 22.5,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    }
+   ],
+   "taxa_semana": null,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ]
+   ]
+  },
+  "2026-10-22": {
+   "altura_m": 1.8,
+   "decisao": "Ainda não há 4 pesagens semanais seguidas (2 em 7 dias). Manter as calorias; não ajustar por pesagem isolada.",
+   "dias_desde": 10,
+   "idade": 36,
+   "imc": 22.5,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    }
+   ],
+   "taxa_semana": null,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ]
+   ]
+  },
+  "2026-12-08": {
+   "altura_m": 1.8,
+   "decisao": "Última pesagem válida há 57 dias (2026-10-12). Referência desatualizada: pese esta semana.",
+   "dias_desde": 57,
+   "idade": 36,
+   "imc": 22.5,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    }
+   ],
+   "taxa_semana": null,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ]
+   ]
+  }
+ },
+ "pesos_cen": {
+  "2026-12-08": {
+   "altura_m": 1.8,
+   "decisao": "Ganho de 0,30 kg/semana, dentro de 0,2 a 0,5. Manter.",
+   "dias_desde": -13,
+   "idade": 36,
+   "imc": 25.709876543209873,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    },
+    {
+     "data": "2026-11-30",
+     "kg": 82.4,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.9,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.6,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-14",
+     "kg": 83.1,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-21",
+     "kg": 83.3,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-22",
+     "kg": 90.0,
+     "nota": "",
+     "valida": false
+    }
+   ],
+   "taxa_semana": 0.29999999999999716,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ],
+    [
+     "2026-11-30",
+     82.4
+    ],
+    [
+     "2026-12-07",
+     82.6
+    ],
+    [
+     "2026-12-14",
+     83.1
+    ],
+    [
+     "2026-12-21",
+     83.3
+    ]
+   ]
+  },
+  "2026-12-21": {
+   "altura_m": 1.8,
+   "decisao": "Ganho de 0,30 kg/semana, dentro de 0,2 a 0,5. Manter.",
+   "dias_desde": 0,
+   "idade": 36,
+   "imc": 25.709876543209873,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    },
+    {
+     "data": "2026-11-30",
+     "kg": 82.4,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.9,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.6,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-14",
+     "kg": 83.1,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-21",
+     "kg": 83.3,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-22",
+     "kg": 90.0,
+     "nota": "",
+     "valida": false
+    }
+   ],
+   "taxa_semana": 0.29999999999999716,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ],
+    [
+     "2026-11-30",
+     82.4
+    ],
+    [
+     "2026-12-07",
+     82.6
+    ],
+    [
+     "2026-12-14",
+     83.1
+    ],
+    [
+     "2026-12-21",
+     83.3
+    ]
+   ]
+  },
+  "2026-12-28": {
+   "altura_m": 1.8,
+   "decisao": "Ganho de 0,30 kg/semana, dentro de 0,2 a 0,5. Manter.",
+   "dias_desde": 7,
+   "idade": 36,
+   "imc": 25.709876543209873,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    },
+    {
+     "data": "2026-11-30",
+     "kg": 82.4,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.9,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.6,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-14",
+     "kg": 83.1,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-21",
+     "kg": 83.3,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-22",
+     "kg": 90.0,
+     "nota": "",
+     "valida": false
+    }
+   ],
+   "taxa_semana": 0.29999999999999716,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ],
+    [
+     "2026-11-30",
+     82.4
+    ],
+    [
+     "2026-12-07",
+     82.6
+    ],
+    [
+     "2026-12-14",
+     83.1
+    ],
+    [
+     "2026-12-21",
+     83.3
+    ]
+   ]
+  },
+  "2027-01-15": {
+   "altura_m": 1.8,
+   "decisao": "Última pesagem válida há 25 dias (2026-12-21). Referência desatualizada: pese esta semana.",
+   "dias_desde": 25,
+   "idade": 36,
+   "imc": 25.709876543209873,
+   "meta_max": 80.0,
+   "meta_min": 75.0,
+   "nascimento": "1990-06-15",
+   "pesagens": [
+    {
+     "data": "2026-10-05",
+     "kg": 72.4,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 72.9,
+     "nota": "",
+     "valida": true
+    },
+    {
+     "data": "2026-10-12",
+     "kg": 73.4,
+     "nota": "segunda no dia: vale a menor",
+     "valida": true
+    },
+    {
+     "data": "2026-10-19",
+     "kg": 73.0,
+     "nota": "depois do café",
+     "valida": false
+    },
+    {
+     "data": "2026-11-30",
+     "kg": 82.4,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.9,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-07",
+     "kg": 82.6,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-14",
+     "kg": 83.1,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-21",
+     "kg": 83.3,
+     "nota": "teste / x",
+     "valida": true
+    },
+    {
+     "data": "2026-12-22",
+     "kg": 90.0,
+     "nota": "",
+     "valida": false
+    }
+   ],
+   "taxa_semana": null,
+   "validas": [
+    [
+     "2026-10-05",
+     72.4
+    ],
+    [
+     "2026-10-12",
+     72.9
+    ],
+    [
+     "2026-11-30",
+     82.4
+    ],
+    [
+     "2026-12-07",
+     82.6
+    ],
+    [
+     "2026-12-14",
+     83.1
+    ],
+    [
+     "2026-12-21",
+     83.3
+    ]
+   ]
+  }
+ },
+ "pesos_texto": "# Pesagens (teste)\n\n| data | kg | valida | nota |\n|---|---|---|---|\n| 2026-10-05 | 72,4 | sim | |\n| 2026-10-12 | 72,9 | sim | |\n| 2026-10-12 | 73,4 | sim | segunda no dia: vale a menor |\n| 2026-10-19 | 73,0 | não | depois do café |\n| 2026-11-30 | 82,4 | sim | teste / x |\n| 2026-12-07 | 82,9 | sim | teste / x |\n| 2026-12-07 | 82,6 | sim | teste / x |\n| 2026-12-14 | 83,1 | sim | teste / x |\n| 2026-12-21 | 83,3 | sim | teste / x |\n| 2026-12-22 | 90,0 | não |  |\n",
+ "titulos": [
+  "08/12/2026 (terça)",
+  "03/01/2027 (domingo)",
+  "29/02/2024 (quinta)",
+  "13/12/2026 (domingo)"
+ ]
+}
