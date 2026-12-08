@@ -29,6 +29,7 @@ function toast(t, ms = 3500) { const el = $("#toast"); el.textContent = t; el.cl
 let conexao = lerConexao(), store = null, dieta = null;
 
 function iniciarDados() {
+  pedirArmazenamentoPersistente();
   store = criarStore(conexao, { app: "dieta", ops: OPS, mensagem: mensagemCommit });
   dieta = new Dieta(store);
   store.ouvir(mostrarSync);
@@ -87,7 +88,16 @@ $("#sair").onclick = async () => {
   toast("Token e dados locais apagados deste aparelho.");
 };
 
+// Pede ao navegador para não apagar os dados deste site (token, cópia local, fila) ao liberar espaço.
+function pedirArmazenamentoPersistente() {
+  try { navigator.storage?.persist?.(); } catch { /* navegador sem suporte */ }
+}
+
+// Navegador embutido de outro app (WhatsApp, Instagram, Facebook...) apaga os dados ao fechar.
+const NAVEGADOR_EMBUTIDO = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.test(navigator.userAgent);
+
 function mostrarLogin() {
+  show($("#lAvisoEmbutido"), NAVEGADOR_EMBUTIDO);
   document.body.classList.add("login-mode");
   ["hoje", "add", "peso", "alim", "arq"].forEach((t) => show($("#v-" + t), false));
   show($("#v-login"), true);
