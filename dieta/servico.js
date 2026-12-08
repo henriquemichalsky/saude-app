@@ -43,13 +43,14 @@ export const OPS = {
   async "dia.editar"(texto, a, c) { return M.opItemEdit(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "dia.fechar"(texto, a, c) { return M.opFechar(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "peso.add"(texto, a) { return M.addPesoText(texto ?? PESOS_NOVO, a.data, a.kg, a.valida, a.nota); },
+  async "alimento.novo"(texto, a, c) { return M.addFoodText(texto, a, (await contextoDe(c.ler)).foods).texto; },
   async "perfil.set"(texto, a) { return M.setPerfilText(texto, a.altura_m, a.nascimento, a.hoje); },
 };
 
 export const mensagemCommit = (op) => {
   const a = op.args || {};
   const n = { "dia.novo": "novo dia", "dia.item": "adiciona item", "dia.comi": "marca refeição comida",
-    "dia.editar": `edita item (${a.acao})`, "dia.fechar": "fecha o dia", "peso.add": "registra pesagem", "perfil.set": "atualiza perfil" }[op.tipo] || op.tipo;
+    "dia.editar": `edita item (${a.acao})`, "dia.fechar": "fecha o dia", "peso.add": "registra pesagem", "alimento.novo": `cadastra alimento ${a.nome || ""}`, "perfil.set": "atualiza perfil" }[op.tipo] || op.tipo;
   return `dieta: ${n}${a.data ? ` ${a.data}` : ""}`;
 };
 
@@ -91,7 +92,7 @@ export class Dieta {
 
   async _op(tipo, arquivo, args) {
     const r = await this.store.executar(tipo, arquivo, args);
-    if (tipo === "perfil.set") this.esquecerContexto();
+    if (tipo === "perfil.set" || tipo === "alimento.novo") this.esquecerContexto();
     return r;
   }
 
@@ -121,6 +122,14 @@ export class Dieta {
       const altura = Number(b.altura_m);
       await this._op("perfil.set", ARQ.perfil, { altura_m: altura, nascimento: String(b.nascimento || ""), hoje });
       return this.pesos();
+    }
+    if (path === "/api/alimento") {
+      const f = { nome: String(b.nome || ""), base: b.base, kcal: b.kcal, p: b.p, c: b.c, g: b.g, origem: String(b.origem || ""), fonte: String(b.fonte || "") };
+      const antes = new Set((await this.contexto()).foods.keys());
+      M.addFoodText("", f, (await this.contexto()).foods); // valida antes (erro volta na hora)
+      await this._op("alimento.novo", ARQ.alimentos, f);
+      const novo = [...(await this.contexto()).foods.values()].find((x) => !antes.has(x.id));
+      return novo ? { ...novo } : null;
     }
     const data = checkDate(b.data || "");
     const arq = diaPath(data);

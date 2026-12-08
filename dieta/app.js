@@ -311,7 +311,7 @@ $("#busca").addEventListener("input", () => {
         <span class="ic"></span>
         <span class="t"><b>${esc(f.nome)}</b><span class="num">${f.status === "pendente" ? "sem fonte: mande o rótulo ou cite a tabela" : `${fmt(f.kcal)} kcal · ${fmt(f.p, 1)} g P por ${f.base === "un" ? "unidade" : f.base.replace("100", "100 ")}`}</span></span>
         ${tag(f)}
-      </button>`).join("") || '<div class="mute" style="padding:12px;font-size:14px">Nada encontrado. Use “Avulso com fonte” ou cadastre em alimentos.md.</div>';
+      </button>`).join("") || '<div class="mute" style="padding:12px;font-size:14px">Nada encontrado. Toque em “Cadastrar alimento novo” abaixo (com fonte da TBCA ou do rótulo).</div>';
     show($("#resultados"), true);
     $$("#resultados .res").forEach((b) => b.onclick = () => {
       escolhido = lista[+b.dataset.i];
@@ -447,6 +447,29 @@ $("#fSalvar").onclick = async () => {
   if (!$("#fNasc").value) { toast("Informe a data de nascimento."); return; }
   try { await carregarPeso(await api("/api/perfil", { data: hojeISO(), altura_m: alt, nascimento: $("#fNasc").value })); toast("Dados salvos."); }
   catch (e) { toast(e.message); }
+};
+
+// ------------------------------------------------------------ alimento novo (fonte obrigatória; TBCA ou rótulo)
+$("#abrirNovo").onclick = () => {
+  const box = $("#boxNovo"); const abrir = box.classList.contains("hide");
+  show(box, abrir);
+  if (abrir) { $("#nNome").value = $("#busca").value.trim(); $("#nNome").focus(); }
+};
+$("#salvarNovo").onclick = async () => {
+  const v = (id) => $(id).value.trim();
+  if (!v("#nNome") || !v("#nk") || !v("#nFonte")) { toast("Nome, kcal e fonte são obrigatórios."); return; }
+  const btn = $("#salvarNovo"); btn.disabled = true;
+  try {
+    const f = await api("/api/alimento", { nome: v("#nNome"), base: $("#nBase").value, origem: $("#nOrig").value, fonte: v("#nFonte"),
+      kcal: v("#nk"), p: v("#np"), c: v("#nc"), g: v("#ng") });
+    toast(store.estado().pendentes ? "Cadastrado neste aparelho; envio quando a conexão voltar." : `Cadastrado: ${f.nome}.`, 4500);
+    ["#nNome", "#nk", "#np", "#nc", "#ng", "#nFonte"].forEach((s) => $(s).value = "");
+    show($("#boxNovo"), false);
+    escolhido = f; $("#busca").value = f.nome; show($("#resultados"), false);
+    $("#aun").textContent = UN[f.base]; if (f.base === "un" && !parseNum($("#aqtd").value)) $("#aqtd").value = "1";
+    origemUI(); previa(); $("#aqtd").focus();
+  } catch (e) { toast(e.message, 6000); }
+  finally { btn.disabled = false; }
 };
 
 // PC: Enter na busca escolhe o primeiro resultado; Enter na quantidade adiciona

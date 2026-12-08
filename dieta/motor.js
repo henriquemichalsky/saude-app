@@ -67,7 +67,48 @@ export function searchFoods(foods, term, limit = 20) {
   return scored.slice(0, limit).map((s) => s[3]);
 }
 
-export const foodsOrdenados = (foods) => [...foods.values()].sort((a, b) => cmp(a.nome, b.nome));
+export const SECAO_NOVOS = "## Cadastrados pelo app";
+
+/** id a partir do nome: minúsculas, sem acento, hífens. */
+export function slug(nome) {
+  return norm(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "alimento";
+}
+
+/**
+ * Acrescenta um alimento novo ao alimentos.md, numa seção própria no fim do arquivo.
+ * Regra: número sem origem não entra (fonte obrigatória, kcal obrigatória).
+ * f = { nome, base, kcal, p, c, g, origem, fonte }; foods = catálogo atual (para não repetir id).
+ */
+export function addFoodText(texto, f, foods) {
+  const limpa = (s) => String(s ?? "").replace(/[|\r\n]/g, "/").trim();
+  const nome = limpa(f.nome);
+  if (!nome) throw new RegraErro("dê um nome ao alimento");
+  if (!(f.base in BASES)) throw new RegraErro("base inválida (use 100g, 100ml ou un)");
+  const origem = norm(f.origem).replace("rotulo", "rótulo");
+  if (!ORIGEM_VALOR.has(origem)) throw new RegraErro("origem inválida");
+  const fonte = limpa(f.fonte);
+  if (!fonte) throw new RegraErro("alimento sem fonte não entra: cite a TBCA (código), o rótulo ou outra tabela");
+  const vals = NUTS.map((k) => {
+    const v = f[k] === "" || f[k] === null || f[k] === undefined ? null : typeof f[k] === "number" ? f[k] : num(f[k]);
+    if (v !== null && (!Number.isFinite(v) || v < 0)) throw new RegraErro(`valor inválido em ${k.toUpperCase()}`);
+    return v;
+  });
+  if (vals[0] === null) throw new RegraErro("falta a kcal");
+  for (const x of foods.values()) if (norm(x.nome) === norm(nome)) throw new RegraErro(`'${nome}' já existe (id ${x.id})`);
+  let id = slug(f.id || nome), n = 2;
+  while (foods.has(id)) id = `${slug(f.id || nome)}-${n++}`;
+  const celula = (v) => (v === null ? "" : semZero(br(v, 2, false).replace(/0$/, "")));
+  const linha = `| ${id} | ${nome} | ${f.base} | ${NUTS.map((_, i) => celula(vals[i])).join(" | ")} | ${origem} | ok | ${fonte} |`;
+  let t = (texto ?? "# Alimentos\n").replace(/\n+$/, "");
+  if (!t.includes(SECAO_NOVOS)) {
+    t += `\n\n${SECAO_NOVOS}\n\n| id | nome | base | kcal | P | C | G | origem | status | fonte |\n|---|---|---|---|---|---|---|---|---|---|`;
+  } else if (!t.slice(t.lastIndexOf(SECAO_NOVOS)).split("\n").at(-1).startsWith("|")) {
+    throw new RegraErro(`a seção "${SECAO_NOVOS}" precisa ser a última do alimentos.md`);
+  }
+  return { texto: `${t}\n${linha}\n`, id };
+}
+
+export const foodsOrdenados =(foods) => [...foods.values()].sort((a, b) => cmp(a.nome, b.nome));
 
 // ---------------------------------------------------------------- itens e dias
 

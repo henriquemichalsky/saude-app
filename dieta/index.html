@@ -114,6 +114,24 @@
         <input id="busca" placeholder="arroz, frango, mcchicken…" autocomplete="off">
       </label>
       <div class="results hide" id="resultados"></div>
+      <button class="pill line" id="abrirNovo">Não achou? Cadastrar alimento novo</button>
+      <div id="boxNovo" class="card hide" style="display:flex;flex-direction:column;gap:10px">
+        <h2 style="font-size:16px">Alimento novo</h2>
+        <p class="mute" style="margin:0;font-size:13px">Procure na <a href="https://www.tbca.net.br/base-dados/composicao_alimentos.php" target="_blank" rel="noopener noreferrer">TBCA</a> (coluna “Valor por 100 g”; C = carboidrato total) ou use o rótulo. Sem fonte não entra.</p>
+        <label class="field">Nome<input id="nNome" placeholder="ex.: Tapioca, goma hidratada"></label>
+        <div class="grid2">
+          <label class="field">Valores por<select id="nBase"><option value="100g">100 g</option><option value="100ml">100 ml</option><option value="un">unidade</option></select></label>
+          <label class="field">Origem<select id="nOrig"><option value="tabela">tabela (TBCA)</option><option value="rótulo">rótulo</option><option value="estimado">estimado</option></select></label>
+        </div>
+        <div class="grid4">
+          <label class="field">kcal<input id="nk" inputmode="decimal"></label>
+          <label class="field">P<input id="np" inputmode="decimal"></label>
+          <label class="field">C<input id="nc" inputmode="decimal"></label>
+          <label class="field">G<input id="ng" inputmode="decimal"></label>
+        </div>
+        <label class="field">Fonte (obrigatória)<input id="nFonte" placeholder="TBCA BRC0018A, ou rótulo de 08/12/2026"></label>
+        <button class="pill dark" id="salvarNovo">Salvar no catálogo e usar</button>
+      </div>
     </div>
 
     <div id="boxAvulso" class="card hide" style="display:flex;flex-direction:column;gap:10px">

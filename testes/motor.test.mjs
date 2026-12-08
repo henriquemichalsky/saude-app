@@ -79,3 +79,19 @@ test("perfil.md é criado e validado", () => {
   const t2 = M.setPerfilText("---\nnome: Fulano\n---\n\n# Perfil\ntexto\n", 1.8, "1990-01-01", "2026-12-08");
   assert.equal(t2, "---\nnome: Fulano\naltura_m: 1.80\nnascimento: 1990-01-01\n---\n\n# Perfil\ntexto\n");
 });
+
+test("alimento novo: fonte e kcal obrigatórias, id único, seção própria no fim", () => {
+  const base = arq["dieta/alimentos.md"];
+  assert.throws(() => M.addFoodText(base, { nome: "Tapioca", base: "100g", kcal: "240", origem: "tabela", fonte: "" }, foods), /sem fonte não entra/);
+  assert.throws(() => M.addFoodText(base, { nome: "Tapioca", base: "100g", kcal: "", origem: "tabela", fonte: "TBCA X" }, foods), /falta a kcal/);
+  assert.throws(() => M.addFoodText(base, { nome: "Banana prata", base: "100g", kcal: "98", origem: "tabela", fonte: "x" }, foods), /já existe/);
+  const r1 = M.addFoodText(base, { nome: "Tapioca | goma", base: "100g", kcal: "240", p: "0,2", c: "59,5", g: "", origem: "tabela", fonte: "TBCA BRC0000X" }, foods);
+  assert.equal(r1.id, "tapioca-goma");
+  assert.ok(r1.texto.endsWith("| tapioca-goma | Tapioca / goma | 100g | 240 | 0,2 | 59,5 |  | tabela | ok | TBCA BRC0000X |\n"));
+  const f2 = M.loadFoods([["alimentos.md", r1.texto]]);
+  assert.equal(f2.get("tapioca-goma").kcal, 240);
+  assert.equal(f2.get("tapioca-goma").g, null);
+  const r2 = M.addFoodText(r1.texto, { nome: "Cuscuz", base: "100g", kcal: "113", origem: "rotulo", fonte: "rótulo" }, f2);
+  assert.equal(r2.texto.split(M.SECAO_NOVOS).length, 2);
+  assert.equal(M.loadFoods([["a", r2.texto]]).get("cuscuz").origem, "rótulo");
+});

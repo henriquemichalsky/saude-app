@@ -205,3 +205,14 @@ test("sair apaga token, cópia local e fila; dados locais não guardam o token",
   assert.equal(lerConexao(area), null);
   assert.deepEqual([...area.m.keys()], ["outra.coisa"]);
 });
+
+test("rota /api/alimento grava no alimentos.md e o alimento já pode ser usado", async () => {
+  const { mem, dieta } = montar();
+  await assert.rejects(dieta.post("/api/alimento", { nome: "Cuscuz", base: "100g", kcal: "113", origem: "tabela", fonte: "" }), /sem fonte/);
+  const f = await dieta.post("/api/alimento", { nome: "Cuscuz de milho", base: "100g", kcal: "113", p: "2,2", c: "25,3", g: "0,7", origem: "tabela", fonte: "TBCA BRC0000Y" });
+  assert.equal(f.id, "cuscuz-de-milho");
+  assert.match((await mem.ler("dieta/alimentos.md")).texto, /\| cuscuz-de-milho \| Cuscuz de milho \|/);
+  await dieta.post("/api/novo", { data: "2026-12-10", vazio: true });
+  const s = await dieta.post("/api/item", { data: "2026-12-10", refeicao: "Café", linha: "cuscuz-de-milho | 200 g", hora: "08:00" });
+  assert.equal(s.analise.consumido.kcal, 226);
+});
