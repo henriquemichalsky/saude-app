@@ -1,6 +1,6 @@
 # Reaproveitar o "backend" no app de treino
 
-Estado de 08/12/2026, depois da migração para o "caminho B": app estático no GitHub Pages, dados em markdown num repositório privado, lidos e gravados pela API do GitHub direto do navegador. Não há servidor nosso.
+Estado de 08/12/2026 (atualizado à noite: edição de item e histórico importado), depois da migração para o "caminho B": app estático no GitHub Pages, dados em markdown num repositório privado, lidos e gravados pela API do GitHub direto do navegador. Não há servidor nosso.
 
 ## 1. Arquitetura
 
@@ -92,6 +92,8 @@ O mesmo token serve para dieta e treino (mesmo repositório). Cuidados: o localS
 | `padrao.md` + variantes | `fichas.md`: A/B/C, séries × reps alvo, variantes |
 | `dias/AAAA-MM-DD.md`, `## Plano:` → "Comi" | mesmo formato; `## Plano: Treino A` → "Feito" |
 | `- id \| 120 g \| pesado` | `- supino-reto \| 60 kg x 8, 8, 7` |
+| editar item: `dia.editar` com `acao` = `qtd`, `origem`, `trocar` (outro alimento), `remover` | mesma operação: trocar exercício, carga, reps |
+| linhas sem valor ficam como texto na refeição ("Sem valor: ...") e não somam | série sem carga anotada fica como texto e não entra no volume |
 | kcal, P, C, G | volume, séries por grupo, duração |
 | sugestão de calorias (±50 %, opcional) | progressão opcional de carga |
 | `pesos.md` + regra de 4 semanas | mesma ideia para medidas/cargas |
@@ -104,7 +106,7 @@ A dieta não soma calorias de treino; se o treino estimar gasto, isso não entra
 - `testes/paridade.test.mjs`: o motor JS contra `testes/esperado-python.json`, gerado pelo `dieta.py` sobre os mesmos dados fictícios.
 - `node ferramentas/checar.mjs <clone de saude-dados>`: mesmas validações do `dieta.py checar`, só leitura.
 - `node ferramentas/dump.mjs <pasta> <AAAA-MM-DD>`: dump para comparar com o Python item a item.
-- `node ferramentas/servidor-teste.mjs [pasta]`: app + GitHub falso sobre uma cópia temporária, em `http://localhost:8790/dieta/` (token `teste-local`; `/__ctl/offline?on=1` simula queda).
+- `node ferramentas/servidor-teste.mjs [pasta]`: app + GitHub falso sobre uma cópia temporária, em `http://localhost:8790/dieta/` (no navegador interno do Claude use `127.0.0.1`) (token `teste-local`; `/__ctl/offline?on=1` simula queda).
 
 ## 6. PC
 
