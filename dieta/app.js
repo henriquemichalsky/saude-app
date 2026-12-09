@@ -225,6 +225,7 @@ function render(s) {
             </div>`}
           </div>
           <div class="num" style="text-align:right;font-size:14px;font-weight:700">${fmt(it.kcal)}<div class="mute" style="font-weight:500;font-size:12px">${fmt(it.p, 1)} P</div></div>
+          <button class="x" data-ed="${m.idx}:${i}" aria-label="Editar ${esc(it.nome)}" title="Editar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m14 6 4 4"/></svg></button>
           <button class="x" data-rm="${m.idx}:${i}" aria-label="Remover ${esc(it.nome)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>`).join("")}
       ${m.notas.length ? `<div class="mute" style="font-size:13px;padding:6px 0">${m.notas.map(esc).join("<br>")}</div>` : ""}
