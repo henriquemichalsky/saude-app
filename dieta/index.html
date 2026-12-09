@@ -59,9 +59,9 @@
       </section>
 
       <section class="macros">
-        <div class="macro"><span class="mute" style="font-size:12px">Proteína</span><div class="v num" id="mp"></div><div class="bar" id="barP"><i class="proj" style="background:var(--green)"></i><i class="cons" style="background:var(--green)"></i></div><span class="mute num" style="font-size:11px" id="mpx"></span></div>
-        <div class="macro"><span class="mute" style="font-size:12px">Carbo</span><div class="v num" id="mc"></div><div class="bar" id="barC"><i class="proj" style="background:var(--lime-mid)"></i><i class="cons" style="background:var(--lime-mid)"></i></div><span class="mute num" style="font-size:11px" id="mcx">é o ajuste</span></div>
-        <div class="macro"><span class="mute" style="font-size:12px">Gordura</span><div class="v num" id="mg"></div><div class="bar" id="barG"><i class="proj" style="background:var(--fat)"></i><i class="cons" style="background:var(--fat)"></i></div><span class="mute num" style="font-size:11px" id="mgx"></span></div>
+        <div class="macro" role="button" tabindex="0" data-macro="p" aria-label="Detalhes de proteína"><span class="mute" style="font-size:12px">Proteína</span><div class="v num" id="mp"></div><div class="bar" id="barP"><i class="proj" style="background:var(--green)"></i><i class="cons" style="background:var(--green)"></i></div><span class="mute num" style="font-size:11px" id="mpx"></span></div>
+        <div class="macro" role="button" tabindex="0" data-macro="c" aria-label="Detalhes de carbo"><span class="mute" style="font-size:12px">Carbo</span><div class="v num" id="mc"></div><div class="bar" id="barC"><i class="proj" style="background:var(--lime-mid)"></i><i class="cons" style="background:var(--lime-mid)"></i></div><span class="mute num" style="font-size:11px" id="mcx">é o ajuste</span></div>
+        <div class="macro" role="button" tabindex="0" data-macro="g" aria-label="Detalhes de gordura"><span class="mute" style="font-size:12px">Gordura</span><div class="v num" id="mg"></div><div class="bar" id="barG"><i class="proj" style="background:var(--fat)"></i><i class="cons" style="background:var(--fat)"></i></div><span class="mute num" style="font-size:11px" id="mgx"></span></div>
       </section>
     </div>
 
@@ -308,6 +308,10 @@
 <div id="toast" class="hide" role="status"></div>
 
   <!-- ================= EDITAR ITEM ================= -->
+  <dialog id="dlgMacro" class="card" aria-labelledby="mcTit">
+    <div class="row between"><h2 id="mcTit" style="font-size:18px"></h2><button class="icon-btn" id="mcFechar" aria-label="Fechar">×</button></div>
+    <div id="mcCorpo"></div>
+  </dialog>
   <dialog id="dlgEd" class="card" aria-labelledby="edTit">
     <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="edTit" style="font-size:17px">Editar ou excluir</h2>

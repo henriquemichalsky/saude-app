@@ -445,6 +445,42 @@ $("#addBtn").onclick = async () => {
   ir("hoje");
 };
 
+// ------------------------------------------------------------ detalhe dos macros
+const MACRO = { p: { nome: "Proteína" }, c: { nome: "Carboidrato" }, g: { nome: "Gordura" } };
+function abrirMacro(k) {
+  const s = estado; if (!s?.existe) return;
+  const a = s.analise, m = s.metas || {}, c = a.consumido[k], pj = a.projetado[k];
+  const R1 = (v) => fmt(v, 1), faixa = (x, y, u = " g") => x != null && y != null ? `${fmt(x)} a ${fmt(y)}${u}` : "–";
+  const linhas = [["Já comi", `${R1(c)} g`]];
+  if (a.refeicoes.some((r) => r.plano)) linhas.push(["Com o plano do dia", `${R1(pj)} g`]);
+  let metaTxt = [], nota = "";
+  if (k === "p") {
+    metaTxt = [["Piso (mínimo)", `${fmt(m.piso_proteina)} g`], ["Mínimo absoluto", `${fmt(m.piso_absoluto_proteina)} g`], ["Alvo", faixa(m.piso_proteina, m.proteina_alvo_max)], ["Teto de referência", `${fmt(m.teto_proteina_ref)} g`]];
+    const f = m.piso_proteina - c; linhas.push([f > 0 ? "Falta para o piso" : "Piso batido", f > 0 ? `${R1(f)} g` : "ok"]);
+    nota = "O teto não é limite de segurança: só evita pagar caro por proteína além do necessário.";
+  } else if (k === "c") {
+    metaTxt = [["Mínimo", `${fmt(m.carbo_min)} g`], ["Alvo", faixa(m.carbo_alvo_min, m.carbo_alvo_max)], ["Máximo", "sem máximo (é o ajuste)"]];
+    const f = m.carbo_alvo_min - c; linhas.push([f > 0 ? "Falta para o alvo" : "Alvo batido", f > 0 ? `${R1(f)} g` : "ok"]);
+    nota = "Carboidrato é o macro que fecha as calorias do dia.";
+  } else {
+    metaTxt = [["Mínimo", `${fmt(m.gordura_min)} g`], ["Alvo", faixa(m.gordura_alvo_min, m.gordura_alvo_max)], ["Máximo", `${fmt(m.gordura_max)} g`]];
+    const f = m.gordura_min - c; linhas.push([f > 0 ? "Falta para o mínimo" : "Mínimo batido", f > 0 ? `${R1(f)} g` : "ok"]);
+  }
+  const kcalDia = `${fmt(a.meta_kcal)} (faixa ${faixa(m.kcal_alvo_min, m.kcal_alvo_max, "")})`;
+  const refs = a.refeicoes.filter((r) => (r.total?.[k] || 0) > 0).map((r) => [(r.plano ? "Plano: " : "") + r.nome, `${R1(r.total[k])} g`]);
+  const kv = (arr) => `<div class="mc-kv">${arr.map(([x, y]) => `<span class="k">${esc(x)}</span><span class="v num">${esc(y)}</span>`).join("")}</div>`;
+  $("#mcTit").textContent = MACRO[k].nome + " hoje";
+  $("#mcCorpo").innerHTML = `<div class="mc-sec">Hoje</div>${kv(linhas)}<div class="mc-sec">Metas por dia</div>${kv(metaTxt.concat([["Calorias do dia", kcalDia]]))}`
+    + (refs.length ? `<div class="mc-sec">Por refeição</div>${kv(refs)}` : "") + (nota ? `<p class="mute" style="margin:0;font-size:13px">${esc(nota)}</p>` : "");
+  $("#dlgMacro").showModal();
+}
+$$(".macro[data-macro]").forEach((el) => {
+  el.addEventListener("click", () => abrirMacro(el.dataset.macro));
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirMacro(el.dataset.macro); } });
+});
+$("#mcFechar").onclick = () => $("#dlgMacro").close();
+$("#dlgMacro").addEventListener("click", (e) => { if (e.target === $("#dlgMacro")) $("#dlgMacro").close(); });
+
 // ------------------------------------------------------------ peso
 async function carregarPeso(r) {
   try { r = r || await api("/api/peso"); } catch (e) { toast(e.message); return; }

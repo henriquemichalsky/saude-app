@@ -192,6 +192,14 @@ nav.tabs .fab[aria-current="page"] { background: var(--ink); }
 .login-mode nav.tabs { display: none; }
 .danger { background: var(--red); color: var(--on-red); }
 
+.macro[data-macro] { cursor: pointer; }
+.macro[data-macro]:hover { box-shadow: 0 0 0 2px #DDE3D3 inset; }
+dialog#dlgMacro { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog#dlgMacro::backdrop { background: rgba(20,24,20,.45); }
+#mcCorpo { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.mc-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; }
+.mc-kv .k { color: var(--mute); } .mc-kv .v { font-weight: 600; text-align: right; }
+.mc-sec { font-size: 12px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
 dialog#dlgEd { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog#dlgEd::backdrop { background: rgba(20,24,20,.45); }
 .item .n.ed { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 3px; }

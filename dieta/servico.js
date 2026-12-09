@@ -84,6 +84,7 @@ export class Dieta {
     if (texto == null) return { data, existe: false, titulo: M.tituloData(data), nome };
     const day = M.parseDay(texto);
     return { data, existe: true, titulo: day.titulo, analise: M.analyze(day, ctx.foods, ctx.metas), markdown: texto, nome,
+      metas: Object.fromEntries(Object.entries(ctx.metas).filter(([k, v]) => typeof v === "number" && k !== "altura_m")),
       limites: { gordura_min: ctx.metas.gordura_min ?? null, gordura_max: ctx.metas.gordura_max ?? null } };
   }
 
