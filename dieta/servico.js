@@ -143,6 +143,7 @@ export class Dieta {
     else if (path === "/api/remover") r = await this._op("dia.editar", arq, { data, acao: "remover", idx: int(b.idx), item: int(b.item), apagar_vazia: b.apagar_vazia !== false });
     else if (path === "/api/qtd") r = await this._op("dia.editar", arq, { data, acao: "qtd", idx: int(b.idx), item: int(b.item), qtd: Number(b.qtd) });
     else if (path === "/api/trocar") r = await this._op("dia.editar", arq, { data, acao: "trocar", idx: int(b.idx), item: int(b.item), ref: String(b.ref || ""), qtd: b.qtd ?? null });
+    else if (path === "/api/valores") r = await this._op("dia.editar", arq, { data, acao: "valores", idx: int(b.idx), item: int(b.item), valores: b.valores || {}, hoje: hoje.split("-").reverse().join("/") });
     else if (path === "/api/origem") r = await this._op("dia.editar", arq, { data, acao: "origem", idx: int(b.idx), item: int(b.item), origem: b.origem });
     else if (path === "/api/fechar") r = await this._op("dia.fechar", arq, { data, hoje });
     else if (path === "/api/peso") {

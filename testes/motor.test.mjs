@@ -109,3 +109,16 @@ test("trocar alimento de um item ajusta unidade e quantidade", () => {
   assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: un.id }, ctx), /quantidade/);
   assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: "nao-existe", qtd: 1 }, ctx), /não está/);
 });
+
+test("editar valores de item avulso mantém a fonte e marca a edição", () => {
+  let t = M.novoDia("2027-02-10", ctx, [], true);
+  t = M.opItem(t, { refeicao: "Lanche", linha: "@Molho | 1 un | unidade | porun=45;;; | origem=estimado | fonte=tabela dele", hora: "12:00" }, ctx);
+  const a = M.analyze(M.parseDay(t), foods, metas);
+  assert.equal(a.refeicoes[0].itens[0].avulso.kcal, 45);
+  let t2 = M.opItemEdit(t, { idx: 0, item: 0, acao: "valores", valores: { kcal: 40, p: 0, c: 3, g: "" }, hoje: "10/02/2027" }, ctx);
+  t2 = M.opItemEdit(t2, { idx: 0, item: 0, acao: "valores", valores: { kcal: 38, p: 0, c: 3, g: null }, hoje: "11/02/2027" }, ctx);
+  const it = M.parseDay(t2).meals[0].items[0];
+  assert.equal(it.inline.kcal, 38); assert.equal(it.inline.c, 3); assert.equal(it.inline.g, null);
+  assert.equal(it.inline.fonte, "tabela dele; valores editados no app em 11/02/2027");
+  assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "valores", valores: { kcal: "" }, hoje: "x" }, ctx), /kcal/);
+});

@@ -213,20 +213,18 @@ function render(s) {
       </div>
       <div class="mac num">${m.plano ? fmt(m.total.kcal) + " kcal · " : ""}${fmt(m.total.p)} P · ${fmt(m.total.c)} C · ${fmt(m.total.g)} G</div>
       ${m.itens.map((it, i) => `
-        <div class="item">
+        <div class="item" data-item="${m.idx}:${i}" role="button" tabindex="0" aria-label="Editar ou excluir ${esc(it.nome)}">
           <div style="min-width:0">
-            <div><button class="n ed" data-ed="${m.idx}:${i}" aria-label="Editar ${esc(it.nome)}">${esc(it.nome)}</button>${it.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
+            <div><span class="n">${esc(it.nome)}</span>${it.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
             ${it.erro ? `<div class="chips"><span class="tag e">${esc(it.erro)}</span></div>` : `
             <div class="chips">
-              <button class="q num" data-qtd="${m.idx}:${i}" aria-label="Mudar quantidade de ${esc(it.nome)}">${fmt(it.qtd, it.qtd % 1 ? 1 : 0)} ${esc(it.unidade)}</button>
+              <span class="q num">${fmt(it.qtd, it.qtd % 1 ? 1 : 0)} ${esc(it.unidade)}</span>
               ${it.unidade === "un" ? '<span class="tag">unidade</span>' : `<button class="tag ${it.origem_qtd === "pesado" ? "ok" : "w"}" data-orig="${m.idx}:${i}" aria-label="Trocar entre pesado e estimado">${esc(it.origem_qtd)}</button>`}
               <span class="tag ${it.origem_valor === "rótulo" ? "ok" : it.origem_valor === "estimado" ? "w" : ""}">${esc(it.origem_valor)}</span>
               ${it.faltando.length ? `<span class="tag w">sem ${esc(it.faltando.join(", ").toUpperCase())}</span>` : ""}
             </div>`}
           </div>
           <div class="num" style="text-align:right;font-size:14px;font-weight:700">${fmt(it.kcal)}<div class="mute" style="font-weight:500;font-size:12px">${fmt(it.p, 1)} P</div></div>
-          <button class="x" data-ed="${m.idx}:${i}" aria-label="Editar ${esc(it.nome)}" title="Editar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m14 6 4 4"/></svg></button>
-          <button class="x" data-rm="${m.idx}:${i}" aria-label="Remover ${esc(it.nome)}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>`).join("")}
       ${m.notas.length ? `<div class="mute" style="font-size:13px;padding:6px 0">${m.notas.map(esc).join("<br>")}</div>` : ""}
     </article>`).join("");
@@ -255,8 +253,12 @@ $("#semProx").onclick = () => mover(7);
 $("#data").onchange = () => $("#data").value && carregar($("#data").value);
 $("#irHoje").onclick = () => carregar(hojeISO());
 
+$("#refeicoes").addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-item]")) { e.preventDefault(); e.target.click(); }
+});
 $("#refeicoes").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button");
+  if (!b) { const l = e.target.closest("[data-item]"); if (l) { const [idx, item] = l.dataset.item.split(":").map(Number); abrirEdicao(idx, item); } return; }
   if (b.dataset.comi) {
     const h = prompt("Hora em que comeu (HH:MM):", agora());
     if (h !== null) acao("/api/comi", { idx: +b.dataset.comi, hora: h });
@@ -535,6 +537,13 @@ async function abrirEdicao(idx, item) {
   $("#edBusca").value = ""; show($("#edRes"), false);
   $("#edQtd").value = it.erro ? "" : String(it.qtd).replace(".", ",");
   $("#edUn").textContent = it.unidade || "g";
+  const av = it.avulso;
+  show($("#edVals"), !!av);
+  if (av) {
+    $("#edBase").textContent = av.base === "un" ? "por unidade" : "por 100 g";
+    $("#edFonte").textContent = av.fonte || "";
+    [["#evk", "kcal"], ["#evp", "p"], ["#evc", "c"], ["#evg", "g"]].forEach(([sel, k]) => { $(sel).value = av[k] == null ? "" : String(av[k]).replace(".", ","); });
+  }
   $("#dlgEd").returnValue = ""; $("#dlgEd").showModal();
   if (!todos.length) try { todos = await api("/api/alimentos"); } catch {}
 }
@@ -561,8 +570,22 @@ $("#dlgEd").addEventListener("close", async () => {
   if (q == null || q < 0) { toast("Quantidade inválida."); return; }
   const { idx, item } = edAlvo;
   if (edNovo && edNovo.id !== edAlvo.it.ref) await acao("/api/trocar", { idx, item, ref: edNovo.id, qtd: q });
-  else if (q !== edAlvo.it.qtd) await acao("/api/qtd", { idx, item, qtd: q });
+  else {
+    const av = edAlvo.it.avulso;
+    if (av) {
+      const v = { kcal: parseNum($("#evk").value), p: parseNum($("#evp").value), c: parseNum($("#evc").value), g: parseNum($("#evg").value) };
+      if (v.kcal == null) { toast("kcal é obrigatório."); return; }
+      if (["kcal", "p", "c", "g"].some((k) => (v[k] ?? null) !== (av[k] ?? null)) && !(await acao("/api/valores", { idx, item, valores: v }))) return;
+    }
+    if (q !== edAlvo.it.qtd) await acao("/api/qtd", { idx, item, qtd: q });
+  }
 });
+$("#edExcluir").onclick = () => {
+  if (!edAlvo || !confirm(`Excluir "${edAlvo.it.nome}"?`)) return;
+  const { idx, item } = edAlvo;
+  $("#dlgEd").close("cancel");
+  acao("/api/remover", { idx, item });
+};
 $("#edCancelar").onclick = () => $("#dlgEd").close("cancel");
 $("#alimNovo").onclick = () => { ir("add"); show($("#boxNovo"), true); $("#nNome").focus(); };
 

@@ -15,6 +15,9 @@ export class AreaFalsa {
   removeItem(k) { this.m.delete(k); }
 }
 
+/** Campos que só o app JS tem (não existem no dieta.py); ficam fora da paridade. */
+const SO_JS = new Set(["avulso"]);
+
 /** Compara estruturas; números com tolerância. Devolve lista de diferenças. */
 export function diferencas(x, y, p = "$", out = []) {
   if (typeof x === "number" && typeof y === "number") { if (Math.abs(x - y) > 1e-9) out.push(`${p}: ${x} != ${y}`); return out; }
@@ -25,6 +28,7 @@ export function diferencas(x, y, p = "$", out = []) {
   }
   if (x && y && typeof x === "object" && typeof y === "object") {
     for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+      if (SO_JS.has(k)) continue;
       if (!(k in x) || !(k in y)) out.push(`${p}.${k}: falta de um lado`);
       else diferencas(x[k], y[k], `${p}.${k}`, out);
     }

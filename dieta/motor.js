@@ -249,6 +249,7 @@ export function computeItem(item, foods) {
     if (!f) { Object.assign(r, { nome: item.ref, erro: `'${item.ref}' não está em alimentos.md nem no catálogo` }); return r; }
   }
   Object.assign(r, { nome: f.nome, origem_valor: f.origem, status: f.status, fonte: f.fonte });
+  if (item.inline) r.avulso = { base: item.inline.base, kcal: item.inline.kcal, p: item.inline.p, c: item.inline.c, g: item.inline.g, origem: item.inline.origem, fonte: item.inline.fonte };
   if (f.status === "pendente") { r.erro = `'${f.nome}' está pendente de fonte; mande o rótulo ou cite tabela online`; return r; }
   const [unitNeeded, div] = BASES[f.base];
   if (item.unidade !== unitNeeded) { r.erro = `'${f.nome}' é por ${f.base}; use a unidade ${unitNeeded}`; return r; }
@@ -488,6 +489,24 @@ export function opItemEdit(texto, a, ctx) {
     if (!Number.isFinite(qtd) || qtd < 0) throw new RegraErro(`informe a quantidade em ${unidade}`);
     const origem_qtd = unidade === "un" ? "unidade" : velho.origem_qtd === "unidade" ? "estimado" : velho.origem_qtd || "estimado";
     meal.items[it] = { ref: f.id, qtd, unidade, origem_qtd, nota: velho.nota || "", inline: null, erro: "", raw: "" };
+  } else if (a.acao === "valores") {
+    // Corrige kcal/P/C/G de um item avulso. A fonte continua e ganha a data da edição.
+    const inl = meal.items[it].inline;
+    if (!inl) throw new RegraErro("só itens avulsos têm valores próprios; para os da tabela, troque o alimento");
+    const v = a.valores || {};
+    const novo = {};
+    for (const k of NUTS) {
+      const x = v[k] === "" || v[k] == null ? null : Number(v[k]);
+      if (x !== null && (!Number.isFinite(x) || x < 0)) throw new RegraErro(`valor inválido em ${k.toUpperCase()}`);
+      novo[k] = x;
+    }
+    if (novo.kcal === null) throw new RegraErro("kcal é obrigatório");
+    const mudou = NUTS.some((k) => novo[k] !== inl[k]);
+    if (mudou) {
+      Object.assign(inl, novo);
+      const marca = `valores editados no app em ${a.hoje}`;
+      inl.fonte = (inl.fonte || "").replace(/; valores editados no app em [\d/-]+$/, "") + "; " + marca;
+    }
   } else if (a.acao === "origem") {
     if (!ORIGEM_QTD.has(a.origem)) throw new RegraErro("origem inválida");
     meal.items[it].origem_qtd = a.origem;

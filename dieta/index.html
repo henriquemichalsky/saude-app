@@ -289,7 +289,7 @@
   <!-- ================= EDITAR ITEM ================= -->
   <dialog id="dlgEd" class="card" aria-labelledby="edTit">
     <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
-      <h2 id="edTit" style="font-size:17px">Editar item</h2>
+      <h2 id="edTit" style="font-size:17px">Editar ou excluir</h2>
       <div class="mute" style="font-size:13px" id="edAtual"></div>
       <label class="search">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
@@ -297,7 +297,17 @@
       </label>
       <div class="results hide" id="edRes"></div>
       <label class="field"><span>Quantidade (<span id="edUn">g</span>)</span><input id="edQtd" inputmode="decimal"></label>
+      <div id="edVals" class="hide" style="display:flex;flex-direction:column;gap:8px">
+        <div class="mute" style="font-size:12px">Valores <span id="edBase">por unidade</span> (item avulso). Fonte: <span id="edFonte"></span></div>
+        <div class="grid4">
+          <label class="field">kcal<input id="evk" inputmode="decimal"></label>
+          <label class="field">P<input id="evp" inputmode="decimal"></label>
+          <label class="field">C<input id="evc" inputmode="decimal"></label>
+          <label class="field">G<input id="evg" inputmode="decimal"></label>
+        </div>
+      </div>
       <div class="mute" style="font-size:12px">Não achou o alimento? Cadastre em Alimentos e volte aqui.</div>
+      <button type="button" class="pill line" id="edExcluir" style="color:var(--on-red);border-color:var(--red)">Excluir item</button>
       <div class="grid2">
         <button type="button" class="pill line" id="edCancelar">Cancelar</button>
         <button class="pill dark" id="edSalvar" value="ok">Salvar</button>
