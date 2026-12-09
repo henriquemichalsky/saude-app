@@ -165,6 +165,7 @@ function render(s) {
   const d = new Date(s.data + "T12:00");
   const h = new Date().getHours();
   $("#saud").textContent = h < 12 ? "Bom dia!" : h < 18 ? "Boa tarde!" : "Boa noite!";
+  if (s.nome) { $("#tituloApp").textContent = s.nome; $("#avatar").textContent = s.nome[0].toUpperCase(); }
   semana(s.data);
   show($("#vazio"), !s.existe);
   show($("#dia"), s.existe); show($("#dia2"), s.existe); show($("#avisos"), s.existe);

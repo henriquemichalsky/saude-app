@@ -78,10 +78,11 @@ export class Dieta {
   async estado(data, textoDia) {
     checkDate(data);
     const texto = textoDia !== undefined ? textoDia : await this.store.ler(diaPath(data));
-    if (texto == null) return { data, existe: false, titulo: M.tituloData(data) };
     const ctx = await this.contexto();
+    const nome = ctx.metas.nome || "";
+    if (texto == null) return { data, existe: false, titulo: M.tituloData(data), nome };
     const day = M.parseDay(texto);
-    return { data, existe: true, titulo: day.titulo, analise: M.analyze(day, ctx.foods, ctx.metas), markdown: texto,
+    return { data, existe: true, titulo: day.titulo, analise: M.analyze(day, ctx.foods, ctx.metas), markdown: texto, nome,
       limites: { gordura_min: ctx.metas.gordura_min ?? null, gordura_max: ctx.metas.gordura_max ?? null } };
   }
 

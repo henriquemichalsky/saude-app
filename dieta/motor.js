@@ -273,6 +273,7 @@ export function loadMetas(metasText, perfilText = null) {
   metas.nascimento = fm.nascimento || null;
   if ("altura_m" in pf) metas.altura_m = num(pf.altura_m);
   if ("nascimento" in pf) metas.nascimento = pf.nascimento || null;
+  if (pf.nome) metas.nome = String(pf.nome).trim();
   return metas;
 }
 
