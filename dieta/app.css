@@ -191,3 +191,7 @@ nav.tabs .fab[aria-current="page"] { background: var(--ink); }
 #v-login a { color: var(--green); font-weight: 700; }
 .login-mode nav.tabs { display: none; }
 .danger { background: var(--red); color: var(--on-red); }
+
+dialog#dlgEd { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog#dlgEd::backdrop { background: rgba(20,24,20,.45); }
+.item .n.ed { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 3px; }

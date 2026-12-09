@@ -95,3 +95,17 @@ test("alimento novo: fonte e kcal obrigatórias, id único, seção própria no 
   assert.equal(r2.texto.split(M.SECAO_NOVOS).length, 2);
   assert.equal(M.loadFoods([["a", r2.texto]]).get("cuscuz").origem, "rótulo");
 });
+
+test("trocar alimento de um item ajusta unidade e quantidade", () => {
+  let t = M.novoDia("2027-02-09", ctx, [], true);
+  t = M.opItem(t, { refeicao: "Almoço", linha: "arroz-branco-cozido | 200 g", hora: "12:00" }, ctx);
+  const outro = [...foods.values()].find((f) => f.base === "100g" && f.id !== "arroz-branco-cozido" && f.status !== "pendente");
+  let t2 = M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: outro.id, qtd: 40 }, ctx);
+  let it = M.parseDay(t2).meals[0].items[0];
+  assert.equal(it.ref, outro.id); assert.equal(it.qtd, 40); assert.equal(it.unidade, "g");
+  t2 = M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: outro.id }, ctx);
+  assert.equal(M.parseDay(t2).meals[0].items[0].qtd, 200);
+  const un = [...foods.values()].find((f) => f.base === "un" && f.status !== "pendente");
+  assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: un.id }, ctx), /quantidade/);
+  assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "trocar", ref: "nao-existe", qtd: 1 }, ctx), /não está/);
+});

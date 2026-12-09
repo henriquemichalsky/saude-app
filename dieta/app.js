@@ -213,7 +213,7 @@ function render(s) {
       ${m.itens.map((it, i) => `
         <div class="item">
           <div style="min-width:0">
-            <div class="n">${esc(it.nome)}${it.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
+            <div><button class="n ed" data-ed="${m.idx}:${i}" aria-label="Editar ${esc(it.nome)}">${esc(it.nome)}</button>${it.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
             ${it.erro ? `<div class="chips"><span class="tag e">${esc(it.erro)}</span></div>` : `
             <div class="chips">
               <button class="q num" data-qtd="${m.idx}:${i}" aria-label="Mudar quantidade de ${esc(it.nome)}">${fmt(it.qtd, it.qtd % 1 ? 1 : 0)} ${esc(it.unidade)}</button>
@@ -265,6 +265,9 @@ $("#refeicoes").addEventListener("click", (e) => {
     const v = prompt("Nova quantidade (vale só para esta refeição):", b.textContent.trim().split(" ")[0]);
     const n = v == null ? null : parseNum(v);
     if (n != null && n >= 0) acao("/api/qtd", { idx, item, qtd: n });
+  } else if (b.dataset.ed) {
+    const [idx, item] = b.dataset.ed.split(":").map(Number);
+    abrirEdicao(idx, item);
   } else if (b.dataset.orig) {
     const [idx, item] = b.dataset.orig.split(":").map(Number);
     acao("/api/origem", { idx, item, origem: b.textContent.trim() === "pesado" ? "estimado" : "pesado" });
@@ -491,6 +494,47 @@ $("#padd").onclick = async () => {
   try { await carregarPeso(await api("/api/peso", { data: $("#pdata").value, kg, valida: $("#pval").checked, nota: $("#pnota").value })); $("#pkg").value = ""; $("#pnota").value = ""; toast("Pesagem salva."); }
   catch (e) { toast(e.message); }
 };
+
+// ------------------------------------------------------------ editar item (alimento e quantidade)
+let edAlvo = null, edNovo = null, edLista = [];
+async function abrirEdicao(idx, item) {
+  const m = estado.analise.refeicoes.find((r) => r.idx === idx); const it = m?.itens[item];
+  if (!it) return;
+  edAlvo = { idx, item, it }; edNovo = null;
+  $("#edAtual").textContent = `${m.nome}: ${it.nome}`;
+  $("#edBusca").value = ""; show($("#edRes"), false);
+  $("#edQtd").value = it.erro ? "" : String(it.qtd).replace(".", ",");
+  $("#edUn").textContent = it.unidade || "g";
+  $("#dlgEd").returnValue = ""; $("#dlgEd").showModal();
+  if (!todos.length) try { todos = await api("/api/alimentos"); } catch {}
+}
+$("#edBusca").addEventListener("input", () => {
+  const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const q = n($("#edBusca").value.trim());
+  if (!q) { show($("#edRes"), false); return; }
+  edLista = todos.filter((f) => f.status !== "pendente" && n(f.nome + " " + f.id).includes(q)).slice(0, 6);
+  $("#edRes").innerHTML = edLista.length ? edLista.map((f, i) => `<button type="button" class="res ${edNovo?.id === f.id ? "sel" : ""}" data-i="${i}"><span class="t"><b>${esc(f.nome)}</b><span>${fmt(f.kcal)} kcal por ${f.base === "un" ? "unidade" : f.base.replace("100", "100 ")}</span></span></button>`).join("")
+    : '<div class="mute" style="padding:8px;font-size:13px">Nada encontrado. Cadastre em Alimentos.</div>';
+  show($("#edRes"), true);
+});
+$("#edRes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  edNovo = edLista[+b.dataset.i];
+  $("#edBusca").value = edNovo.nome; show($("#edRes"), false);
+  const un = UN[edNovo.base];
+  if (un !== edAlvo.it.unidade) { $("#edQtd").value = un === "un" ? "1" : ""; }
+  $("#edUn").textContent = un; $("#edQtd").focus();
+});
+$("#dlgEd").addEventListener("close", async () => {
+  if ($("#dlgEd").returnValue !== "ok" || !edAlvo) return;
+  const q = parseNum($("#edQtd").value);
+  if (q == null || q < 0) { toast("Quantidade inválida."); return; }
+  const { idx, item } = edAlvo;
+  if (edNovo && edNovo.id !== edAlvo.it.ref) await acao("/api/trocar", { idx, item, ref: edNovo.id, qtd: q });
+  else if (q !== edAlvo.it.qtd) await acao("/api/qtd", { idx, item, qtd: q });
+});
+$("#edCancelar").onclick = () => $("#dlgEd").close("cancel");
+$("#alimNovo").onclick = () => { ir("add"); show($("#boxNovo"), true); $("#nNome").focus(); };
 
 // ------------------------------------------------------------ alimentos
 let todos = [];

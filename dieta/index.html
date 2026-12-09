@@ -233,6 +233,7 @@
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <span class="sr">Filtrar alimentos</span><input id="abusca" placeholder="Filtrar…">
     </label>
+    <button class="pill line" id="alimNovo">Cadastrar alimento novo</button>
     <p class="mute" style="font-size:13px;margin:0 4px">Para trocar um genérico pelo rótulo, edite <code>alimentos.md</code>: todo dia que usa o item é recalculado.</p>
     <div id="alist" class="alist"></div>
   </section>
@@ -284,5 +285,24 @@
   <button data-go="arq"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Arquivo</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
+
+  <!-- ================= EDITAR ITEM ================= -->
+  <dialog id="dlgEd" class="card" aria-labelledby="edTit">
+    <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+      <h2 id="edTit" style="font-size:17px">Editar item</h2>
+      <div class="mute" style="font-size:13px" id="edAtual"></div>
+      <label class="search">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <span class="sr">Trocar alimento</span><input id="edBusca" placeholder="Trocar alimento (opcional)" autocomplete="off">
+      </label>
+      <div class="results hide" id="edRes"></div>
+      <label class="field"><span>Quantidade (<span id="edUn">g</span>)</span><input id="edQtd" inputmode="decimal"></label>
+      <div class="mute" style="font-size:12px">Não achou o alimento? Cadastre em Alimentos e volte aqui.</div>
+      <div class="grid2">
+        <button type="button" class="pill line" id="edCancelar">Cancelar</button>
+        <button class="pill dark" id="edSalvar" value="ok">Salvar</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

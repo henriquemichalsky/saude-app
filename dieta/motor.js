@@ -476,6 +476,17 @@ export function opItemEdit(texto, a, ctx) {
     const q = Number(a.qtd);
     if (!Number.isFinite(q) || q < 0) throw new RegraErro("quantidade inválida");
     meal.items[it].qtd = q;
+  } else if (a.acao === "trocar") {
+    // Troca o alimento do item (e opcionalmente a quantidade). Só alimentos cadastrados.
+    const f = ctx.foods.get(a.ref);
+    if (!f) throw new RegraErro(`'${a.ref}' não está em alimentos.md nem no catálogo`);
+    if (f.status === "pendente") throw new RegraErro(`'${f.nome}' está pendente de fonte`);
+    const velho = meal.items[it];
+    const unidade = BASES[f.base][0];
+    let qtd = a.qtd != null && a.qtd !== "" ? Number(a.qtd) : velho.unidade === unidade ? velho.qtd : NaN;
+    if (!Number.isFinite(qtd) || qtd < 0) throw new RegraErro(`informe a quantidade em ${unidade}`);
+    const origem_qtd = unidade === "un" ? "unidade" : velho.origem_qtd === "unidade" ? "estimado" : velho.origem_qtd || "estimado";
+    meal.items[it] = { ref: f.id, qtd, unidade, origem_qtd, nota: velho.nota || "", inline: null, erro: "", raw: "" };
   } else if (a.acao === "origem") {
     if (!ORIGEM_QTD.has(a.origem)) throw new RegraErro("origem inválida");
     meal.items[it].origem_qtd = a.origem;
