@@ -35,6 +35,7 @@ function iniciarDados() {
   store.ouvir(mostrarSync);
   mostrarSync(store.estado());
   $("#avatar").textContent = conexao.owner[0].toUpperCase();
+  $("#tituloApp").textContent = conexao.owner;
   $("#conInfo").textContent = `Repositório ${conexao.owner}/${conexao.repo}. Token guardado só neste navegador.`;
 }
 
