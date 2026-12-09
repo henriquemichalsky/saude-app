@@ -136,3 +136,12 @@ test("trocas por proteína e por kcal, arredondando para cima", () => {
   assert.ok(!a.lista.some((l) => l.id === "frango-grelhado"));
   assert.throws(() => M.trocas(foods, "nao-existe", 1), /cadastrado/);
 });
+
+test("vários itens de uma vez: tudo ou nada", () => {
+  const t = M.novoDia("2027-02-11", ctx, [], true);
+  const t2 = M.opItens(t, { refeicao: "Janta", linhas: ["arroz-branco-cozido | 300 g", "frango-grelhado | 64 g | estimado"], hora: "20:00" }, ctx);
+  const m = M.parseDay(t2).meals.find((x) => x.nome === "Janta");
+  assert.equal(m.items.length, 2);
+  assert.throws(() => M.opItens(t, { refeicao: "Janta", linhas: ["arroz-branco-cozido | 300 g", "nao-existe | 1 g"], hora: "20:00" }, ctx), /item 2/);
+  assert.throws(() => M.opItens(t, { refeicao: "Janta", linhas: [] }, ctx), /nenhum/);
+});

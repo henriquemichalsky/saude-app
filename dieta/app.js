@@ -367,15 +367,45 @@ function linhaAtual() {
   return { linha: `@${nome} | ${q} ${un} | ${oq} | ${base === "un" ? "porun" : "por100g"}=${v.join(";")} | origem=${$("#vorig").value} | fonte=${fonte}`,
            v: v.map((x) => parseNum(x) == null ? null : parseNum(x) * f) };
 }
+// Lista: vários alimentos montados aqui e gravados de uma vez na mesma refeição.
+let cesta = [];
+function nomeAtual() { return modo === "busca" ? escolhido?.nome : $("#vnome").value.trim(); }
+function limparEscolha() {
+  $("#aqtd").value = ""; $("#busca").value = ""; show($("#resultados"), false); escolhido = null;
+  ["#vnome", "#vk", "#vp", "#vc", "#vg", "#vfonte"].forEach((s) => $(s).value = "");
+  $("#aun").textContent = unidadeAtual(); origemUI();
+}
+function renderCesta() {
+  show($("#cesta"), cesta.length > 0);
+  if (!cesta.length) { $("#cesta").innerHTML = ""; return; }
+  const tot = cesta.reduce((a, c) => a.map((x, i) => x + (c.v[i] || 0)), [0, 0, 0, 0]);
+  $("#cesta").innerHTML = `<div class="mute" style="font-size:12px;padding:6px 0">Na lista (${cesta.length})</div>` + cesta.map((c, i) => `
+    <div class="item" style="grid-template-columns:1fr auto auto">
+      <div style="min-width:0"><div class="n">${esc(c.nome)}</div><div class="mute num" style="font-size:12px">${esc(c.qtd)}</div></div>
+      <div class="num" style="font-weight:700;font-size:14px">${fmt(c.v[0] || 0)} kcal</div>
+      <button class="x" data-tira="${i}" aria-label="Tirar ${esc(c.nome)} da lista"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>`).join("") + `<div class="mute num" style="font-size:12px;padding:8px 0">Total da lista: ${fmt(tot[0])} kcal · ${fmt(tot[1], 1)} P · ${fmt(tot[2], 1)} C · ${fmt(tot[3], 1)} G</div>`;
+}
+$("#cesta").addEventListener("click", (e) => { const b = e.target.closest("[data-tira]"); if (b) { cesta.splice(+b.dataset.tira, 1); renderCesta(); previa(); } });
+$("#cestaAdd").onclick = () => {
+  const l = linhaAtual(); if (!l) return;
+  cesta.push({ ...l, nome: nomeAtual(), qtd: `${$("#aqtd").value} ${unidadeAtual()}` });
+  limparEscolha(); renderCesta(); previa();
+  setModo("busca"); $("#busca").focus();
+};
+
 function previa() {
   const l = linhaAtual();
-  $("#addBtn").disabled = !l;
+  $("#addBtn").disabled = !l && !cesta.length;
+  $("#cestaAdd").disabled = !l;
   const tiles = $$("#previa b");
   tiles.forEach((b, i) => b.textContent = l ? (l.v[i] == null ? "?" : fmt(l.v[i], i ? 1 : 0)) : "–");
   $("#previaMsg").textContent = l ? "" : modo === "avulso" ? "Avulso exige nome, kcal e fonte." : escolhido ? "Informe a quantidade." : "Busque e escolha um alimento.";
   const refs = estado?.analise?.refeicoes || [];
   const alvo = refSel === "nova" ? ($("#anome").value.trim() || "nova refeição") : (refs.find((m) => m.idx === refSel)?.nome || "");
-  $("#addBtn").textContent = alvo ? `Adicionar em ${alvo}` : "Adicionar";
+  const n = cesta.length + (l ? 1 : 0);
+  $("#addBtn").textContent = (n > 1 ? `Adicionar ${n} itens` : "Adicionar") + (alvo ? ` em ${alvo}` : "");
+  if (!l && cesta.length) $("#previaMsg").textContent = "Pode adicionar a lista ou escolher mais um alimento.";
 }
 ["#aqtd", "#vnome", "#vk", "#vp", "#vc", "#vg", "#vfonte", "#anome"].forEach((s) => $(s).addEventListener("input", previa));
 $("#vbase").addEventListener("change", () => { $("#aun").textContent = unidadeAtual(); origemUI(); previa(); });
@@ -393,15 +423,21 @@ $("#modoBusca").onclick = () => setModo("busca");
 $("#modoAvulso").onclick = () => setModo("avulso");
 
 $("#addBtn").onclick = async () => {
-  const l = linhaAtual(); if (!l) return;
+  const l = linhaAtual();
+  const linhas = cesta.map((c) => c.linha).concat(l ? [l.linha] : []);
+  if (!linhas.length) return;
   const refeicao = refSel === "nova" ? $("#anome").value.trim() : refSel;
   if (refSel === "nova" && !refeicao) { toast("Dê um nome à refeição."); return; }
-  const ok = await acao("/api/item", { refeicao, linha: l.linha, hora: $("#ahora").value, plano: $("#aplano").checked });
-  if (!ok) return;
-  toast(store.estado().pendentes ? "Adicionado neste aparelho. Envio ao GitHub quando a conexão voltar." : "Adicionado.", 4500);
+  const btn = $("#addBtn"); btn.disabled = true;
+  const ok = linhas.length === 1
+    ? await acao("/api/item", { refeicao, linha: linhas[0], hora: $("#ahora").value, plano: $("#aplano").checked })
+    : await acao("/api/itens", { refeicao, linhas, hora: $("#ahora").value, plano: $("#aplano").checked });
+  btn.disabled = false;
+  if (!ok) { previa(); return; }
+  const n = linhas.length;
+  toast((store.estado().pendentes ? "Salvo neste aparelho; envio quando a conexão voltar. " : "") + (n > 1 ? `${n} itens adicionados.` : "Adicionado."), 4500);
   if (refSel === "nova") { const m = estado.analise.refeicoes.at(-1); refSel = m ? m.idx : null; $("#anome").value = ""; }
-  $("#aqtd").value = ""; $("#busca").value = ""; show($("#resultados"), false); escolhido = null;
-  ["#vnome", "#vk", "#vp", "#vc", "#vg", "#vfonte"].forEach((s) => $(s).value = "");
+  cesta = []; renderCesta(); limparEscolha();
   ir("hoje");
 };
 

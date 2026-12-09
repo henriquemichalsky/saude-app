@@ -458,6 +458,18 @@ export function opItem(texto, a, ctx) {
   return salvarDia(day, ctx.foods, ctx.metas).texto;
 }
 
+/** Vários itens de uma vez na mesma refeição (um commit só). Se um falhar, nada entra. */
+export function opItens(texto, a, ctx) {
+  const linhas = Array.isArray(a.linhas) ? a.linhas : [];
+  if (!linhas.length) throw new RegraErro("nenhum item para adicionar");
+  let t = texto;
+  linhas.forEach((linha, i) => {
+    try { t = opItem(t, { refeicao: a.refeicao, linha, hora: a.hora, plano: a.plano }, ctx); }
+    catch (e) { if (e instanceof RegraErro) throw new RegraErro(`item ${i + 1} (${linha.split("|")[0].trim()}): ${e.message}`); throw e; }
+  });
+  return t;
+}
+
 export function opComi(texto, a, ctx) {
   const day = parseDay(texto);
   const m = findMeal(day, a.idx);
