@@ -106,6 +106,10 @@ export class Dieta {
         const lst = q.q ? M.searchFoods(foods, q.q) : M.foodsOrdenados(foods);
         return lst.map((f) => ({ ...f }));
       }
+      case "/api/trocas": {
+        const { foods } = await this.contexto();
+        return M.trocas(foods, String(q.ref || ""), Number(q.qtd), q.foco || null);
+      }
       case "/api/dias": return (await this.store.listar(ARQ.dias)).map((n) => n.replace(/\.md$/, "")).filter((n) => DATE_RE.test(n)).sort();
       case "/api/peso": return this.pesos();
       case "/api/variantes": return [...M.loadPadrao((await this.contexto()).padrao).variantes.values()].map((v) => v.nome);

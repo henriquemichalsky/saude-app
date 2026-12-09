@@ -605,6 +605,58 @@ function filtrar() {
 }
 $("#abusca").addEventListener("input", filtrar);
 
+// ------------------------------------------------------------ trocas (calculadas pelo motor com o catálogo)
+let tAlvo = null, tLista = [];
+const segAlim = (trocasOn) => {
+  $("#segTrocas").setAttribute("aria-selected", trocasOn); $("#segLista").setAttribute("aria-selected", !trocasOn);
+  show($("#boxTrocas"), trocasOn); show($("#boxLista"), !trocasOn);
+};
+$("#segTrocas").onclick = () => segAlim(true);
+$("#segLista").onclick = () => segAlim(false);
+const nrm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+$("#tBusca").addEventListener("input", () => {
+  const q = nrm($("#tBusca").value.trim());
+  if (!q) { show($("#tRes"), false); return; }
+  const pal = q.split(/\s+/);
+  tLista = todos.filter((f) => f.status !== "pendente" && pal.every((w) => nrm(f.nome + " " + f.id).includes(w))).slice(0, 6);
+  $("#tRes").innerHTML = tLista.length ? tLista.map((f, i) => `<button type="button" class="res" data-i="${i}"><span class="t"><b>${esc(f.nome)}</b><span>${fmt(f.kcal)} kcal · ${fmt(f.p, 1)} P por ${f.base === "un" ? "unidade" : f.base.replace("100", "100 ")}</span></span></button>`).join("")
+    : '<div class="mute" style="padding:8px;font-size:13px">Nada encontrado. Cadastre em "Adicionar › Cadastrar alimento novo".</div>';
+  show($("#tRes"), true);
+});
+$("#tRes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]"); if (!b) return;
+  tAlvo = tLista[+b.dataset.i];
+  $("#tBusca").value = tAlvo.nome; show($("#tRes"), false);
+  const un = UN[tAlvo.base]; $("#tUn").textContent = un;
+  if (un === "un") $("#tQtd").value = "1"; else if (!parseNum($("#tQtd").value) || $("#tUn").dataset.un === "un") $("#tQtd").value = "100";
+  $("#tUn").dataset.un = un;
+  calcTrocas();
+});
+["#tQtd", "#tFoco"].forEach((s) => $(s).addEventListener(s === "#tQtd" ? "input" : "change", () => tAlvo && calcTrocas()));
+async function calcTrocas() {
+  const q = parseNum($("#tQtd").value);
+  if (!q || q <= 0) { $("#tOut").innerHTML = ""; return; }
+  let r;
+  try { r = await api(`/api/trocas?ref=${encodeURIComponent(tAlvo.id)}&qtd=${q}&foco=${$("#tFoco").value}`); }
+  catch (e) { $("#tOut").innerHTML = `<div class="note w">${ICON_WARN}<div>${esc(e.message)}</div></div>`; return; }
+  const o = r.origem, fp = r.foco === "p";
+  const q1 = (x) => `${fmt(x.qtd, x.unidade === "un" ? 1 : 0)} ${x.unidade}`;
+  const sinal = (d) => Math.abs(d) < 0.5 ? "igual" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))} kcal`;
+  $("#tOut").innerHTML = `
+    <div class="card" style="display:flex;flex-direction:column;gap:6px">
+      <div class="mute" style="font-size:12px">Trocando por ${fp ? "proteína" : "calorias"}</div>
+      <b>${q1(o)} de ${esc(o.nome)}</b>
+      <div class="num" style="font-size:14px">${fmt(o.kcal)} kcal · ${fmt(o.p, 1)} P · ${fmt(o.c, 1)} C · ${fmt(o.g, 1)} G</div>
+    </div>
+    ${r.lista.length ? `<div class="card" style="padding:6px 16px">${r.lista.map((l) => `
+      <div class="item" style="grid-template-columns:1fr auto">
+        <div style="min-width:0"><div class="n">${esc(l.nome)}${l.status === "marca" ? ' <span class="tag w">marca?</span>' : ""}</div>
+          <div class="mute num" style="font-size:12px">${fmt(l.p, 1)} P · ${fmt(l.c, 1)} C · ${fmt(l.g, 1)} G${l.faltando.length ? ` · sem ${esc(l.faltando.join(", ").toUpperCase())}` : ""}</div></div>
+        <div class="num" style="text-align:right"><b>${q1(l)}</b><div class="mute" style="font-size:12px">${fmt(l.kcal)} kcal · ${sinal(l.dkcal)}</div></div>
+      </div>`).join("")}</div>` : '<div class="mute">Nenhum alimento cadastrado do mesmo tipo.</div>'}
+    <p class="mute" style="font-size:12px;margin:0 4px">Quantidades arredondadas para cima. Lembre das regras de metas.md (ex.: no máximo 1 ovo inteiro + 2 claras por refeição).</p>`;
+}
+
 $("#pdata").value = hojeISO();
 registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);

@@ -122,3 +122,17 @@ test("editar valores de item avulso mantém a fonte e marca a edição", () => {
   assert.equal(it.inline.fonte, "tabela dele; valores editados no app em 11/02/2027");
   assert.throws(() => M.opItemEdit(t, { idx: 0, item: 0, acao: "valores", valores: { kcal: "" }, hoje: "x" }, ctx), /kcal/);
 });
+
+test("trocas por proteína e por kcal, arredondando para cima", () => {
+  const fr = [...foods.values()].find((f) => f.id === "frango-grelhado");
+  const r = M.trocas(foods, "frango-grelhado", 100);
+  assert.equal(r.foco, "p");
+  assert.ok(r.lista.length > 0);
+  for (const l of r.lista) assert.ok(l.p >= fr.p - 1e-9, `${l.id} dá ${l.p} P`);
+  assert.ok(!r.lista.some((l) => l.id === "arroz-branco-cozido"));
+  const a = M.trocas(foods, "arroz-branco-cozido", 300);
+  assert.equal(a.foco, "kcal");
+  for (const l of a.lista) assert.ok(l.kcal >= a.origem.kcal - 1e-9);
+  assert.ok(!a.lista.some((l) => l.id === "frango-grelhado"));
+  assert.throws(() => M.trocas(foods, "nao-existe", 1), /cadastrado/);
+});

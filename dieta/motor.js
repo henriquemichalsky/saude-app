@@ -598,3 +598,43 @@ export function checkAll(t) {
   }
   return problemas;
 }
+
+// ---------------------------------------------------------------- trocas
+
+/** Foco da troca: proteína quando ela dá ao menos 30 % das kcal do alimento; senão, calorias. */
+export function focoDe(f) {
+  if (f.p != null && f.kcal > 0 && (f.p * 4) / f.kcal >= 0.3) return "p";
+  return "kcal";
+}
+
+/**
+ * Equivalências calculadas a partir do catálogo: quanto de cada alimento dá o mesmo foco
+ * (proteína ou kcal) que `qtd` do alimento `ref`. Quantidades arredondadas para cima
+ * (regra do piso: melhor comer a mais). Só entram alimentos do mesmo tipo:
+ * foco proteína, fontes de proteína (P ≥ 25 % das kcal); foco kcal, fontes de carboidrato (C ≥ 50 % das kcal).
+ */
+export function trocas(foods, ref, qtd, foco = null) {
+  const f = foods.get(ref);
+  if (!f) throw new RegraErro(`'${ref}' não está cadastrado`);
+  if (!(qtd > 0)) throw new RegraErro("quantidade inválida");
+  const [un, div] = BASES[f.base];
+  foco = foco || focoDe(f);
+  const val = (x, k, q) => (x[k] ?? 0) * q / BASES[x.base][1];
+  const alvo = val(f, foco, qtd);
+  if (!(alvo > 0)) throw new RegraErro(`'${f.nome}' não tem ${foco === "p" ? "proteína" : "kcal"} registrada`);
+  const tipo = (x) => (foco === "p" ? x.p != null && x.kcal > 0 && (x.p * 4) / x.kcal >= 0.25 : x.c != null && x.kcal > 0 && (x.c * 4) / x.kcal >= 0.5);
+  const linha = (x, q) => ({ id: x.id, nome: x.nome, qtd: q, unidade: BASES[x.base][0], kcal: val(x, "kcal", q), p: val(x, "p", q), c: val(x, "c", q), g: val(x, "g", q), status: x.status, faltando: NUTS.filter((k) => x[k] == null) });
+  const origem = linha(f, qtd);
+  const lista = [];
+  for (const x of foods.values()) {
+    if (x.id === f.id || x.status === "pendente" || !tipo(x) || !(x[foco] > 0)) continue;
+    const [u, d] = BASES[x.base];
+    let q = alvo * d / x[foco];
+    q = u === "un" ? Math.ceil(q * 10) / 10 : Math.ceil(q);
+    const l = linha(x, q);
+    l.dkcal = l.kcal - origem.kcal;
+    lista.push(l);
+  }
+  lista.sort((a, b) => Math.abs(a.dkcal) - Math.abs(b.dkcal) || cmp(a.nome, b.nome));
+  return { foco, origem, lista };
+}

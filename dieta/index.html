@@ -229,6 +229,24 @@
   <!-- ================= ALIMENTOS ================= -->
   <section id="v-alim" class="view one hide">
     <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Alimentos</h1><div style="width:44px"></div></header>
+    <div class="seg" role="tablist">
+      <button role="tab" id="segTrocas" aria-selected="true">Trocas</button>
+      <button role="tab" id="segLista" aria-selected="false">Lista</button>
+    </div>
+    <div id="boxTrocas" style="display:flex;flex-direction:column;gap:12px">
+      <p class="mute" style="font-size:13px;margin:0 4px">Quanto de outro alimento substitui o que está no plano. Proteína para frango, ovo, atum…; calorias para arroz, macarrão, pão… Calculado com os alimentos cadastrados: cadastrou um novo, ele já aparece aqui.</p>
+      <label class="search">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <span class="sr">Alimento a trocar</span><input id="tBusca" placeholder="O que vai trocar? ex.: frango" autocomplete="off">
+      </label>
+      <div class="results hide" id="tRes"></div>
+      <div class="grid2">
+        <label class="field"><span>Quantidade (<span id="tUn">g</span>)</span><input id="tQtd" inputmode="decimal" value="100"></label>
+        <label class="field">Trocar por<select id="tFoco"><option value="">automático</option><option value="p">proteína</option><option value="kcal">calorias</option></select></label>
+      </div>
+      <div id="tOut"></div>
+    </div>
+    <div id="boxLista" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <label class="search">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <span class="sr">Filtrar alimentos</span><input id="abusca" placeholder="Filtrar…">
@@ -236,6 +254,7 @@
     <button class="pill line" id="alimNovo">Cadastrar alimento novo</button>
     <p class="mute" style="font-size:13px;margin:0 4px">Para trocar um genérico pelo rótulo, edite <code>alimentos.md</code>: todo dia que usa o item é recalculado.</p>
     <div id="alist" class="alist"></div>
+    </div>
   </section>
 
   <!-- ================= ARQUIVO ================= -->
