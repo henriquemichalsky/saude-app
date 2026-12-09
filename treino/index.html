@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F7">
+<title>GYM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <!-- ================= INÍCIO ================= -->
+  <section id="v-hoje" class="view">
+    <header class="top span">
+      <div class="row">
+        <div class="avatar" aria-hidden="true" id="avatar">G</div>
+        <div><div class="mute" id="saud" style="font-size:13px">Olá!</div><h1 style="font-size:19px" id="tituloApp">GYM</h1></div>
+      </div>
+      <button class="sync" id="sync" aria-live="polite" title="Sincronizar agora">conectando…</button>
+    </header>
+
+    <div id="semModelo" class="card hide span">
+      <h2 style="font-size:19px">Primeiro acesso</h2>
+      <p class="mute" style="margin:0">Ainda não há fichas no repositório de dados. O app cria <b>treino/exercicios.md</b> e <b>treino/fichas.md</b> com a divisão ABC + D. Depois você pode editar os dois à mão.</p>
+      <button class="big-btn" id="criarModelo">Criar fichas iniciais</button>
+    </div>
+
+    <section class="hero" id="hero">
+      <div class="row sub" style="font-weight:700;font-size:13px" id="heroLbl">Próximo treino</div>
+      <div class="k" id="heroTit">—</div>
+      <div class="sub" id="heroSub"></div>
+      <button class="big-btn" id="heroBtn">Iniciar</button>
+      <button class="pill line hide" id="heroD">Fazer D · Full Body (opcional)</button>
+    </section>
+
+    <div class="card">
+      <div class="row between"><h2 style="font-size:17px">Semana</h2><span class="mute num" id="semanaLbl" style="font-size:13px"></span></div>
+      <div class="week" id="semana"></div>
+    </div>
+
+    <div class="card" id="nivelCard">
+      <div class="row between"><h2 style="font-size:17px" id="nivelTit">Nível</h2><span class="tag b" id="nivelTag"></span></div>
+      <div class="pills3" id="nivelPills"></div>
+      <div class="mute" style="font-size:13px" id="nivelRegra"></div>
+    </div>
+
+    <div class="card span" id="ultimoCard">
+      <h2 style="font-size:17px">Últimos treinos</h2>
+      <ul class="lista" id="ultimos"></ul>
+    </div>
+  </section>
+
+  <!-- ================= FICHAS ================= -->
+  <section id="v-fichas" class="view hide">
+    <header class="top span"><div><h1 style="font-size:22px">Fichas de treino</h1><div class="mute" style="font-size:13px" id="fPrograma"></div></div>
+      <button class="pill line" id="trocarPrograma">Trocar programa</button></header>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="abas" role="tablist" id="abas"></div>
+      <button class="toggle" id="minimo" aria-pressed="false">
+        <div><b style="font-size:14px">Regra do mínimo</b><div class="mute" style="font-size:12px" id="minimoTxt">Dia ruim? Só os principais.</div></div>
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="row between"><h2 style="font-size:20px" id="fTit"></h2><span class="tag w hide" id="fOpc">opcional</span></div>
+      <div class="mute" style="font-size:13px" id="fSub"></div>
+      <ol class="lista" id="fLista"></ol>
+      <button class="big-btn" id="fIniciar">Iniciar</button>
+      <div class="note b" style="font-size:13px" id="fRegra"></div>
+    </div>
+  </section>
+
+  <!-- ================= TREINO ATIVO ================= -->
+  <section id="v-treino" class="view hide">
+    <header class="top">
+      <div><div class="mute" style="font-size:13px" id="tData"></div><h1 style="font-size:20px" id="tTit">Treino</h1></div>
+      <span class="tag b num" id="tStatus"></span>
+    </header>
+    <div id="tVazio" class="card hide">
+      <h2 style="font-size:18px">Nenhum treino hoje</h2>
+      <p class="mute" style="margin:0">Escolha a ficha em Fichas ou comece o próximo pendente no Início.</p>
+      <button class="big-btn line" data-go="hoje">Ir para o Início</button>
+    </div>
+    <div id="tCorpo" style="display:contents">
+      <div class="prog"><i id="tProg" style="width:0%"></i></div>
+      <div class="row between mute num" style="font-size:13px"><span id="tResumo"></span><span id="tVolume"></span></div>
+      <div id="tEx" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button class="big-btn" id="tConcluir">Concluir treino</button>
+      <details class="card" style="gap:8px"><summary class="mute" style="font-size:13px;cursor:pointer">Ver o markdown deste dia</summary><pre id="tMd" style="white-space:pre-wrap;font-size:12px;margin:0"></pre></details>
+    </div>
+  </section>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="v-login" class="view hide">
+    <header class="top"><h1 style="font-size:18px">Conectar ao GitHub</h1></header>
+    <form class="card" id="loginForm" autocomplete="off">
+      <div class="note w hide" id="lAvisoEmbutido">Este link abriu dentro de outro app (WhatsApp, Instagram…). Esse navegador apaga o login ao fechar. Toque em ⋮ e escolha <b>Abrir no Chrome</b> (ou no Safari), e conecte lá.</div>
+      <p style="margin:0;font-size:14px">Os dados ficam no seu repositório privado. Cada aparelho usa um token próprio, guardado só neste navegador. Se já conectou em outro app deste site, a conexão vale aqui também.</p>
+      <ol>
+        <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">novo token fine-grained</a>.</li>
+        <li>Repository access: <b>Only select repositories</b> e escolha só o repositório de dados.</li>
+        <li>Permissions: <b>Contents: Read and write</b> (o resto fica sem acesso).</li>
+        <li>Dê um nome com o aparelho (ex.: “celular”) e uma validade. Copie o token e cole abaixo.</li>
+      </ol>
+      <div class="grid2">
+        <label class="field">Usuário ou organização<input id="lOwner" required autocapitalize="none" spellcheck="false"></label>
+        <label class="field">Repositório de dados<input id="lRepo" required value="saude-dados" autocapitalize="none" spellcheck="false"></label>
+      </div>
+      <label class="field">Token<input id="lToken" type="password" required autocapitalize="none" spellcheck="false" placeholder="github_pat_…"></label>
+      <label class="field hide" id="lApiBox">API (só em teste local)<input id="lApi" value="https://api.github.com" spellcheck="false"></label>
+      <button class="big-btn" id="lEntrar">Conectar</button>
+      <p class="mute" style="margin:0;font-size:12px">O token não vai para nenhum outro lugar além de api.github.com. Para revogar: GitHub › Settings › Developer settings › Personal access tokens.</p>
+    </form>
+  </section>
+
+  <div class="card hide" id="contaCard">
+    <div class="mute" style="font-size:13px" id="conInfo"></div>
+    <button class="pill line" id="sair">Sair e apagar token</button>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="Navegação">
+  <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Início</button>
+  <button data-go="fichas"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Fichas</button>
+  <button data-go="treino"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Treino</button>
+</nav>
+<div id="toast" class="hide" role="status"></div>
+
+<dialog id="dlgTroca" aria-labelledby="trTit">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="trTit" style="font-size:18px">Substituir exercício</h2>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="tag w" id="trOcupado"></span></div>
+    <div class="mute" style="font-size:13px" id="trAtual"></div>
+    <div class="opc" id="trOpcoes"></div>
+    <button class="pill line" value="cancel">Cancelar</button>
+  </form>
+</dialog>
+<dialog id="dlgPrograma" aria-labelledby="pgTit">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <h2 id="pgTit" style="font-size:18px">Trocar programa</h2>
+    <p class="mute" style="margin:0;font-size:13px">O fichas.md atual fica guardado em treino/fichas-antigas/. Os treinos já feitos não mudam. Depois você pode editar o novo fichas.md à mão.</p>
+    <div class="opc" id="pgOpcoes"></div>
+    <label class="field">Vezes por semana<input id="pgVezes" type="number" inputmode="numeric" min="1" max="7"></label>
+    <div class="grid2"><button class="pill line" value="cancel">Cancelar</button><button class="pill blue" value="ok" id="pgOk">Trocar</button></div>
+  </form>
+</dialog>
+</body>
+</html>
