@@ -434,7 +434,34 @@ async function carregarPeso(r) {
       <span class="tag ${p.valida ? "ok" : "w"}">${p.valida ? "válida" : "não vale"}</span>
     </div>`).join("") || '<div class="mute">Nenhuma pesagem.</div>';
   $$(".plist").forEach((el) => el.innerHTML = hist);
+  $$(".pgraf").forEach((el) => el.innerHTML = graficoPeso(r));
   perfil(r, ult);
+}
+
+
+// Gráfico de linha das pesagens válidas (aparece com 2 ou mais). Eixo X proporcional às datas.
+function graficoPeso(r) {
+  const v = r.validas;
+  if (v.length < 2) return "";
+  const W = 400, H = 190, L = 34, R = 8, T = 10, B = 24;
+  const t = (d) => Date.parse(d + "T12:00:00Z");
+  const t0 = t(v[0][0]), t1 = t(v.at(-1)[0]);
+  const kgs = v.map((p) => p[1]).concat(r.meta_min ? [r.meta_min] : [], r.meta_max ? [r.meta_max] : []);
+  const lo = Math.floor(Math.min(...kgs) - 1), hi = Math.ceil(Math.max(...kgs) + 1);
+  const x = (d) => L + (W - L - R) * (t(d) - t0) / (t1 - t0);
+  const y = (kg) => T + (H - T - B) * (hi - kg) / (hi - lo);
+  const passo = hi - lo > 12 ? 4 : hi - lo > 6 ? 2 : 1;
+  let g = "";
+  for (let k = Math.ceil(lo / passo) * passo; k <= hi; k += passo)
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(k)}" y2="${y(k)}" stroke="#E6E9E0"/><text x="${L - 6}" y="${y(k) + 4}" text-anchor="end" font-size="13" fill="#5E6660">${k}</text>`;
+  const faixa = r.meta_min && r.meta_max ? `<rect x="${L}" width="${W - L - R}" y="${y(r.meta_max)}" height="${y(r.meta_min) - y(r.meta_max)}" fill="#E9F8C6"/><text x="${W - R - 4}" y="${y(r.meta_max) + 13}" text-anchor="end" font-size="13" fill="#2F4A1C">meta</text>` : "";
+  const pts = v.map(([d, kg]) => `${x(d).toFixed(1)},${y(kg).toFixed(1)}`).join(" ");
+  const dm = (d) => d.split("-").reverse().slice(0, 2).join("/");
+  const marcas = v.map(([d, kg]) => `<circle cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"><title>${dm(d)}: ${fmt(kg, 1)} kg</title></circle>`).join("");
+  const eixo = `<text x="${L}" y="${H - 8}" font-size="13" fill="#5E6660">${dm(v[0][0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="13" fill="#5E6660">${dm(v.at(-1)[0])}</text>`;
+  const varia = v.at(-1)[1] - v[0][1];
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}</svg>
+    <div class="mute" style="font-size:12px;margin:2px 0 8px">Só pesagens válidas. Variação no período: ${varia > 0 ? "+" : ""}${fmt(varia, 1)} kg.</div>`;
 }
 
 // ------------------------------------------------------------ dados para o IMC
