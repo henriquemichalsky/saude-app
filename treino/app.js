@@ -2,8 +2,8 @@ import { lerConexao, conectar, sair, criarStore } from "../lib/conexao.js";
 import { ConflitoErro, SemConexaoErro, AuthErro } from "../lib/storage.js";
 import { registrarSW } from "../lib/pwa.js";
 import { Treino, OPS, mensagemCommit } from "./servico.js";
-import { tituloData, fmtSerie, parseAlvo } from "./motor.js";
-import { PROGRAMAS } from "./modelo.js";
+import { tituloData, fmtSerie, parseAlvo, proximaLetra, slugEx } from "./motor.js";
+import { norm } from "../lib/md.js";
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -11,9 +11,10 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const show = (el, on) => el.classList.toggle("hide", !on);
 const fmt = (x, d = 0) => Number(x).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const parseNum = (s) => { const t = String(s ?? "").trim().replace(",", "."); if (!t) return null; const v = Number(t); return Number.isFinite(v) ? v : NaN; };
-const NOME_FICHA = (f) => `${f.letra} · ${f.nome}`;
+const NOME_FICHA = (f) => f.nome;
+const nomeDe = (fichas, letra) => fichas.fichas.find((f) => f.letra === letra)?.nome ?? letra;
 const DSEM = ["D", "S", "T", "Q", "Q", "S", "S"];
-const VIEWS = ["hoje", "fichas", "treino", "login"];
+const VIEWS = ["hoje", "fichas", "editar", "treino", "login"];
 
 let conexao = lerConexao(), store = null, treino = null, painel = null, view = "hoje", aba = null, minimo = false, sessaoAtual = null;
 
@@ -126,6 +127,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest("[data-go
 async function recarregar() {
   if (!treino) return;
   if (view === "treino") return carregarTreino();
+  if (view === "editar") return;
   const tem = await rodar(() => treino.temModelo());
   if (tem === undefined) return;
   show($("#semModelo"), !tem);
@@ -168,7 +170,7 @@ function renderHoje() {
     $("#heroTit").textContent = ficha ? NOME_FICHA(ficha) : prox.letra;
     $("#heroSub").textContent = (ficha?.sub ? ficha.sub + " · " : "") + `${ficha?.itens.length ?? 0} exercícios` +
       (prox.diasDesdeUltimo != null ? ` · último treino há ${prox.diasDesdeUltimo} dia${prox.diasDesdeUltimo === 1 ? "" : "s"}` : "");
-    btn.textContent = `Iniciar ${prox.letra}`; btn.disabled = false;
+    btn.textContent = `Iniciar ${ficha ? ficha.nome : prox.letra}`; btn.disabled = false;
     btn.onclick = () => iniciar(prox.letra, false);
     const d = fichas.fichas.find((x) => x.letra === prox.opcional);
     if (d) { show($("#heroD"), true); $("#heroD").textContent = `Fazer ${NOME_FICHA(d)} (opcional)`; $("#heroD").onclick = () => iniciar(d.letra, false); }
@@ -183,7 +185,7 @@ function renderHoje() {
     const x = new Date(base); x.setUTCDate(dd - off + i);
     const k = x.toISOString().slice(0, 10), r = porData.get(k);
     const cls = ["day", k === hoje ? "today" : "", r?.status === "feito" ? "feito" : ""].join(" ");
-    return `<div class="${cls}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><i>${r ? esc(r.ficha) : ""}</i></div>`;
+    return `<div class="${cls}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><i>${r ? esc(nomeDe(fichas, r.ficha).slice(0, 4)) : ""}</i></div>`;
   }).join("");
   const extras = prox.semana.length - prox.obrigSemana;
   $("#semanaLbl").textContent = `${prox.obrigSemana} de ${prox.meta} na semana` + (extras ? ` + ${extras} opcional` : "");
@@ -197,7 +199,7 @@ function renderHoje() {
   const ult = [...resumo].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
   $("#ultimos").innerHTML = ult.length ? ult.map((r) => {
     const f = fichas.fichas.find((x) => x.letra === r.ficha);
-    return `<li><span class="n">${esc(r.ficha)}</span><div><div class="nome">${esc(f ? f.nome : r.ficha)}</div><div class="mute" style="font-size:12px">${esc(tituloData(r.data))}</div></div>
+    return `<li><span class="n">${esc((f ? f.nome : r.ficha).slice(0, 1).toUpperCase())}</span><div><div class="nome">${esc(f ? f.nome : r.ficha)}</div><div class="mute" style="font-size:12px">${esc(tituloData(r.data))}</div></div>
       <span class="tag ${r.status === "feito" ? "ok" : "w"}" style="margin-left:auto">${r.status === "feito" ? "feito" : "aberto"}</span></li>`;
   }).join("") : `<li class="mute" style="font-size:14px">Nenhum treino registrado ainda.</li>`;
 }
@@ -213,12 +215,13 @@ async function iniciar(letra, soMinimo) {
 function renderFichas() {
   const { fichas, prox } = painel;
   const P = fichas.principais;
-  $("#fPrograma").textContent = fichas.programa || fichas.ciclo.join("") + (fichas.fichas.some((f) => f.opcional) ? " + opcional" : "");
+  const nExtra = fichas.fichas.filter((f) => f.opcional).length;
+  $("#fPrograma").textContent = `${fichas.ciclo.length} dia${fichas.ciclo.length === 1 ? "" : "s"} no ciclo` + (nExtra ? ` + ${nExtra} extra` : "") + ` · meta ${fichas.por_semana}x na semana`;
   $("#minimoTxt").textContent = `Dia ruim? Só os ${P} primeiros.`;
-  $("#fRegra").textContent = `Ciclo ${fichas.ciclo.join(" → ")} · meta ${fichas.por_semana}x na semana. Faltou um treino? Faz o pendente no próximo dia. Nunca dois no mesmo dia. Nenhuma ficha do ciclo fica de fora.`;
+  $("#fRegra").textContent = `Ciclo ${fichas.ciclo.map((l) => nomeDe(fichas, l)).join(" → ")} · meta ${fichas.por_semana}x na semana. Faltou um treino? Faz o pendente no próximo dia. Nunca dois no mesmo dia. Nenhuma ficha do ciclo fica de fora.`;
   if (aba == null || !fichas.fichas.some((f) => f.letra === aba)) aba = prox.letra;
   $("#abas").innerHTML = fichas.fichas.map((f) =>
-    `<button role="tab" aria-selected="${f.letra === aba}" data-aba="${f.letra}"><b>${esc(f.letra)}</b>${esc(f.nome)}</button>`).join("");
+    `<button role="tab" aria-selected="${f.letra === aba}" data-aba="${f.letra}"><b>${esc(f.nome)}</b>${f.opcional ? "extra" : `${fichas.ciclo.indexOf(f.letra) + 1}º do ciclo`}</button>`).join("");
   const f = fichas.fichas.find((x) => x.letra === aba);
   $("#fTit").textContent = NOME_FICHA(f);
   show($("#fOpc"), f.opcional);
@@ -232,38 +235,120 @@ function renderFichas() {
   }).join("");
   const hojeOcupado = prox.hojeSessao;
   $("#fIniciar").disabled = !!hojeOcupado;
-  $("#fIniciar").textContent = hojeOcupado ? "Já há treino hoje" : minimo ? `Iniciar ${f.letra} (só os ${P} primeiros)` : `Iniciar ${NOME_FICHA(f)}`;
+  $("#fIniciar").textContent = hojeOcupado ? "Já há treino hoje" : minimo ? `Iniciar ${f.nome} (só os ${P} primeiros)` : `Iniciar ${NOME_FICHA(f)}`;
 }
 $("#abas").addEventListener("click", (e) => { const b = e.target.closest("[data-aba]"); if (b) { aba = b.dataset.aba; renderFichas(); } });
 $("#minimo").onclick = () => { minimo = !minimo; renderFichas(); };
 $("#fIniciar").onclick = () => iniciar(aba, minimo);
+$("#fEditar").onclick = () => abrirEditor(aba);
+$("#fNovo").onclick = () => abrirEditor(null);
 
-// ------------------------------------------------------------ trocar programa
-let pgEscolhido = null;
-$("#trocarPrograma").onclick = () => {
-  pgEscolhido = null;
-  $("#pgOpcoes").innerHTML = PROGRAMAS.map((p) => `<button type="button" data-pg="${esc(p.id)}" aria-pressed="false"><b>${esc(p.nome)}</b><span>${esc(p.desc)}</span></button>`).join("");
-  $("#pgVezes").value = "";
-  $("#pgOk").disabled = true;
-  $("#dlgPrograma").showModal();
+// ------------------------------------------------------------ editar dia
+let ed = null; // { letra, novo, nome, sub, opcional, itens: [{ id, alvo, nota }] }
+function abrirEditor(letra) {
+  const { fichas } = painel;
+  const f = letra ? fichas.fichas.find((x) => x.letra === letra) : null;
+  ed = f ? { letra: f.letra, novo: false, nome: f.nome, sub: f.sub, opcional: f.opcional, itens: f.itens.map((it) => ({ id: it.id, alvo: it.alvo.texto, nota: it.nota })) }
+    : { letra: proximaLetra(fichas.fichas), novo: true, nome: "", sub: "", opcional: false, itens: [] };
+  $("#eTit").textContent = f ? "Editar dia" : "Novo dia";
+  $("#eInfo").textContent = f ? (f.opcional ? "dia extra" : `${fichas.ciclo.indexOf(f.letra) + 1}º do ciclo`) : `entra no fim do ciclo`;
+  show($("#eExcluir"), !!f);
+  $("#eNome").value = ed.nome; $("#eSub").value = ed.sub;
+  show($("#eBusca"), false);
+  view = "editar";
+  VIEWS.forEach((t) => show($("#v-" + t), t === "editar"));
+  show($("#contaCard"), false);
+  window.scrollTo(0, 0);
+  renderEditor();
+  if (!f) $("#eNome").focus();
+}
+function renderEditor() {
+  const P = painel.fichas.principais;
+  $("#eExtra").setAttribute("aria-pressed", String(ed.opcional));
+  $("#eQtd").textContent = `${ed.itens.length} exercício${ed.itens.length === 1 ? "" : "s"} · os ${P} primeiros são principais`;
+  $("#eLista").innerHTML = ed.itens.map((it, i) => `<li data-i="${i}">
+      <span class="mv"><button type="button" data-mv="-1" aria-label="Subir">▲</button><button type="button" data-mv="1" aria-label="Descer">▼</button></span>
+      <div style="flex:1;min-width:0"><div class="nome">${esc(painel.exs.get(it.id)?.nome ?? it.id)}</div><div class="mute" style="font-size:11px">${i < P ? "principal" : "acessório"}${it.nota ? " · " + esc(it.nota) : ""}</div></div>
+      <input value="${esc(it.alvo)}" aria-label="Séries x reps" data-alvo inputmode="text" autocomplete="off">
+      <button type="button" class="x" data-del aria-label="Remover">×</button></li>`).join("") ||
+    `<li class="mute" style="font-size:14px">Nenhum exercício ainda.</li>`;
+}
+$("#eLista").addEventListener("click", (e) => {
+  const li = e.target.closest("[data-i]"); if (!li) return;
+  const i = Number(li.dataset.i), b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mv) {
+    const j = i + Number(b.dataset.mv);
+    if (j < 0 || j >= ed.itens.length) return;
+    [ed.itens[i], ed.itens[j]] = [ed.itens[j], ed.itens[i]];
+  } else if (b.hasAttribute("data-del")) ed.itens.splice(i, 1);
+  renderEditor();
+});
+$("#eLista").addEventListener("input", (e) => {
+  if (!e.target.hasAttribute("data-alvo")) return;
+  const i = Number(e.target.closest("[data-i]").dataset.i);
+  ed.itens[i].alvo = e.target.value;
+  let ok = true; try { parseAlvo(e.target.value); } catch { ok = false; }
+  e.target.classList.toggle("erro", !ok);
+});
+$("#eNome").oninput = (e) => { ed.nome = e.target.value; };
+$("#eSub").oninput = (e) => { ed.sub = e.target.value; };
+$("#eExtra").onclick = () => { ed.opcional = !ed.opcional; renderEditor(); };
+$("#eVoltar").onclick = () => ir("fichas");
+function renderBusca() {
+  const q = norm($("#eBuscaTxt").value);
+  const usados = new Set(ed.itens.map((x) => x.id));
+  const lista = [...painel.exs.values()].filter((x) => !usados.has(x.id) && (!q || norm(x.nome).includes(q) || x.grupo.includes(q))).slice(0, 8);
+  $("#eSug").innerHTML = lista.map((x) => `<button type="button" data-add="${esc(x.id)}"><b>${esc(x.nome)}</b><span>${esc(x.grupo)} · ${esc(x.equipamento)}</span></button>`).join("") ||
+    `<div class="mute" style="font-size:13px">Nada no catálogo com esse nome.</div>`;
+}
+$("#eAdd").onclick = () => {
+  const abrir = $("#eBusca").classList.contains("hide");
+  show($("#eBusca"), abrir);
+  if (abrir) { $("#eBuscaTxt").value = ""; renderBusca(); $("#eBuscaTxt").focus(); }
 };
-$("#pgOpcoes").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-pg]");
-  if (!b) return;
-  pgEscolhido = PROGRAMAS.find((p) => p.id === b.dataset.pg);
-  $$("#pgOpcoes [data-pg]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  $("#pgVezes").value = pgEscolhido.por_semana;
-  $("#pgOk").disabled = false;
+$("#eBuscaTxt").oninput = renderBusca;
+$("#eSug").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-add]"); if (!b) return;
+  ed.itens.push({ id: b.dataset.add, alvo: "2x10", nota: "" });
+  show($("#eBusca"), false);
+  renderEditor();
 });
-$("#dlgPrograma").addEventListener("close", async () => {
-  if ($("#dlgPrograma").returnValue !== "ok" || !pgEscolhido) return;
-  const vezes = Number($("#pgVezes").value);
-  const r = await rodar(() => treino.trocarPrograma(pgEscolhido.id, vezes));
+$("#eCriar").onclick = () => {
+  const exs = [...painel.exs.values()];
+  const opts = (vs) => [...new Set(vs)].sort().map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  $("#nxGrupo").innerHTML = opts(exs.map((x) => x.grupo));
+  $("#nxEquip").innerHTML = opts(exs.map((x) => x.equipamento));
+  $("#nxNome").value = $("#eBuscaTxt").value.trim();
+  $("#dlgNovoEx").showModal();
+};
+$("#dlgNovoEx").addEventListener("close", async () => {
+  if ($("#dlgNovoEx").returnValue !== "ok") return;
+  const nome = $("#nxNome").value.trim(), id = slugEx(nome);
+  if (!id) return;
+  if (painel.exs.has(id)) { toast("Já existe um exercício com esse nome."); return; }
+  const args = { id, nome, grupo: $("#nxGrupo").value, equipamento: $("#nxEquip").value, mecanica: $("#nxMec").value, forca: $("#nxForca").value };
+  const r = await rodar(() => treino.criarExercicio(args));
   if (!r) return;
-  toast(`Programa trocado para ${pgEscolhido.nome}. As fichas antigas ficaram guardadas.`, 5000);
-  aba = null;
-  recarregar();
+  painel.exs.set(id, { ...args });
+  ed.itens.push({ id, alvo: "2x10", nota: "" });
+  show($("#eBusca"), false);
+  renderEditor();
 });
+$("#eSalvar").onclick = async () => {
+  const r = await rodar(() => treino.salvarFicha({ ...ed, nome: ed.nome.trim(), sub: ed.sub.trim() }));
+  if (!r) return;
+  toast(r.pendente ? "Salvo neste aparelho. Sobe quando tiver conexão." : "Dia salvo.");
+  aba = ed.letra;
+  ir("fichas");
+};
+$("#eExcluir").onclick = async () => {
+  if (!confirm(`Excluir o dia "${ed.nome}"? Os treinos já feitos não mudam.`)) return;
+  const r = await rodar(() => treino.excluirFicha(ed.letra));
+  if (!r) return;
+  toast("Dia excluído.");
+  aba = null;
+  ir("fichas");
+};
 
 // ------------------------------------------------------------ treino ativo
 async function carregarTreino() {

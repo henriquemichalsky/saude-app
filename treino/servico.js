@@ -63,13 +63,26 @@ export const OPS = {
   async "serie.remover"(texto, a) { return M.opSerieRemover(exigeSessao(texto, a), a); },
   async "exercicio.trocar"(texto, a, c) { return M.opTrocar(exigeSessao(texto, a), a, (await contextoDe(c.ler)).exs); },
   async "sessao.feito"(texto, a) { return M.opFeito(exigeSessao(texto, a), a); },
+  async "ficha.salvar"(texto, a, c) {
+    if (texto == null) throw new RegraErro("falta treino/fichas.md");
+    return M.opFichaSalvar(texto, a, (await contextoDe(c.ler, { semFichas: true })).exs);
+  },
+  async "ficha.excluir"(texto, a, c) {
+    if (texto == null) throw new RegraErro("falta treino/fichas.md");
+    return M.opFichaExcluir(texto, a, (await contextoDe(c.ler, { semFichas: true })).exs);
+  },
+  async "exercicio.criar"(texto, a) {
+    if (texto == null) throw new RegraErro("falta treino/exercicios.md");
+    return M.opExercicioCriar(texto, a);
+  },
 };
 
 export const mensagemCommit = (op) => {
   const a = op.args || {};
   const n = { "modelo.criar": `cria ${a.arquivo || "modelo"}`, "sessao.nova": `inicia treino ${a.ficha || ""}`, "serie.add": "registra série",
     "serie.remover": "remove série", "exercicio.trocar": `troca exercício por ${a.novo || ""}`, "sessao.feito": "conclui treino",
-    "programa.arquivar": "guarda as fichas antigas", "catalogo.completar": "completa o catálogo de exercícios", "programa.trocar": `troca o programa para ${a.programa || ""}` }[op.tipo] || op.tipo;
+    "programa.arquivar": "guarda as fichas antigas", "catalogo.completar": "completa o catálogo de exercícios", "programa.trocar": `troca o programa para ${a.programa || ""}`,
+    "ficha.salvar": `salva o dia ${a.nome || ""}`, "ficha.excluir": "exclui um dia", "exercicio.criar": `cria o exercício ${a.nome || ""}` }[op.tipo] || op.tipo;
   return `treino: ${n}${a.data ? ` ${a.data}` : ""}`;
 };
 
@@ -143,6 +156,21 @@ export class Treino {
     await this.store.executar("programa.arquivar", antigaPath(hoje), { data: hoje });
     await this.store.executar("catalogo.completar", ARQ.exercicios, {}); // programas novos podem usar exercícios novos
     const r = await this.store.executar("programa.trocar", ARQ.fichas, { programa, por_semana });
+    this._ctx = null;
+    return r;
+  }
+  async salvarFicha(args) {
+    const r = await this.store.executar("ficha.salvar", ARQ.fichas, args);
+    this._ctx = null;
+    return r;
+  }
+  async excluirFicha(letra) {
+    const r = await this.store.executar("ficha.excluir", ARQ.fichas, { letra });
+    this._ctx = null;
+    return r;
+  }
+  async criarExercicio(args) {
+    const r = await this.store.executar("exercicio.criar", ARQ.exercicios, args);
     this._ctx = null;
     return r;
   }

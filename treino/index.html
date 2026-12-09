@@ -58,10 +58,9 @@
 
   <!-- ================= FICHAS ================= -->
   <section id="v-fichas" class="view hide">
-    <header class="top span"><div><h1 style="font-size:22px">Fichas de treino</h1><div class="mute" style="font-size:13px" id="fPrograma"></div></div>
-      <button class="pill line" id="trocarPrograma">Trocar programa</button></header>
+    <header class="top span"><div><h1 style="font-size:22px">Fichas de treino</h1><div class="mute" style="font-size:13px" id="fPrograma"></div></div><button class="icon-btn" id="fEditar" aria-label="Editar este dia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></header>
     <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="abas" role="tablist" id="abas"></div>
+      <div class="abas"><div role="tablist" aria-label="Dias do treino" id="abas" style="display:contents"></div><button type="button" class="novo" id="fNovo">+ Novo dia</button></div>
       <button class="toggle" id="minimo" aria-pressed="false">
         <div><b style="font-size:14px">Regra do mínimo</b><div class="mute" style="font-size:12px" id="minimoTxt">Dia ruim? Só os principais.</div></div>
         <span class="knob" aria-hidden="true"></span>
@@ -74,6 +73,35 @@
       <button class="big-btn" id="fIniciar">Iniciar</button>
       <div class="note b" style="font-size:13px" id="fRegra"></div>
     </div>
+  </section>
+
+  <!-- ================= EDITAR DIA ================= -->
+  <section id="v-editar" class="view hide">
+    <header class="top span">
+      <button class="icon-btn" id="eVoltar" aria-label="Voltar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="mute" style="font-size:13px" id="eInfo"></div><h1 style="font-size:22px" id="eTit">Editar dia</h1></div>
+      <button class="icon-btn" id="eExcluir" aria-label="Excluir dia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+    </header>
+    <div class="card">
+      <label class="field">Nome do dia<input id="eNome" maxlength="40" placeholder="Ex.: Push, Full Body 1, Upper"></label>
+      <label class="field">Descrição (opcional)<input id="eSub" maxlength="80" placeholder="Ex.: Peito, ombro e tríceps"></label>
+      <button type="button" class="toggle" id="eExtra" aria-pressed="false">
+        <div><b style="font-size:14px">Dia extra</b><div class="mute" style="font-size:12px">Fora do ciclo. Sugerido só depois da meta da semana.</div></div>
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="row between"><h2 style="font-size:17px">Exercícios</h2><span class="mute" style="font-size:12px" id="eQtd"></span></div>
+      <ol class="lista edit" id="eLista"></ol>
+      <div class="busca hide" id="eBusca">
+        <input id="eBuscaTxt" placeholder="Buscar no catálogo" autocomplete="off">
+        <div class="opc" id="eSug"></div>
+        <button type="button" class="pill line" id="eCriar">+ Criar exercício novo</button>
+      </div>
+      <button type="button" class="big-btn line" id="eAdd">+ Adicionar exercício</button>
+    </div>
+    <button class="big-btn" id="eSalvar">Salvar dia</button>
+    <div class="mute" style="font-size:12px;text-align:center">Salva no fichas.md. Treinos já feitos não mudam. Alvo: 2x8-10, 3x30 s, 20 min ou — (sem alvo).</div>
   </section>
 
   <!-- ================= TREINO ATIVO ================= -->
@@ -141,13 +169,17 @@
     <button class="pill line" value="cancel">Cancelar</button>
   </form>
 </dialog>
-<dialog id="dlgPrograma" aria-labelledby="pgTit">
-  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
-    <h2 id="pgTit" style="font-size:18px">Trocar programa</h2>
-    <p class="mute" style="margin:0;font-size:13px">O fichas.md atual fica guardado em treino/fichas-antigas/. Os treinos já feitos não mudam. Depois você pode editar o novo fichas.md à mão.</p>
-    <div class="opc" id="pgOpcoes"></div>
-    <label class="field">Vezes por semana<input id="pgVezes" type="number" inputmode="numeric" min="1" max="7"></label>
-    <div class="grid2"><button class="pill line" value="cancel">Cancelar</button><button class="pill blue" value="ok" id="pgOk">Trocar</button></div>
+<dialog id="dlgNovoEx" aria-labelledby="nxTit">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px" id="nxForm">
+    <h2 id="nxTit" style="font-size:18px">Exercício novo</h2>
+    <label class="field">Nome<input id="nxNome" maxlength="60" required></label>
+    <div class="grid2">
+      <label class="field">Grupo<select id="nxGrupo"></select></label>
+      <label class="field">Equipamento<select id="nxEquip"></select></label>
+      <label class="field">Mecânica<select id="nxMec"><option value="composto">composto</option><option value="isolado">isolado</option></select></label>
+      <label class="field">Força<select id="nxForca"><option value="empurrar">empurrar</option><option value="puxar">puxar</option><option value="estatico">estático</option></select></label>
+    </div>
+    <div class="grid2"><button class="pill line" value="cancel" formnovalidate>Cancelar</button><button class="pill blue" value="ok">Criar</button></div>
   </form>
 </dialog>
 </body>

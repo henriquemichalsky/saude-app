@@ -92,7 +92,8 @@ export function loadFichas(texto, exs) {
       const letra = partes[0].toUpperCase();
       if (!/^[A-Z]$/.test(letra)) throw new RegraErro(`fichas.md: título '${l}' (use ## A · Nome · dia)`);
       if (fichas.some((x) => x.letra === letra)) throw new RegraErro(`fichas.md: ficha ${letra} repetida`);
-      f = { letra, nome: partes[1] || letra, dia: partes[2] || "", opcional: partes.slice(3).some((p) => norm(p) === "opcional"), sub: "", itens: [] };
+      const ehOpc = (p) => norm(p) === "opcional";
+      f = { letra, nome: partes[1] || letra, dia: partes[2] && !ehOpc(partes[2]) ? partes[2] : "", opcional: partes.slice(2).some(ehOpc), sub: "", itens: [] };
       fichas.push(f);
       return;
     }
@@ -115,6 +116,97 @@ export function loadFichas(texto, exs) {
   return { programa: fm.programa || "", nivel: fm.nivel || "", nome_nivel: fm.nome_nivel || "", niveis: inteiro("niveis", 3, 1, 10),
     regra: fm.regra || "", rir: fm.rir ? num(fm.rir) : null, principais: inteiro("principais", PRINCIPAIS, 1, 20),
     por_semana: inteiro("por_semana", ciclo.length, 1, 7), ciclo, fichas };
+}
+
+// ------------------------------------------------------------------ editar dias (fichas.md)
+
+const LETRAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+/** Código interno do próximo dia novo (o usuário só vê o nome). */
+export function proximaLetra(fichas) {
+  const usadas = new Set(fichas.map((f) => f.letra));
+  const l = [...LETRAS].find((x) => !usadas.has(x));
+  if (!l) throw new RegraErro("limite de 26 dias atingido");
+  return l;
+}
+const limpo = (s) => String(s ?? "").replace(/[\r\n|·#]/g, " ").replace(/\s+/g, " ").trim();
+const tituloRe = (letra) => new RegExp(`^##\\s+${letra}\\s*(·|$)`, "i");
+
+/** Troca (ou acrescenta) só o bloco de um dia; o resto do arquivo fica igual. */
+function trocarBloco(texto, letra, bloco) {
+  const ls = linhas(texto);
+  const ini = ls.findIndex((l) => tituloRe(letra).test(l));
+  if (ini < 0) {
+    if (!bloco) throw new RegraErro("esse dia não existe mais");
+    while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
+    ls.push("", ...bloco);
+    return ls.join("\n") + "\n";
+  }
+  let fim = ls.findIndex((l, i) => i > ini && /^#{1,2}\s/.test(l));
+  if (fim < 0) fim = ls.length;
+  const resto = fim < ls.length ? [""] : [];
+  ls.splice(ini, fim - ini, ...(bloco ? [...bloco, ...resto] : []));
+  return ls.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\n*$/, "\n");
+}
+
+/**
+ * Salva um dia. args: { letra, novo, nome, sub, opcional, itens: [{ id, alvo, nota }] }.
+ * novo: cria com a primeira letra livre (se a letra pedida já foi usada em outro aparelho, pega outra).
+ */
+export function opFichaSalvar(texto, a, exs) {
+  const atual = loadFichas(texto, exs);
+  const nome = limpo(a.nome);
+  if (!nome) throw new RegraErro("dê um nome ao dia");
+  const itens = a.itens || [];
+  if (!itens.length) throw new RegraErro("adicione pelo menos um exercício");
+  const ls = itens.map((it) => {
+    if (!exs.has(it.id)) throw new RegraErro(`exercício '${it.id}' não está no catálogo`);
+    const alvo = parseAlvo(it.alvo).texto;
+    const nota = String(it.nota ?? "").replace(/[\r\n|]/g, " ").replace(/\s+/g, " ").trim();
+    return `- ${it.id} | ${alvo}${nota ? ` | ${nota}` : ""}`;
+  });
+  const existe = atual.fichas.find((f) => f.letra === a.letra);
+  let letra = a.letra;
+  if (a.novo) { if (!letra || existe || !/^[A-Z]$/.test(letra)) letra = proximaLetra(atual.fichas); }
+  else if (!existe) throw new RegraErro("esse dia não existe mais");
+  const dia = a.novo ? "" : existe.dia || "";
+  const titulo = `## ${letra} · ${nome}${dia ? ` · ${dia}` : ""}${a.opcional ? " · opcional" : ""}`;
+  const sub = String(a.sub ?? "").replace(/[\r\n|#]/g, " ").replace(/\s+/g, " ").trim().replace(/^-\s*/, "");
+  const novo = trocarBloco(texto, letra, [titulo, ...(sub ? [sub] : []), ...ls]);
+  loadFichas(novo, exs); // valida (ex.: pelo menos um dia no ciclo)
+  return novo;
+}
+
+export function opFichaExcluir(texto, { letra }, exs) {
+  const atual = loadFichas(texto, exs);
+  if (!atual.fichas.some((f) => f.letra === letra)) return texto; // já foi excluído
+  const novo = trocarBloco(texto, letra, null);
+  loadFichas(novo, exs);
+  return novo;
+}
+
+/** Id de um exercício novo a partir do nome. */
+export const slugEx = (nome) => norm(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").replace(/^(\d)/, "ex-$1");
+
+/** Acrescenta um exercício ao catálogo. args: { id, nome, grupo, mecanica, forca, equipamento } */
+export function opExercicioCriar(texto, a) {
+  const exs = loadExercicios(texto);
+  const nome = limpo(a.nome), id = a.id || slugEx(nome);
+  if (!nome || !id) throw new RegraErro("dê um nome ao exercício");
+  if (exs.has(id)) {
+    if (norm(exs.get(id).nome) === norm(nome)) return texto; // já criado
+    throw new RegraErro(`já existe um exercício com o id '${id}'`);
+  }
+  const cols = { id, nome, grupo: limpo(a.grupo), mecanica: limpo(a.mecanica), forca: limpo(a.forca), equipamento: limpo(a.equipamento) };
+  const ls = linhas(texto);
+  const cab = ls.findIndex((l) => /^\|\s*id\s*\|/.test(l));
+  if (cab < 0) throw new RegraErro("exercicios.md sem tabela");
+  const nomes = ls[cab].split("|").slice(1, -1).map((c) => c.trim());
+  let fim = cab;
+  while (fim + 1 < ls.length && ls[fim + 1].trimStart().startsWith("|")) fim++;
+  ls.splice(fim + 1, 0, "| " + nomes.map((c) => cols[c] ?? "").join(" | ") + " |");
+  const novo = ls.join("\n") + "\n";
+  loadExercicios(novo); // valida grupo, mecânica, força e equipamento
+  return novo;
 }
 
 // ------------------------------------------------------------------ sessão (um arquivo por dia)

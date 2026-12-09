@@ -68,9 +68,19 @@ button { cursor: pointer; }
 .pills3 i.on { background: var(--blue); }
 
 /* abas de fichas */
-.abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--card); padding: 6px; border-radius: 20px; }
-.abas button { min-height: 52px; border: 0; border-radius: 14px; background: transparent; color: var(--ink2); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; }
-.abas button b { font-size: 16px; }
+.abas { display: flex; flex-wrap: wrap; gap: 6px; }
+.abas button { flex: 1 1 96px; min-width: 0; min-height: 52px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--card); color: var(--ink2); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; font-size: 11px; }
+.abas button b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abas button.novo { align-items: center; background: transparent; border: 1.5px dashed var(--dash); font-size: 14px; font-weight: 700; }
+.field select { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 10px; background: var(--card); font-weight: 500; color: var(--ink); }
+.lista.edit li { gap: 6px; padding: 6px 6px 6px 4px; }
+.lista.edit .mv { display: flex; flex-direction: column; }
+.lista.edit .mv button, .lista.edit .x { border: 0; background: transparent; color: var(--mute); width: 30px; height: 24px; font-size: 12px; }
+.lista.edit .x { height: 40px; font-size: 20px; }
+.lista.edit input { width: 76px; flex: none; min-height: 40px; border-radius: 12px; border: 1.5px solid var(--line); text-align: center; font-weight: 800; background: var(--card); }
+.lista.edit input.erro { border-color: #B42318; }
+.busca { display: flex; flex-direction: column; gap: 8px; border: 1.5px solid var(--blue); border-radius: 16px; padding: 10px; }
+.busca > input { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); padding: 0 12px; }
 .abas button[aria-selected="true"] { background: var(--blue); color: #fff; }
 
 .toggle { border: 1.5px solid var(--line); background: var(--card); border-radius: var(--r-m); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; width: 100%; }

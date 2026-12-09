@@ -267,3 +267,49 @@ test("catálogo: completa só o que falta e mantém as edições do usuário", a
 test("commit: mensagens começam com treino:", () => {
   assert.equal(mensagemCommit({ tipo: "serie.add", args: { data: "2026-11-02" } }), "treino: registra série 2026-11-02");
 });
+
+test("editar dias: renomear, criar, extra, excluir", () => {
+  // renomeia C mantendo o resto do arquivo
+  const c = fichas.fichas.find((f) => f.letra === "C");
+  let t = M.opFichaSalvar(FICHAS_MD, { letra: "C", nome: "Costas", sub: c.sub, opcional: false,
+    itens: c.itens.map((it) => ({ id: it.id, alvo: it.alvo.texto, nota: it.nota })) }, exs);
+  let f = M.loadFichas(t, exs);
+  assert.equal(f.fichas.find((x) => x.letra === "C").nome, "Costas");
+  assert.equal(f.fichas.find((x) => x.letra === "C").dia, "sexta");
+  assert.deepEqual(f.ciclo, ["A", "B", "C"]);
+  assert.ok(t.includes("## A · Push · segunda"));
+  // dia novo entra no fim; letra usada vira a próxima livre
+  t = M.opFichaSalvar(t, { letra: "A", novo: true, nome: "Full Body 1", itens: [{ id: "leg-press", alvo: "3 x 10" }] }, exs);
+  f = M.loadFichas(t, exs);
+  const novo = f.fichas.at(-1);
+  assert.equal(novo.letra, "E");
+  assert.equal(novo.nome, "Full Body 1");
+  assert.equal(novo.itens[0].alvo.texto, "3x10");
+  assert.deepEqual(f.ciclo, ["A", "B", "C", "E"]);
+  // vira extra sem dia da semana
+  t = M.opFichaSalvar(t, { letra: "E", nome: "Full Body 1", opcional: true, itens: [{ id: "leg-press", alvo: "20 min" }] }, exs);
+  f = M.loadFichas(t, exs);
+  assert.equal(f.fichas.find((x) => x.letra === "E").opcional, true);
+  assert.equal(f.fichas.find((x) => x.letra === "E").dia, "");
+  // erros
+  assert.throws(() => M.opFichaSalvar(t, { letra: "E", nome: "X", itens: [{ id: "nao-existe", alvo: "2x10" }] }, exs), RegraErro);
+  assert.throws(() => M.opFichaSalvar(t, { letra: "E", nome: "X", itens: [{ id: "leg-press", alvo: "muito" }] }, exs), RegraErro);
+  assert.throws(() => M.opFichaSalvar(t, { letra: "E", nome: " ", itens: [{ id: "leg-press", alvo: "2x10" }] }, exs), RegraErro);
+  // exclui
+  t = M.opFichaExcluir(t, { letra: "B" }, exs);
+  f = M.loadFichas(t, exs);
+  assert.deepEqual(f.ciclo, ["A", "C"]);
+  assert.equal(M.opFichaExcluir(t, { letra: "B" }, exs), t);
+  let so = t;
+  for (const l of ["C", "D", "E"]) so = M.opFichaExcluir(so, { letra: l }, exs);
+  assert.throws(() => M.opFichaExcluir(so, { letra: "A" }, exs), RegraErro);
+});
+
+test("criar exercício no catálogo", () => {
+  const t = M.opExercicioCriar(EXERCICIOS_MD, { nome: "Rosca Scott máquina", grupo: "biceps", mecanica: "isolado", forca: "puxar", equipamento: "maquina" });
+  const e = M.loadExercicios(t);
+  assert.equal(e.get("rosca-scott-maquina").nome, "Rosca Scott máquina");
+  assert.equal(e.size, exs.size + 1);
+  assert.equal(M.opExercicioCriar(t, { nome: "Rosca Scott máquina", grupo: "biceps", mecanica: "isolado", forca: "puxar", equipamento: "maquina" }), t);
+  assert.throws(() => M.opExercicioCriar(EXERCICIOS_MD, { nome: "Novo", grupo: "biceps", mecanica: "x", forca: "puxar", equipamento: "maquina" }), RegraErro);
+});
