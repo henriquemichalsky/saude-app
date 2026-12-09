@@ -16,7 +16,7 @@ const nomeDe = (fichas, letra) => fichas.fichas.find((f) => f.letra === letra)?.
 const DSEM = ["D", "S", "T", "Q", "Q", "S", "S"];
 const VIEWS = ["hoje", "fichas", "editar", "treino", "login"];
 
-let conexao = lerConexao(), store = null, treino = null, painel = null, view = "hoje", aba = null, minimo = false, sessaoAtual = null;
+let catalogoOk = false, conexao = lerConexao(), store = null, treino = null, painel = null, view = "hoje", aba = null, minimo = false, sessaoAtual = null;
 
 function toast(t, ms = 3500, acao = null) {
   const el = $("#toast");
@@ -133,6 +133,7 @@ async function recarregar() {
   show($("#semModelo"), !tem);
   show($("#hero"), tem);
   if (!tem) return;
+  if (!catalogoOk) { catalogoOk = true; await rodar(() => treino.completarCatalogo()); }
   painel = await rodar(() => treino.painel());
   if (!painel) return;
   if (view === "hoje") renderHoje();
@@ -149,6 +150,7 @@ function renderHoje() {
   const { prox, fichas, hoje, resumo } = painel;
   const h = new Date().getHours();
   $("#saud").textContent = h < 12 ? "Bom dia!" : h < 18 ? "Boa tarde!" : "Boa noite!";
+  if (painel.nome) { $("#tituloApp").textContent = painel.nome; $("#avatar").textContent = painel.nome[0].toUpperCase(); }
   const ficha = fichas.fichas.find((f) => f.letra === prox.letra);
   const btn = $("#heroBtn");
   show($("#heroD"), false);

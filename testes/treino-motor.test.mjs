@@ -313,3 +313,20 @@ test("criar exercício no catálogo", () => {
   assert.equal(M.opExercicioCriar(t, { nome: "Rosca Scott máquina", grupo: "biceps", mecanica: "isolado", forca: "puxar", equipamento: "maquina" }), t);
   assert.throws(() => M.opExercicioCriar(EXERCICIOS_MD, { nome: "Novo", grupo: "biceps", mecanica: "x", forca: "puxar", equipamento: "maquina" }), RegraErro);
 });
+
+test("nome do perfil.md aparece no painel (vazio se não houver)", async () => {
+  const a = dadosTreino();
+  assert.equal((await montar(a).t.painel()).nome, "");
+  a["perfil.md"] = a["perfil.md"].replace("altura_m:", "nome: Fulano\naltura_m:");
+  assert.equal((await montar(a).t.painel()).nome, "Fulano");
+});
+
+test("completarCatalogo acrescenta só o que falta e não repete", async () => {
+  const a = dadosTreino();
+  a["treino/exercicios.md"] = a["treino/exercicios.md"].split("\n").filter((l) => !/^\| (prancha|esteira|bicicleta)\b/.test(l)).join("\n");
+  const { t, remoto } = montar(a);
+  assert.equal(await t.completarCatalogo(), true);
+  const e = M.loadExercicios((await remoto.ler("treino/exercicios.md")).texto ?? (await remoto.ler("treino/exercicios.md")));
+  assert.ok(e.has("esteira") && e.has("prancha") && e.has("bicicleta"));
+  assert.equal(await t.completarCatalogo(), false);
+});

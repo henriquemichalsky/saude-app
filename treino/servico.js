@@ -1,7 +1,7 @@
 // Liga o motor do treino ao armazenamento (StorageOffline da lib/).
 import * as M from "./motor.js";
 import { EXERCICIOS_MD, FICHAS_MD, PROGRAMAS } from "./modelo.js";
-import { RegraErro, checkDate, hojeISO, DATE_RE, setFrontMatter } from "../lib/md.js";
+import { RegraErro, checkDate, hojeISO, DATE_RE, setFrontMatter, splitFrontMatter } from "../lib/md.js";
 
 export const ARQ = {
   perfil: "perfil.md",
@@ -15,10 +15,12 @@ export const sessaoPath = (data) => `${ARQ.sessoes}/${checkDate(data)}.md`;
 const MODELOS = { [ARQ.exercicios]: EXERCICIOS_MD, [ARQ.fichas]: FICHAS_MD };
 
 async function contextoDe(ler, { semFichas = false } = {}) {
-  const [ex, fi] = await Promise.all([ler(ARQ.exercicios), semFichas ? null : ler(ARQ.fichas)]);
+  const [ex, fi, pf] = await Promise.all([ler(ARQ.exercicios), semFichas ? null : ler(ARQ.fichas), ler(ARQ.perfil).catch(() => null)]);
   if (ex == null || (!semFichas && fi == null)) throw new RegraErro("faltam os arquivos iniciais do treino (exercicios.md e fichas.md)");
   const exs = M.loadExercicios(ex);
-  return { exs, fichas: semFichas ? null : M.loadFichas(fi, exs) };
+  let nome = "";
+  try { nome = String(splitFrontMatter(pf || "")[0].nome ?? "").trim(); } catch { /* perfil.md é opcional aqui */ }
+  return { exs, nome, fichas: semFichas ? null : M.loadFichas(fi, exs) };
 }
 
 const exigeSessao = (texto, a) => {
@@ -107,6 +109,16 @@ export class Treino {
     this._ctx = null;
   }
 
+  /** Acrescenta ao catálogo do usuário os exercícios do modelo que ainda faltam (cardio, abdômen etc.). Não mexe nos que já existem. */
+  async completarCatalogo() {
+    const { exs } = await this.contexto();
+    const faltam = [...M.loadExercicios(EXERCICIOS_MD).keys()].some((id) => !exs.has(id));
+    if (!faltam) return false;
+    await this.store.executar("catalogo.completar", ARQ.exercicios, {});
+    this._ctx = null;
+    return true;
+  }
+
   async contexto() {
     const t = Date.now();
     if (this._ctx && t - this._ctx.t < 60_000) return this._ctx.val;
@@ -130,7 +142,7 @@ export class Treino {
     const hoje = this.hoje();
     const [ctx, sessoes] = await Promise.all([this.contexto(), this.sessoes()]);
     const resumo = sessoes.map(({ data, sessao }) => ({ data, ficha: sessao.fm.ficha, status: sessao.fm.status }));
-    return { hoje, fichas: ctx.fichas, exs: ctx.exs, resumo, prox: M.proximo(resumo, hoje, ctx.fichas), sessoes };
+    return { hoje, nome: ctx.nome, fichas: ctx.fichas, exs: ctx.exs, resumo, prox: M.proximo(resumo, hoje, ctx.fichas), sessoes };
   }
 
   async sessao(data) {

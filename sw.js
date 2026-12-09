@@ -1,7 +1,7 @@
 // Service worker de todos os apps do site (dieta/, treino/...).
 // Só guarda arquivos do próprio site (HTML, JS, CSS, ícones). Nunca guarda nada da API do GitHub.
 // Rede primeiro: com conexão, sempre a versão nova; sem conexão, a última cópia.
-const CACHE = "saude-app-v14";
+const CACHE = "saude-app-v15";
 
 self.addEventListener("install", () => self.skipWaiting());
 
