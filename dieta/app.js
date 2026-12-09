@@ -191,11 +191,15 @@ function render(s) {
   $("#barP .proj").style.width = temPlano ? Math.min(100, 100 * p.p / a.piso_proteina) + "%" : "0";
   $("#mpx").textContent = temPlano ? `piso · proj. ${fmt(p.p)}` : "piso";
   $("#mc").innerHTML = `${fmt(c.c)}<small> g</small>`;
-  $("#barC").style.width = Math.min(100, 100 * c.c / 450) + "%";
+  const pw = (v, max) => Math.min(100, 100 * v / max) + "%";
+  $("#barC .cons").style.width = pw(c.c, 450);
+  $("#barC .proj").style.width = temPlano ? pw(p.c, 450) : "0";
+  $("#mcx").textContent = temPlano ? `ajuste · proj. ${fmt(p.c)}` : "é o ajuste";
   $("#mg").innerHTML = `${fmt(c.g)}<small> g</small>`;
   const gmax = s.limites?.gordura_max || 120;
-  $("#barG").style.width = Math.min(100, 100 * c.g / gmax) + "%";
-  $("#mgx").textContent = s.limites ? `${fmt(s.limites.gordura_min)} a ${fmt(gmax)} g` : "";
+  $("#barG .cons").style.width = pw(c.g, gmax);
+  $("#barG .proj").style.width = temPlano ? pw(p.g, gmax) : "0";
+  $("#mgx").textContent = (s.limites ? `${fmt(s.limites.gordura_min)} a ${fmt(gmax)} g` : "") + (temPlano ? ` · proj. ${fmt(p.g)}` : "");
 
   let av = "";
   a.erros.forEach((t) => av += `<div class="note e">${ICON_WARN}<div>${esc(t)}</div></div>`);
