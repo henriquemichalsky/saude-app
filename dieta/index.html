@@ -26,7 +26,7 @@
 (function(){
   var KEY='acesso_gate_ok';
   if(sessionStorage.getItem(KEY)==='1'){document.getElementById('gate-overlay').remove();return;}
-  var HASH='ef4f594da3e851b7c68d1ace54d441a0a725fadb9a374299e3be80206901ccdd';
+  var HASH='61d5761b43845bf6beeb9921d5b17f8ee9543ff9dcc4fc41b909342e69c04c9f';
   async function sha256(msg){
     var enc=new TextEncoder().encode(msg);
     var buf=await crypto.subtle.digest('SHA-256',enc);
