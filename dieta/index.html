@@ -14,39 +14,6 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<div id="gate-overlay" style="position:fixed;inset:0;background:#0b0f14;color:#fff;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:system-ui,sans-serif;">
-  <form id="gate-form" style="display:flex;flex-direction:column;gap:12px;width:260px;">
-    <strong>Acesso restrito</strong>
-    <input id="gate-pass" type="password" placeholder="Senha" autocomplete="off" style="padding:10px;border-radius:8px;border:1px solid #334;background:#111;color:#fff;">
-    <button type="submit" style="padding:10px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer;">Entrar</button>
-    <span id="gate-err" style="color:#f87171;font-size:13px;display:none;">Senha incorreta</span>
-  </form>
-</div>
-<script>
-(function(){
-  var KEY='acesso_gate_ok';
-  if(sessionStorage.getItem(KEY)==='1'){document.getElementById('gate-overlay').remove();return;}
-  var HASH='61d5761b43845bf6beeb9921d5b17f8ee9543ff9dcc4fc41b909342e69c04c9f';
-  async function sha256(msg){
-    var enc=new TextEncoder().encode(msg);
-    var buf=await crypto.subtle.digest('SHA-256',enc);
-    return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
-  }
-  document.getElementById('gate-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    var v=document.getElementById('gate-pass').value;
-    sha256(v).then(function(h){
-      if(h===HASH){
-        sessionStorage.setItem(KEY,'1');
-        document.getElementById('gate-overlay').remove();
-      } else {
-        document.getElementById('gate-err').style.display='block';
-      }
-    });
-  });
-})();
-</script>
-
 <main>
   <!-- ================= HOJE ================= -->
   <section id="v-hoje" class="view">
@@ -65,7 +32,6 @@
         <button class="icon-btn" id="irHoje" aria-label="Voltar para hoje"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg></button>
       </div>
     </header>
-
     <div class="col">
     <div id="vazio" class="card hide" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="vazioTit" style="font-size:20px">Dia sem registro</h2>
@@ -73,7 +39,6 @@
       <button class="big-btn" style="background:var(--lime)" data-novo="padrao">Plano padrão</button>
       <div class="grid2" id="variantes"><button class="pill line" data-novo="vazio">Dia vazio</button></div>
     </div>
-
     <div id="dia" class="hide" style="display:contents">
       <section class="hero">
         <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
@@ -90,14 +55,12 @@
           <div class="c"><b class="num" id="pct">0%</b><span id="pctProj"></span></div>
         </div>
       </section>
-
       <section class="macros">
         <div class="macro" role="button" tabindex="0" data-macro="p" aria-label="Detalhes de proteína"><span class="mute" style="font-size:12px">Proteína</span><div class="v num" id="mp"></div><div class="bar" id="barP"><i class="proj" style="background:var(--green)"></i><i class="cons" style="background:var(--green)"></i></div><span class="mute num" style="font-size:11px" id="mpx"></span></div>
         <div class="macro" role="button" tabindex="0" data-macro="c" aria-label="Detalhes de carbo"><span class="mute" style="font-size:12px">Carbo</span><div class="v num" id="mc"></div><div class="bar" id="barC"><i class="proj" style="background:var(--lime-mid)"></i><i class="cons" style="background:var(--lime-mid)"></i></div><span class="mute num" style="font-size:11px" id="mcx">é o ajuste</span></div>
         <div class="macro" role="button" tabindex="0" data-macro="g" aria-label="Detalhes de gordura"><span class="mute" style="font-size:12px">Gordura</span><div class="v num" id="mg"></div><div class="bar" id="barG"><i class="proj" style="background:var(--fat)"></i><i class="cons" style="background:var(--fat)"></i></div><span class="mute num" style="font-size:11px" id="mgx"></span></div>
       </section>
     </div>
-
     <section class="card">
       <div class="row between">
         <h2 style="font-size:17px" id="mesLbl"></h2>
@@ -108,17 +71,14 @@
       </div>
       <div class="week" id="semana"></div>
     </section>
-
     <div id="avisos" class="hide" style="display:contents"></div>
     </div>
-
     <div class="col hide" id="dia2">
       <div class="sec-h"><h2>Refeições</h2><span class="mute" style="font-size:13px" id="contRef"></span></div>
       <div id="refeicoes" style="display:contents"></div>
       <button class="big-btn" style="background:var(--lime)" data-go="add">Adicionar o que comi</button>
     </div>
   </section>
-
   <!-- ================= ADICIONAR ================= -->
   <section id="v-add" class="view hide">
     <header class="top span">
@@ -127,19 +87,16 @@
       <div style="width:44px"></div>
     </header>
     <div class="mute span" style="font-size:13px;margin:-4px 4px 0" id="addDia"></div>
-
     <div class="col">
     <div class="chips-row" id="refChips" role="group" aria-label="Refeição"></div>
     <div id="novaRefBox" class="grid2 hide">
       <label class="field">Nome da refeição<input id="anome" placeholder="ex.: Lanche fora"></label>
       <label class="field">Hora<input id="ahora" type="time"></label>
     </div>
-
     <div class="seg" role="tablist">
       <button role="tab" id="modoBusca" aria-selected="true">Da tabela</button>
       <button role="tab" id="modoAvulso" aria-selected="false">Avulso com fonte</button>
     </div>
-
     <div id="boxBusca" style="display:contents">
       <label class="search">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
@@ -166,7 +123,6 @@
         <button class="pill dark" id="salvarNovo">Salvar no catálogo e usar</button>
       </div>
     </div>
-
     <div id="boxAvulso" class="card hide" style="display:flex;flex-direction:column;gap:10px">
       <label class="field">Nome<input id="vnome" placeholder="ex.: Pastel de frango"></label>
       <div class="grid2">
@@ -182,7 +138,6 @@
       <label class="field">Fonte (obrigatória)<input id="vfonte" placeholder="rótulo, TACO, site da rede…"></label>
     </div>
     </div>
-
     <div class="col sticky">
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div class="row between">
@@ -200,7 +155,6 @@
       </div>
       <label class="row" style="font-size:14px;color:var(--ink2);min-height:32px"><input type="checkbox" id="aplano" style="width:20px;height:20px;accent-color:var(--green)"> Adicionar como plano (ainda não comi)</label>
     </div>
-
     <div class="tiles num" id="previa"><div><b>–</b><span>kcal</span></div><div><b>–</b><span>P (g)</span></div><div><b>–</b><span>C (g)</span></div><div><b>–</b><span>G (g)</span></div></div>
     <div class="mute" id="previaMsg" style="font-size:13px;text-align:center;margin-top:-6px"></div>
     <button class="pill line" id="cestaAdd" disabled>+ Pôr na lista e escolher outro</button>
@@ -208,7 +162,6 @@
     <button class="big-btn" style="background:var(--lime)" id="addBtn" disabled>Adicionar</button>
     </div>
   </section>
-
   <!-- ================= PESO ================= -->
   <section id="v-peso" class="view hide">
     <header class="top span"><div style="width:44px"></div><h1 style="font-size:18px">Peso</h1><div style="width:44px"></div></header>
@@ -232,7 +185,6 @@
     </section>
     <section class="card pc-only"><h2 style="font-size:16px;margin-bottom:4px">Histórico</h2><div class="pgraf"></div><div class="plist"></div></section>
     </div>
-
     <div class="col">
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="row between"><h2 style="font-size:16px">Dados para o IMC</h2><span class="tag" id="fIdade"></span></div>
@@ -260,7 +212,6 @@
     <section class="card mobile-only"><h2 style="font-size:16px;margin-bottom:4px">Histórico</h2><div class="pgraf"></div><div class="plist"></div></section>
     </div>
   </section>
-
   <!-- ================= ALIMENTOS ================= -->
   <section id="v-alim" class="view one hide">
     <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Alimentos</h1><div style="width:44px"></div></header>
@@ -291,7 +242,6 @@
     <div id="alist" class="alist"></div>
     </div>
   </section>
-
   <!-- ================= ARQUIVO ================= -->
   <section id="v-arq" class="view one hide">
     <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Arquivo do dia</h1><div style="width:44px"></div></header>
@@ -306,7 +256,6 @@
       <p class="mute" style="margin:0;font-size:12px">Apaga deste aparelho o token, a cópia local dos dados e o que ainda não foi enviado. Os dados no GitHub não mudam.</p>
     </section>
   </section>
-
   <!-- ================= LOGIN ================= -->
   <section id="v-login" class="view one hide">
     <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Conectar ao GitHub</h1><div style="width:44px"></div></header>
@@ -330,7 +279,6 @@
     </form>
   </section>
 </main>
-
 <nav class="tabs" aria-label="Navegação">
   <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Hoje</button>
   <button data-go="peso"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 15l3-4 2 2 3-5"/></svg>Peso</button>
@@ -339,7 +287,6 @@
   <button data-go="arq"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Arquivo</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
-
   <!-- ================= EDITAR ITEM ================= -->
   <dialog id="dlgMacro" class="card" aria-labelledby="mcTit">
     <div class="row between"><h2 id="mcTit" style="font-size:18px"></h2><button class="icon-btn" id="mcFechar" aria-label="Fechar">×</button></div>

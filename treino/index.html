@@ -14,39 +14,6 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<div id="gate-overlay" style="position:fixed;inset:0;background:#0b0f14;color:#fff;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:system-ui,sans-serif;">
-  <form id="gate-form" style="display:flex;flex-direction:column;gap:12px;width:260px;">
-    <strong>Acesso restrito</strong>
-    <input id="gate-pass" type="password" placeholder="Senha" autocomplete="off" style="padding:10px;border-radius:8px;border:1px solid #334;background:#111;color:#fff;">
-    <button type="submit" style="padding:10px;border-radius:8px;border:none;background:#2563eb;color:#fff;cursor:pointer;">Entrar</button>
-    <span id="gate-err" style="color:#f87171;font-size:13px;display:none;">Senha incorreta</span>
-  </form>
-</div>
-<script>
-(function(){
-  var KEY='acesso_gate_ok';
-  if(sessionStorage.getItem(KEY)==='1'){document.getElementById('gate-overlay').remove();return;}
-  var HASH='61d5761b43845bf6beeb9921d5b17f8ee9543ff9dcc4fc41b909342e69c04c9f';
-  async function sha256(msg){
-    var enc=new TextEncoder().encode(msg);
-    var buf=await crypto.subtle.digest('SHA-256',enc);
-    return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0');}).join('');
-  }
-  document.getElementById('gate-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    var v=document.getElementById('gate-pass').value;
-    sha256(v).then(function(h){
-      if(h===HASH){
-        sessionStorage.setItem(KEY,'1');
-        document.getElementById('gate-overlay').remove();
-      } else {
-        document.getElementById('gate-err').style.display='block';
-      }
-    });
-  });
-})();
-</script>
-
 <main>
   <!-- ================= INÍCIO ================= -->
   <section id="v-hoje" class="view">
@@ -57,13 +24,11 @@
       </div>
       <button class="sync" id="sync" aria-live="polite" title="Sincronizar agora">conectando…</button>
     </header>
-
     <div id="semModelo" class="card hide span">
       <h2 style="font-size:19px">Primeiro acesso</h2>
       <p class="mute" style="margin:0">Ainda não há fichas no repositório de dados. O app cria <b>treino/exercicios.md</b> e <b>treino/fichas.md</b> com a divisão ABC + D. Depois você pode editar os dois à mão.</p>
       <button class="big-btn" id="criarModelo">Criar fichas iniciais</button>
     </div>
-
     <section class="hero" id="hero">
       <div class="row sub" style="font-weight:700;font-size:13px" id="heroLbl">Próximo treino</div>
       <div class="k" id="heroTit">—</div>
@@ -71,24 +36,20 @@
       <button class="big-btn" id="heroBtn">Iniciar</button>
       <button class="pill line hide" id="heroD">Fazer D · Full Body (opcional)</button>
     </section>
-
     <div class="card">
       <div class="row between"><h2 style="font-size:17px">Semana</h2><span class="mute num" id="semanaLbl" style="font-size:13px"></span></div>
       <div class="week" id="semana"></div>
     </div>
-
     <div class="card" id="nivelCard">
       <div class="row between"><h2 style="font-size:17px" id="nivelTit">Nível</h2><span class="tag b" id="nivelTag"></span></div>
       <div class="pills3" id="nivelPills"></div>
       <div class="mute" style="font-size:13px" id="nivelRegra"></div>
     </div>
-
     <div class="card span" id="ultimoCard">
       <h2 style="font-size:17px">Últimos treinos</h2>
       <ul class="lista" id="ultimos"></ul>
     </div>
   </section>
-
   <!-- ================= FICHAS ================= -->
   <section id="v-fichas" class="view hide">
     <header class="top span"><div><h1 style="font-size:22px">Fichas de treino</h1><div class="mute" style="font-size:13px" id="fPrograma"></div></div><button class="icon-btn" id="fEditar" aria-label="Editar este dia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></header>
@@ -107,7 +68,6 @@
       <div class="note b" style="font-size:13px" id="fRegra"></div>
     </div>
   </section>
-
   <!-- ================= EDITAR DIA ================= -->
   <section id="v-editar" class="view hide">
     <header class="top span">
@@ -136,7 +96,6 @@
     <button class="big-btn" id="eSalvar">Salvar dia</button>
     <div class="mute" style="font-size:12px;text-align:center">Salva no fichas.md. Treinos já feitos não mudam. Alvo: 2x8-10, 3x30 s, 20 min ou — (sem alvo).</div>
   </section>
-
   <!-- ================= TREINO ATIVO ================= -->
   <section id="v-treino" class="view hide">
     <header class="top">
@@ -156,7 +115,6 @@
       <details class="card" style="gap:8px"><summary class="mute" style="font-size:13px;cursor:pointer">Ver o markdown deste dia</summary><pre id="tMd" style="white-space:pre-wrap;font-size:12px;margin:0"></pre></details>
     </div>
   </section>
-
   <!-- ================= LOGIN ================= -->
   <section id="v-login" class="view hide">
     <header class="top"><h1 style="font-size:18px">Conectar ao GitHub</h1></header>
@@ -179,20 +137,17 @@
       <p class="mute" style="margin:0;font-size:12px">O token não vai para nenhum outro lugar além de api.github.com. Para revogar: GitHub › Settings › Developer settings › Personal access tokens.</p>
     </form>
   </section>
-
   <div class="card hide" id="contaCard">
     <div class="mute" style="font-size:13px" id="conInfo"></div>
     <button class="pill line" id="sair">Sair e apagar token</button>
   </div>
 </main>
-
 <nav class="tabs" aria-label="Navegação">
   <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Início</button>
   <button data-go="fichas"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Fichas</button>
   <button data-go="treino"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Treino</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
-
 <dialog id="dlgTroca" aria-labelledby="trTit">
   <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
     <h2 id="trTit" style="font-size:18px">Substituir exercício</h2>
