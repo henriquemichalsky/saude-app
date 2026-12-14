@@ -167,3 +167,17 @@ test("pesagem: sem duplicar, editar e excluir", () => {
   assert.deepEqual(M.loadPesos(M.editPesoText(t3, 1, { data: "2027-01-02", kg: 80 }, null)).map((r) => r.kg), [78.5]);
   assert.throws(() => M.editPesoText(t3, 1, { data: "2027-01-02", kg: 99 }, null), /mudou/);
 });
+
+test("sugestão não derruba carboidrato abaixo do mínimo", () => {
+  const foods = ctx.foods;
+  const it = { ref: "arroz-branco-cozido", qtd: 320, unidade: "g", erro: "" };
+  const meals = [{ nome: "Janta", plano: true, itens: [it] }];
+  const metas = { ...ctx.metas, ajuste: ["arroz-branco-cozido"], carbo_min: 400, gordura_min: 70, kcal_alvo_min: 3200, kcal_alvo_max: 3400 };
+  const proj = { kcal: 3465, p: 176, c: 425, g: 73 };
+  const s = M.suggest(meals, 3250 - 3465, foods, metas, proj, 3250, 145);
+  const m = s[0].match(/320 → (\d+) g/);
+  assert.ok(m, s.join(" "));
+  const c = foods.get("arroz-branco-cozido").c / 100;
+  assert.ok(proj.c - (320 - Number(m[1])) * c >= 400);
+  assert.match(M.suggest(meals, 3250 - 3465, foods, metas, { ...proj, c: 400 }, 3250, 145)[0], /carboidrato/);
+});

@@ -328,17 +328,25 @@ export function analyze(day, foods, metas) {
   if (faltando.length) alertas.push("Macros não registrados (contados como 0): " + unicos(faltando).join("; ") + ".");
   if (marcas.length) alertas.push("Valor genérico ⚑ (marca não identificada): " + unicos(marcas).join(", ") + ".");
   return { meta_kcal: meta, piso_proteina: piso, refeicoes: mealsOut, consumido, planejado, projetado, falta, gap,
-    contagem, erros, alertas, sugestao: suggest(mealsOut, gap, foods, metas), fechamento: fechamentoDiff(day, consumido) };
+    contagem, erros, alertas, sugestao: suggest(mealsOut, gap, foods, metas, projetado, meta, piso), fechamento: fechamentoDiff(day, consumido) };
 }
 
 const round5 = (x) => 5 * pyRound(x / 5);
 
 /** Sugestões opcionais para fechar as calorias mexendo só no que não foi comido. */
-export function suggest(mealsOut, gap, foods, metas) {
+/** Sugere ajustes de porção no plano. Nunca derruba um macro abaixo do mínimo nem passa do máximo. */
+export function suggest(mealsOut, gap, foods, metas, projetado = null, meta = null, piso = null) {
   const planos = mealsOut.filter((m) => m.plano);
   if (!planos.length) return [];
-  if (Math.abs(gap) < 50) return [`Plano restante fecha a meta (diferença de ${kc(gap)} kcal). Nada a ajustar.`];
-  const out = [];
+  const lo = metas.kcal_alvo_min ?? null, hi = metas.kcal_alvo_max ?? null;
+  const temFaixa = lo !== null && hi !== null && meta !== null;
+  const naFaixa = (resto) => Math.abs(resto) < 50 || (temFaixa && meta - resto >= lo && meta - resto <= hi);
+  if (naFaixa(gap)) return [`Plano restante fecha a meta (diferença de ${kc(gap)} kcal). Nada a ajustar.`];
+  const min = { p: piso ?? metas.piso_proteina ?? null, c: metas.carbo_min ?? null, g: metas.gordura_min ?? null };
+  const max = { p: metas.teto_proteina_ref ?? null, c: null, g: metas.gordura_max ?? null };
+  const atual = projetado && metas.carbo_min != null ? { p: projetado.p, c: projetado.c, g: projetado.g } : null; // sem carbo_min: regra antiga (dieta.py)
+  const NOME = { p: "proteína", c: "carboidrato", g: "gordura" };
+  const out = [], travas = new Set();
   let resto = gap;
   // Cada item de ajuste muda no máximo ±50 % da porção, para não zerar uma refeição.
   for (const fid of metas.ajuste ?? []) {
@@ -346,22 +354,38 @@ export function suggest(mealsOut, gap, foods, metas) {
     if (!f || !f.kcal) continue;
     for (const m of [...planos].reverse()) {
       for (const it of m.itens) {
-        if (Math.abs(resto) < 50) break;
+        if (naFaixa(resto)) break;
         if (it.ref !== fid || it.erro || !it.qtd) continue;
-        const kcalPorUn = f.kcal / BASES[f.base][1];
+        const div = BASES[f.base][1], kcalPorUn = f.kcal / div;
+        const sobe = resto > 0;
+        let lim = sobe ? it.qtd * 1.5 : it.qtd * 0.5;
+        if (atual) {
+          for (const k of ["p", "c", "g"]) {
+            const porUn = (f[k] || 0) / div, teto = sobe ? max[k] : min[k];
+            if (!porUn || teto === null) continue;
+            const folga = Math.max(0, sobe ? teto - atual[k] : atual[k] - teto) / porUn;
+            const l = sobe ? it.qtd + folga : it.qtd - folga;
+            if (sobe ? l < lim : l > lim) { lim = l; if ((sobe ? it.qtd + resto / kcalPorUn > l : it.qtd + resto / kcalPorUn < l)) travas.add(k); }
+          }
+        }
         const alvo = it.qtd + resto / kcalPorUn;
-        const novo = round5(Math.min(Math.max(alvo, it.qtd * 0.5), it.qtd * 1.5));
-        if (novo === it.qtd) continue;
-        const delta = (novo - it.qtd) * kcalPorUn;
+        let n = round5(sobe ? Math.min(alvo, lim) : Math.max(alvo, lim));
+        if (sobe && n > lim) n -= 5;
+        if (!sobe && n < lim) n += 5;
+        if (sobe ? n <= it.qtd : n >= it.qtd) continue;
+        const delta = (n - it.qtd) * kcalPorUn;
         resto -= delta;
+        if (atual) for (const k of ["p", "c", "g"]) atual[k] += (f[k] || 0) / div * (n - it.qtd);
         const sinal = delta >= 0 ? "+" : "";
-        out.push(`Opcional: ${m.nome}, ${f.nome} ${br(it.qtd, 0)} → ${br(novo, 0)} ${it.unidade} ` +
-          `(${sinal}${kc(delta)} kcal, ${sinal}${br((f.p || 0) * delta / f.kcal)} g P).`);
+        const carbo = metas.carbo_min != null ? `, ${sinal}${br((f.c || 0) * delta / f.kcal)} g C` : "";
+        out.push(`Opcional: ${m.nome}, ${f.nome} ${br(it.qtd, 0)} → ${br(n, 0)} ${it.unidade} ` +
+          `(${sinal}${kc(delta)} kcal, ${sinal}${br((f.p || 0) * delta / f.kcal)} g P${carbo}).`);
       }
     }
   }
-  if (!out.length) return [`${gap > 0 ? "Faltam" : "Sobram"} ${kc(Math.abs(gap))} kcal no plano e não há item de ajuste nas refeições planejadas.`];
-  if (Math.abs(resto) >= 50) out.push(`Mesmo com os ajustes, ${resto > 0 ? "faltam" : "sobram"} ${kc(Math.abs(resto))} kcal.`);
+  const porque = travas.size ? ` sem ${gap > 0 ? "passar do máximo" : "ficar abaixo do mínimo"} de ${[...travas].map((k) => NOME[k]).join(" e ")}` : "";
+  if (!out.length) return [`${gap > 0 ? "Faltam" : "Sobram"} ${kc(Math.abs(gap))} kcal no plano e não há item de ajuste nas refeições planejadas${porque}.`];
+  if (!naFaixa(resto)) out.push(`Mesmo com os ajustes, ${resto > 0 ? "faltam" : "sobram"} ${kc(Math.abs(resto))} kcal${porque}.`);
   return out;
 }
 
