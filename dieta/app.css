@@ -238,6 +238,12 @@ dialog#dlgPeso[open] { display: flex; flex-direction: column; gap: 12px; }
 dialog#dlgPeso::backdrop { background: rgba(20,24,20,.45); }
 dialog#dlgEd { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog#dlgEd::backdrop { background: rgba(20,24,20,.45); }
+/* barra de rolagem fina, por dentro dos cantos arredondados, sem setas nem rolagem lateral */
+dialog.card { overflow-x: hidden; }
+dialog.card::-webkit-scrollbar { width: 10px; }
+dialog.card::-webkit-scrollbar-track { background: transparent; margin-block: 22px; }
+dialog.card::-webkit-scrollbar-thumb { background: var(--dash); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+dialog.card::-webkit-scrollbar-button { display: none; }
 .item .n.ed { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
 
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
