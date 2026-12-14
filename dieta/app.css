@@ -208,6 +208,7 @@ dialog#dlgRef { border: 0; width: min(400px, calc(100vw - 32px)); max-height: ca
 dialog#dlgRef[open] { display: flex; flex-direction: column; gap: 12px; }
 dialog#dlgRef::backdrop { background: rgba(20,24,20,.45); }
 .ed-ref { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--green); text-decoration: underline; cursor: pointer; }
+dialog#dlgEd, dialog#dlgRef, dialog#dlgMacro { margin: auto; }
 dialog#dlgEd { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog#dlgEd::backdrop { background: rgba(20,24,20,.45); }
 .item .n.ed { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 3px; }

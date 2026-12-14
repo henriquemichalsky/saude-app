@@ -650,9 +650,25 @@ async function abrirEdicao(idx, item) {
     $("#edFonte").textContent = av.fonte || "";
     [["#evk", "kcal"], ["#evp", "p"], ["#evc", "c"], ["#evg", "g"]].forEach(([sel, k]) => { $(sel).value = av[k] == null ? "" : String(av[k]).replace(".", ","); });
   }
+  edMacros();
   $("#dlgEd").returnValue = ""; $("#dlgEd").showModal();
   if (!todos.length) try { todos = await api("/api/alimentos"); } catch {}
 }
+// Macros do item na quantidade digitada (ou do alimento escolhido na troca).
+function edMacros() {
+  if (!edAlvo) return;
+  const q = parseNum($("#edQtd").value), it = edAlvo.it, K = ["kcal", "p", "c", "g"];
+  let v = K.map(() => null);
+  if (q != null && q >= 0) {
+    if (edNovo && edNovo.id !== it.ref) v = K.map((k) => edNovo[k] == null ? null : edNovo[k] * q / (edNovo.base === "un" ? 1 : 100));
+    else if (it.avulso) {
+      const inp = { kcal: "#evk", p: "#evp", c: "#evc", g: "#evg" };
+      v = K.map((k) => { const x = parseNum($(inp[k]).value); return x == null ? null : x * q / (it.avulso.base === "un" ? 1 : 100); });
+    } else if (it.qtd > 0 && !it.erro) v = K.map((k) => (it.faltando || []).includes(k) ? null : it[k] * q / it.qtd);
+  }
+  $$("#edMac b").forEach((b, i) => b.textContent = v[i] == null ? "?" : fmt(v[i], i ? 1 : 0));
+}
+["#edQtd", "#evk", "#evp", "#evc", "#evg"].forEach((s) => $(s).addEventListener("input", edMacros));
 $("#edBusca").addEventListener("input", () => {
   const n = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const q = n($("#edBusca").value.trim());
@@ -668,7 +684,7 @@ $("#edRes").addEventListener("click", (e) => {
   $("#edBusca").value = edNovo.nome; show($("#edRes"), false);
   const un = UN[edNovo.base];
   if (un !== edAlvo.it.unidade) { $("#edQtd").value = un === "un" ? "1" : ""; }
-  $("#edUn").textContent = un; $("#edQtd").focus();
+  $("#edUn").textContent = un; $("#edQtd").focus(); edMacros();
 });
 $("#dlgEd").addEventListener("close", async () => {
   if ($("#dlgEd").returnValue !== "ok" || !edAlvo) return;
