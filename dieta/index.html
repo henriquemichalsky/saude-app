@@ -322,6 +322,11 @@
         <span class="sr">Trocar alimento</span><input id="edBusca" placeholder="Trocar alimento (opcional)" autocomplete="off">
       </label>
       <div class="results hide" id="edRes"></div>
+      <div id="edComp" class="hide" style="display:flex;flex-direction:column;gap:8px">
+        <label class="field">Quero igualar<select id="edIgual"><option value="kcal">calorias</option><option value="p">proteína</option><option value="c">carboidrato</option></select></label>
+        <div id="edTroca" style="font-size:14px" aria-live="polite"></div>
+        <div class="mc-comp num" id="edTab"></div>
+      </div>
       <label class="field"><span>Quantidade (<span id="edUn">g</span>)</span><input id="edQtd" inputmode="decimal"></label>
       <div id="edVals" class="hide" style="display:flex;flex-direction:column;gap:8px">
         <div class="mute" style="font-size:12px">Valores <span id="edBase">por unidade</span> (item avulso). Fonte: <span id="edFonte"></span></div>
