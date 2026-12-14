@@ -322,10 +322,14 @@
         <span class="sr">Trocar alimento</span><input id="edBusca" placeholder="Trocar alimento (opcional)" autocomplete="off">
       </label>
       <div class="results hide" id="edRes"></div>
-      <div id="edComp" class="hide" style="display:flex;flex-direction:column;gap:8px">
-        <label class="field">Quero igualar<select id="edIgual"><option value="kcal">calorias</option><option value="p">proteína</option><option value="c">carboidrato</option></select></label>
-        <div id="edTroca" style="font-size:14px" aria-live="polite"></div>
-        <div class="mc-comp num" id="edTab"></div>
+      <div id="edComp" class="hide">
+        <div class="cmp-lbl">Quero igualar</div>
+        <div class="cmp-seg" id="edIgual" role="group" aria-label="Quero igualar">
+          <button type="button" data-k="kcal">Calorias</button><button type="button" data-k="p">Proteína</button><button type="button" data-k="c">Carbo</button><button type="button" data-k="g">Gordura</button>
+        </div>
+        <div id="edTroca" aria-live="polite"></div>
+        <table class="cmp-tab num" id="edTab" aria-label="Comparação de nutrientes"></table>
+        <div class="mute" style="font-size:12px" id="edNota"></div>
       </div>
       <label class="field"><span>Quantidade (<span id="edUn">g</span>)</span><input id="edQtd" inputmode="decimal"></label>
       <div id="edVals" class="hide" style="display:flex;flex-direction:column;gap:8px">

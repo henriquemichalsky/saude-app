@@ -675,16 +675,17 @@ async function abrirEdicao(idx, item) {
     $("#edFonte").textContent = av.fonte || "";
     [["#evk", "kcal"], ["#evp", "p"], ["#evc", "c"], ["#evg", "g"]].forEach(([sel, k]) => { $(sel).value = av[k] == null ? "" : String(av[k]).replace(".", ","); });
   }
-  show($("#edComp"), false);
+  show($("#edComp"), false); show($("#edMac"), true);
   edMacros();
   $("#dlgEd").returnValue = ""; $("#dlgEd").showModal();
   if (!todos.length) try { todos = await api("/api/alimentos"); } catch {}
 }
 // Macros do item na quantidade digitada (ou do alimento escolhido na troca).
-// Quantidade do alimento novo que iguala o item atual em calorias, proteína ou carboidrato (arredonda para cima).
+// Quantidade do alimento novo que iguala o item atual no que foi escolhido (arredonda para cima).
+let edFoco = "kcal";
 function edEquivalente() {
-  const k = $("#edIgual").value, it = edAlvo.it, alvo = it[k], x = edNovo[k];
-  if (!(alvo > 0) || !(x > 0)) return null;
+  const it = edAlvo.it, alvo = it[edFoco], x = edNovo[edFoco];
+  if ((it.faltando || []).includes(edFoco) || !(alvo > 0) || !(x > 0)) return null;
   const q = alvo * (edNovo.base === "un" ? 1 : 100) / x;
   return edNovo.base === "un" ? Math.ceil(q * 10 - 1e-9) / 10 : Math.ceil(q - 1e-9);
 }
@@ -694,22 +695,34 @@ function edAplicarEquivalente() {
   else if (UN[edNovo.base] !== edAlvo.it.unidade) $("#edQtd").value = "";
   edMacros();
 }
-$("#edIgual").addEventListener("change", () => { if (edNovo) edAplicarEquivalente(); });
+$("#edIgual").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b || !edNovo) return;
+  edFoco = b.dataset.k; edAplicarEquivalente();
+});
 function edComparar(novo) {
-  const it = edAlvo?.it, trocando = edNovo && it && edNovo.id !== it.ref;
-  show($("#edComp"), !!trocando);
+  const it = edAlvo?.it, trocando = !!(edNovo && it && edNovo.id !== it.ref);
+  show($("#edComp"), trocando); show($("#edMac"), !trocando);
   if (!trocando) return;
-  const q = parseNum($("#edQtd").value), un = UN[edNovo.base], nomes = { kcal: "calorias", p: "proteína", c: "carboidrato" };
-  const eq = edEquivalente();
-  $("#edTroca").innerHTML = eq == null
-    ? `Não dá para igualar ${nomes[$("#edIgual").value]}: um dos dois não tem esse valor.`
-    : `<b>${fmt(it.qtd, 1)} ${esc(it.unidade)}</b> de ${esc(it.nome)} equivalem a <b>${fmt(eq, 1)} ${un}</b> de ${esc(edNovo.nome)} (mesma quantidade de ${nomes[$("#edIgual").value]}).`;
-  const linhas = [["kcal", "kcal", 0], ["Proteína (g)", "p", 1], ["Carbo (g)", "c", 1], ["Gordura (g)", "g", 1]].map(([rot, k, d], i) => {
-    const a = (it.faltando || []).includes(k) ? null : it[k], b = novo[i];
-    const dif = a == null || b == null ? "?" : (b - a >= 0 ? "+" : "−") + fmt(Math.abs(b - a), d);
-    return `<span>${rot}</span><span>${a == null ? "?" : fmt(a, d)}</span><span><b>${b == null ? "?" : fmt(b, d)}</b></span><span class="mute">${dif}</span>`;
+  const q = parseNum($("#edQtd").value), un = UN[edNovo.base], nomes = { kcal: "as mesmas calorias", p: "a mesma proteína", c: "o mesmo carboidrato", g: "a mesma gordura" };
+  $$("#edIgual button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === edFoco));
+  const curto = (n) => n.split(/[\s,]+/)[0];
+  $("#edTroca").innerHTML = `<div class="cmp-cards">
+    <div><small>Sai</small><b class="num">${fmt(it.qtd, 1)} ${esc(it.unidade)}</b><span>${esc(it.nome)}</span></div>
+    <span aria-hidden="true">→</span>
+    <div><small>Entra</small><b class="num">${q == null ? "?" : fmt(q, 1)} ${un}</b><span>${esc(edNovo.nome)}</span></div></div>`;
+  const linhas = [["Calorias", "kcal", "kcal", 0], ["Proteína", "p", "g", 1], ["Carbo", "c", "g", 1], ["Gordura", "g", "g", 1]].map(([rot, k, u, d], i) => {
+    const x = (it.faltando || []).includes(k) ? null : it[k], y = novo[i];
+    let chip = "?";
+    if (x != null && y != null) {
+      const dif = y - x, igual = Math.abs(dif) < (d ? 0.3 : 3);
+      chip = igual ? '<span class="chip-d ig">igual</span>' : `<span class="chip-d ${dif > 0 ? "up" : "dn"}">${dif > 0 ? "▲" : "▼"} ${fmt(Math.abs(dif), d)}</span>`;
+    }
+    return `<tr><th scope="row">${rot} <span class="u">${u}</span></th><td>${x == null ? "?" : fmt(x, d)}</td><td>${y == null ? "?" : fmt(y, d)}</td><td>${chip}</td></tr>`;
   }).join("");
-  $("#edTab").innerHTML = `<span></span><span class="h">Atual</span><span class="h">Novo${q != null ? ` (${fmt(q, 1)} ${un})` : ""}</span><span class="h">Dif.</span>` + linhas;
+  $("#edTab").innerHTML = `<thead><tr><th scope="col">Nutriente</th><th scope="col">${esc(curto(it.nome))}</th><th scope="col">${esc(curto(edNovo.nome))}</th><th scope="col">Diferença</th></tr></thead><tbody>${linhas}</tbody>`;
+  $("#edNota").textContent = edEquivalente() == null
+    ? `Não dá para igualar: um dos dois não tem esse valor. Digite a quantidade.`
+    : `Quantidade sugerida para dar ${nomes[edFoco]}. Você ainda pode mudar antes de salvar.`;
 }
 function edMacros() {
   if (!edAlvo) return;
@@ -741,7 +754,7 @@ $("#edRes").addEventListener("click", (e) => {
   $("#edBusca").value = edNovo.nome; show($("#edRes"), false);
   $("#edUn").textContent = UN[edNovo.base];
   // Carboidrato e proteína: já escolhe o que faz sentido igualar.
-  $("#edIgual").value = edAlvo.it.p > 0 && edAlvo.it.p * 4 / edAlvo.it.kcal >= 0.3 ? "p" : "kcal";
+  edFoco = edAlvo.it.p > 0 && edAlvo.it.p * 4 / edAlvo.it.kcal >= 0.3 ? "p" : "kcal";
   if (edNovo.id !== edAlvo.it.ref) edAplicarEquivalente();
   else { $("#edQtd").value = String(edAlvo.it.qtd).replace(".", ","); edMacros(); }
 });
