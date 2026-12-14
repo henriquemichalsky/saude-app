@@ -478,6 +478,23 @@ export function opComi(texto, a, ctx) {
   return salvarDia(day, ctx.foods, ctx.metas).texto;
 }
 
+/** Edita a refeição inteira: nome, hora, comida/plano, ou exclui. */
+export function opRefeicao(texto, a, ctx) {
+  const day = parseDay(texto);
+  const m = findMeal(day, a.idx);
+  if (a.acao === "excluir") day.meals.splice(day.meals.indexOf(m), 1);
+  else {
+    const nome = String(a.nome ?? m.nome).replace(/[\r\n#|]/g, " ").replace(/^\s*plano:\s*/i, "").trim();
+    if (!nome) throw new RegraErro("dê um nome à refeição");
+    const hora = String(a.hora ?? m.hora ?? "").trim();
+    if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw new RegraErro("hora inválida");
+    m.nome = nome;
+    m.plano = !!a.plano;
+    m.hora = m.plano ? "" : hora;
+  }
+  return salvarDia(day, ctx.foods, ctx.metas).texto;
+}
+
 export function opItemEdit(texto, a, ctx) {
   const day = parseDay(texto);
   const meal = findMeal(day, a.idx);

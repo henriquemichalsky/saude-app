@@ -200,6 +200,10 @@ dialog#dlgMacro::backdrop { background: rgba(20,24,20,.45); }
 .mc-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; }
 .mc-kv .k { color: var(--mute); } .mc-kv .v { font-weight: 600; text-align: right; }
 .mc-sec { font-size: 12px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+dialog#dlgRef { border: 0; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog#dlgRef[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog#dlgRef::backdrop { background: rgba(20,24,20,.45); }
+.ed-ref { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--green); text-decoration: underline; cursor: pointer; }
 dialog#dlgEd { border: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog#dlgEd::backdrop { background: rgba(20,24,20,.45); }
 .item .n.ed { font-size: 14px; font-weight: 600; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 3px; }

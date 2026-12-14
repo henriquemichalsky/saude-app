@@ -292,6 +292,16 @@
     <div class="row between"><h2 id="mcTit" style="font-size:18px"></h2><button class="icon-btn" id="mcFechar" aria-label="Fechar">×</button></div>
     <div id="mcCorpo"></div>
   </dialog>
+  <dialog id="dlgRef" class="card" aria-labelledby="rfTit">
+    <h2 id="rfTit" style="font-size:18px">Editar refeição</h2>
+    <label class="field">Nome<input id="rfNome"></label>
+    <label class="field">Hora<input id="rfHora" type="time"></label>
+    <label class="row" style="font-size:14px;min-height:32px"><input type="checkbox" id="rfComi" style="width:20px;height:20px;accent-color:var(--green)"> Já comi (desmarque para voltar ao plano)</label>
+    <p class="mute" style="margin:0;font-size:13px">Para mudar um alimento ou quantidade, toque no item.</p>
+    <button class="pill dark" id="rfSalvar">Salvar</button>
+    <button class="pill line" id="rfCancelar">Cancelar</button>
+    <button class="pill line" id="rfExcluir" style="color:#B3261E">Excluir refeição</button>
+  </dialog>
   <dialog id="dlgEd" class="card" aria-labelledby="edTit">
     <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="edTit" style="font-size:17px">Editar ou excluir</h2>

@@ -212,7 +212,7 @@ function render(s) {
   $("#refeicoes").innerHTML = a.refeicoes.map((m) => `
     <article class="meal ${m.plano ? "plan" : ""}">
       <div class="hd">
-        <div style="min-width:0"><div class="mute" style="font-size:12px">${m.plano ? "Plano" : esc(m.hora || "—")}</div><h3>${esc(m.nome)}</h3></div>
+        <div style="min-width:0"><div class="mute" style="font-size:12px">${m.plano ? "Plano" : esc(m.hora || "—")}</div><h3>${esc(m.nome)}</h3><button class="ed-ref" data-edref="${m.idx}" aria-label="Editar refeição ${esc(m.nome)}">Editar refeição</button></div>
         ${m.plano ? `<button class="pill dark" data-comi="${m.idx}">Comi</button>` : `<span class="kc num">${ICON_FIRE}${fmt(m.total.kcal)} kcal</span>`}
       </div>
       <div class="mac num">${m.plano ? fmt(m.total.kcal) + " kcal · " : ""}${fmt(m.total.p)} P · ${fmt(m.total.c)} C · ${fmt(m.total.g)} G</div>
@@ -257,10 +257,29 @@ $("#semProx").onclick = () => mover(7);
 $("#data").onchange = () => $("#data").value && carregar($("#data").value);
 $("#irHoje").onclick = () => carregar(hojeISO());
 
+let refEd = null;
+function abrirRefeicao(idx) {
+  const m = estado.analise.refeicoes.find((x) => x.idx === idx); if (!m) return;
+  refEd = idx;
+  $("#rfNome").value = m.nome;
+  $("#rfHora").value = /^\d\d:\d\d$/.test(m.hora || "") ? m.hora : "";
+  $("#rfComi").checked = !m.plano;
+  $("#dlgRef").showModal();
+}
+$("#rfCancelar").onclick = () => $("#dlgRef").close();
+$("#rfSalvar").onclick = async () => {
+  const ok = await acao("/api/refeicao", { idx: refEd, nome: $("#rfNome").value, hora: $("#rfHora").value, plano: !$("#rfComi").checked });
+  if (ok) $("#dlgRef").close();
+};
+$("#rfExcluir").onclick = async () => {
+  if (!confirm("Excluir a refeição inteira, com todos os itens?")) return;
+  if (await acao("/api/refeicao", { idx: refEd, acao: "excluir" })) $("#dlgRef").close();
+};
 $("#refeicoes").addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-item]")) { e.preventDefault(); e.target.click(); }
 });
 $("#refeicoes").addEventListener("click", (e) => {
+  const er = e.target.closest("[data-edref]"); if (er) { abrirRefeicao(+er.dataset.edref); return; }
   const b = e.target.closest("button");
   if (!b) { const l = e.target.closest("[data-item]"); if (l) { const [idx, item] = l.dataset.item.split(":").map(Number); abrirEdicao(idx, item); } return; }
   if (b.dataset.comi) {

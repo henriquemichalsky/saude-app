@@ -39,6 +39,7 @@ export const OPS = {
     return M.novoDia(a.data, await contextoDe(c.ler), a.variantes || [], !!a.vazio);
   },
   async "dia.item"(texto, a, c) { return M.opItem(exigeDia(texto, a), a, await contextoDe(c.ler)); },
+  async "dia.refeicao"(texto, a, c) { return M.opRefeicao(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "dia.itens"(texto, a, c) { return M.opItens(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "dia.comi"(texto, a, c) { return M.opComi(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "dia.editar"(texto, a, c) { return M.opItemEdit(exigeDia(texto, a), a, await contextoDe(c.ler)); },
@@ -50,7 +51,7 @@ export const OPS = {
 
 export const mensagemCommit = (op) => {
   const a = op.args || {};
-  const n = { "dia.novo": "novo dia", "dia.item": "adiciona item", "dia.itens": `adiciona ${(a.linhas || []).length} itens`, "dia.comi": "marca refeição comida",
+  const n = { "dia.novo": "novo dia", "dia.item": "adiciona item", "dia.refeicao": "edita refeição", "dia.itens": `adiciona ${(a.linhas || []).length} itens`, "dia.comi": "marca refeição comida",
     "dia.editar": `edita item (${a.acao})`, "dia.fechar": "fecha o dia", "peso.add": "registra pesagem", "alimento.novo": `cadastra alimento ${a.nome || ""}`, "perfil.set": "atualiza perfil" }[op.tipo] || op.tipo;
   return `dieta: ${n}${a.data ? ` ${a.data}` : ""}`;
 };
@@ -149,6 +150,7 @@ export class Dieta {
       if (!Array.isArray(b.linhas) || !b.linhas.every((l) => typeof l === "string")) throw new RegraErro("faltou a lista de itens");
       r = await this._op("dia.itens", arq, { data, refeicao: b.refeicao, linhas: b.linhas, hora: b.hora || hora, plano: !!b.plano });
     } else if (path === "/api/comi") r = await this._op("dia.comi", arq, { data, idx: int(b.idx), horaInformada: b.hora || "", hora });
+    else if (path === "/api/refeicao") r = await this._op("dia.refeicao", arq, { data, idx: int(b.idx), acao: b.acao === "excluir" ? "excluir" : "editar", nome: b.nome, hora: b.hora, plano: !!b.plano });
     else if (path === "/api/remover") r = await this._op("dia.editar", arq, { data, acao: "remover", idx: int(b.idx), item: int(b.item), apagar_vazia: b.apagar_vazia !== false });
     else if (path === "/api/qtd") r = await this._op("dia.editar", arq, { data, acao: "qtd", idx: int(b.idx), item: int(b.item), qtd: Number(b.qtd) });
     else if (path === "/api/trocar") r = await this._op("dia.editar", arq, { data, acao: "trocar", idx: int(b.idx), item: int(b.item), ref: String(b.ref || ""), qtd: b.qtd ?? null });

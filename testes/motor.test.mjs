@@ -145,3 +145,14 @@ test("vários itens de uma vez: tudo ou nada", () => {
   assert.throws(() => M.opItens(t, { refeicao: "Janta", linhas: ["arroz-branco-cozido | 300 g", "nao-existe | 1 g"], hora: "20:00" }, ctx), /item 2/);
   assert.throws(() => M.opItens(t, { refeicao: "Janta", linhas: [] }, ctx), /nenhum/);
 });
+
+test("editar refeição: voltar ao plano, renomear e excluir", () => {
+  const t = M.opItens(M.novoDia("2027-02-12", ctx, [], true), { refeicao: "Colação", linhas: ["arroz-branco-cozido | 50 g"], hora: "10:00" }, ctx);
+  const idx = M.analyze(M.parseDay(t), ctx.foods, ctx.metas).refeicoes[0].idx;
+  const p = M.parseDay(M.opRefeicao(t, { idx, plano: true }, ctx)).meals[0];
+  assert.equal(p.plano, true); assert.equal(p.nome, "Colação");
+  const r = M.parseDay(M.opRefeicao(t, { idx, nome: "Lanche", hora: "15:30", plano: false }, ctx)).meals[0];
+  assert.equal(r.nome, "Lanche"); assert.equal(r.hora, "15:30"); assert.equal(r.items.length, 1);
+  assert.equal(M.parseDay(M.opRefeicao(t, { idx, acao: "excluir" }, ctx)).meals.length, 0);
+  assert.throws(() => M.opRefeicao(t, { idx, nome: " " }, ctx), /nome/);
+});
