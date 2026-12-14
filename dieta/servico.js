@@ -45,6 +45,7 @@ export const OPS = {
   async "dia.editar"(texto, a, c) { return M.opItemEdit(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "dia.fechar"(texto, a, c) { return M.opFechar(exigeDia(texto, a), a, await contextoDe(c.ler)); },
   async "peso.add"(texto, a) { return M.addPesoText(texto ?? PESOS_NOVO, a.data, a.kg, a.valida, a.nota); },
+  async "peso.editar"(texto, a) { return M.editPesoText(texto ?? PESOS_NOVO, a.i, a.antes, a.novo); },
   async "alimento.novo"(texto, a, c) { return M.addFoodText(texto, a, (await contextoDe(c.ler)).foods).texto; },
   async "perfil.set"(texto, a) { return M.setPerfilText(texto, a.altura_m, a.nascimento, a.hoje); },
 };
@@ -52,7 +53,7 @@ export const OPS = {
 export const mensagemCommit = (op) => {
   const a = op.args || {};
   const n = { "dia.novo": "novo dia", "dia.item": "adiciona item", "dia.refeicao": "edita refeição", "dia.itens": `adiciona ${(a.linhas || []).length} itens`, "dia.comi": "marca refeição comida",
-    "dia.editar": `edita item (${a.acao})`, "dia.fechar": "fecha o dia", "peso.add": "registra pesagem", "alimento.novo": `cadastra alimento ${a.nome || ""}`, "perfil.set": "atualiza perfil" }[op.tipo] || op.tipo;
+    "dia.editar": `edita item (${a.acao})`, "dia.fechar": "fecha o dia", "peso.add": "registra pesagem", "peso.editar": "corrige pesagem", "alimento.novo": `cadastra alimento ${a.nome || ""}`, "perfil.set": "atualiza perfil" }[op.tipo] || op.tipo;
   return `dieta: ${n}${a.data ? ` ${a.data}` : ""}`;
 };
 
@@ -157,7 +158,12 @@ export class Dieta {
     else if (path === "/api/valores") r = await this._op("dia.editar", arq, { data, acao: "valores", idx: int(b.idx), item: int(b.item), valores: b.valores || {}, hoje: hoje.split("-").reverse().join("/") });
     else if (path === "/api/origem") r = await this._op("dia.editar", arq, { data, acao: "origem", idx: int(b.idx), item: int(b.item), origem: b.origem });
     else if (path === "/api/fechar") r = await this._op("dia.fechar", arq, { data, hoje });
-    else if (path === "/api/peso") {
+    else if (path === "/api/peso-editar") {
+      const n = (x) => Number(String(x).replace(",", "."));
+      const novo = b.excluir ? null : { data: String(b.data), kg: n(b.kg), valida: b.valida !== false, nota: String(b.nota || "") };
+      await this._op("peso.editar", ARQ.pesos, { data, i: int(b.i), antes: { data: String(b.antes?.data), kg: n(b.antes?.kg) }, novo });
+      return this.pesos();
+    } else if (path === "/api/peso") {
       const kg = Number(String(b.kg).replace(",", "."));
       await this._op("peso.add", ARQ.pesos, { data, kg, valida: b.valida !== false, nota: String(b.nota || "") });
       return this.pesos();

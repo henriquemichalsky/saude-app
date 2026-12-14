@@ -156,3 +156,14 @@ test("editar refeição: voltar ao plano, renomear e excluir", () => {
   assert.equal(M.parseDay(M.opRefeicao(t, { idx, acao: "excluir" }, ctx)).meals.length, 0);
   assert.throws(() => M.opRefeicao(t, { idx, nome: " " }, ctx), /nome/);
 });
+
+test("pesagem: sem duplicar, editar e excluir", () => {
+  const t0 = "| data | kg | valida | nota |\n|---|---|---|---|\n";
+  const t1 = M.addPesoText(t0, "2027-01-02", 80);
+  assert.throws(() => M.addPesoText(t1, "2027-01-02", 80), /já está salva/);
+  const t2 = M.addPesoText(t1, "2027-01-01", 79);
+  const t3 = M.editPesoText(t2, 0, { data: "2027-01-01", kg: 79 }, { data: "2027-01-01", kg: 78.5, valida: true, nota: "" });
+  assert.deepEqual(M.loadPesos(t3).map((r) => r.kg), [78.5, 80]);
+  assert.deepEqual(M.loadPesos(M.editPesoText(t3, 1, { data: "2027-01-02", kg: 80 }, null)).map((r) => r.kg), [78.5]);
+  assert.throws(() => M.editPesoText(t3, 1, { data: "2027-01-02", kg: 99 }, null), /mudou/);
+});

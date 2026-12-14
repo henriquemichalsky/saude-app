@@ -302,6 +302,16 @@
     <button class="pill line" id="rfCancelar">Cancelar</button>
     <button class="pill line" id="rfExcluir" style="color:#B3261E">Excluir refeição</button>
   </dialog>
+  <dialog id="dlgPeso" class="card" aria-labelledby="epTit">
+    <h2 id="epTit" style="font-size:18px">Editar pesagem</h2>
+    <label class="field">Data<input id="epData" type="date"></label>
+    <label class="field">Peso (kg)<input id="epKg" inputmode="decimal"></label>
+    <label class="row" style="font-size:14px;min-height:32px"><input type="checkbox" id="epVal" style="width:20px;height:20px;accent-color:var(--green)"> Pesagem válida (em jejum)</label>
+    <label class="field">Nota<input id="epNota"></label>
+    <button class="pill dark" id="epSalvar">Salvar</button>
+    <button class="pill line" id="epCancelar">Cancelar</button>
+    <button class="pill line" id="epExcluir" style="color:var(--on-red);border-color:var(--red)">Excluir pesagem</button>
+  </dialog>
   <dialog id="dlgEd" class="card" aria-labelledby="edTit">
     <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="edTit" style="font-size:17px">Editar ou excluir</h2>

@@ -512,6 +512,28 @@ $("#mcFechar").onclick = () => $("#dlgMacro").close();
 $("#dlgMacro").addEventListener("click", (e) => { if (e.target === $("#dlgMacro")) $("#dlgMacro").close(); });
 
 // ------------------------------------------------------------ peso
+let pesagens = [], pesoEd = null;
+function abrirPeso(i) {
+  const p = pesagens[i]; if (!p) return;
+  pesoEd = { i, antes: { data: p.data, kg: p.kg } };
+  $("#epData").value = p.data; $("#epKg").value = String(p.kg).replace(".", ",");
+  $("#epVal").checked = p.valida; $("#epNota").value = p.nota;
+  $("#dlgPeso").showModal();
+}
+document.addEventListener("click", (e) => { const l = e.target.closest("[data-peso]"); if (l) abrirPeso(+l.dataset.peso); });
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-peso]")) { e.preventDefault(); abrirPeso(+e.target.dataset.peso); } });
+async function salvarPeso(corpo, msg) {
+  try { await carregarPeso(await api("/api/peso-editar", { ...pesoEd, ...corpo })); $("#dlgPeso").close(); toast(msg); }
+  catch (e) { toast(e.message); }
+}
+$("#epSalvar").onclick = () => {
+  const kg = parseNum($("#epKg").value);
+  if (!kg || kg < 30 || kg > 250) { toast("Peso inválido."); return; }
+  salvarPeso({ data: $("#epData").value, kg, valida: $("#epVal").checked, nota: $("#epNota").value }, "Pesagem corrigida.");
+};
+$("#epExcluir").onclick = () => { if (confirm("Excluir esta pesagem?")) salvarPeso({ excluir: true }, "Pesagem excluída."); };
+$("#epCancelar").onclick = () => $("#dlgPeso").close();
+
 async function carregarPeso(r) {
   try { r = r || await api("/api/peso"); } catch (e) { toast(e.message); return; }
   const ult = r.validas.at(-1);
@@ -538,8 +560,9 @@ async function carregarPeso(r) {
   $("#slots").innerHTML = Array.from({ length: 4 }, (_, i) => rec[i]
     ? `<div class="slot on"><b class="num">${fmt(rec[i][1], 1)}</b>${rec[i][0].split("-").reverse().slice(0, 2).join("/")}</div>`
     : `<div class="slot">sem ${i + 1}</div>`).join("");
-  const hist = r.pesagens.slice().reverse().map((p) => `
-    <div class="item" style="grid-template-columns:1fr auto auto">
+  pesagens = r.pesagens;
+  const hist = r.pesagens.map((p, i) => [p, i]).reverse().map(([p, i]) => `
+    <div class="item" style="grid-template-columns:1fr auto auto;cursor:pointer" data-peso="${i}" role="button" tabindex="0" aria-label="Editar ou excluir pesagem">
       <div><div class="n">${esc(p.data.split("-").reverse().join("/"))}</div><div class="mute" style="font-size:12px">${esc(p.nota)}</div></div>
       <div class="num" style="font-weight:700">${fmt(p.kg, 1)} kg</div>
       <span class="tag ${p.valida ? "ok" : "w"}">${p.valida ? "válida" : "não vale"}</span>
@@ -629,8 +652,10 @@ $("#aqtd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("#ad
 $("#padd").onclick = async () => {
   const kg = parseNum($("#pkg").value);
   if (!kg || kg < 30 || kg > 250) { toast("Peso inválido."); return; }
+  $("#padd").disabled = true;
   try { await carregarPeso(await api("/api/peso", { data: $("#pdata").value, kg, valida: $("#pval").checked, nota: $("#pnota").value })); $("#pkg").value = ""; $("#pnota").value = ""; toast("Pesagem salva."); }
   catch (e) { toast(e.message); }
+  $("#padd").disabled = false;
 };
 
 // ------------------------------------------------------------ editar item (alimento e quantidade)

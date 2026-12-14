@@ -567,7 +567,23 @@ export function loadPesos(text) {
 export function addPesoText(text, data, kg, valida = true, nota = "") {
   checkDate(data);
   if (!Number.isFinite(kg) || kg <= 0) throw new RegraErro("peso inválido");
+  if (loadPesos(text).some((r) => r.data === data && br(r.kg, 1) === br(kg, 1))) throw new RegraErro("essa pesagem (mesma data e peso) já está salva");
   return text.replace(/\n+$/, "") + `\n| ${data} | ${br(kg, 1)} | ${valida ? "sim" : "não"} | ${String(nota).replaceAll("|", "/")} |\n`;
+}
+
+/** Edita ou exclui (novo = null) a pesagem i, na ordem de loadPesos. `antes` confirma que a linha é a mesma. */
+export function editPesoText(text, i, antes, novo) {
+  const linhas = text.split("\n");
+  const idx = linhas.map((l, n) => [n, l.match(/^\|\s*(\d{4}-\d{2}-\d{2})\s*\|/)?.[1]]).filter(([, d]) => d).sort((a, b) => cmp(a[1], b[1])).map(([n]) => n);
+  const r = loadPesos(text)[i];
+  if (!r || idx.length <= i || r.data !== antes.data || br(r.kg, 1) !== br(antes.kg, 1)) throw new RegraErro("a pesagem mudou; atualize a tela e tente de novo");
+  if (novo === null) linhas.splice(idx[i], 1);
+  else {
+    checkDate(novo.data);
+    if (!Number.isFinite(novo.kg) || novo.kg <= 0) throw new RegraErro("peso inválido");
+    linhas[idx[i]] = `| ${novo.data} | ${br(novo.kg, 1)} | ${novo.valida ? "sim" : "não"} | ${String(novo.nota || "").replace(/[\r\n]/g, " ").replaceAll("|", "/")} |`;
+  }
+  return linhas.join("\n");
 }
 
 export function analyzePesos(pesosText, metas, hoje) {
