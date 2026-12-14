@@ -22,37 +22,48 @@
         <div class="avatar" aria-hidden="true" id="avatar">G</div>
         <div><div class="mute" id="saud" style="font-size:13px">Olá!</div><h1 style="font-size:19px" id="tituloApp">GYM</h1></div>
       </div>
-      <button class="sync" id="sync" aria-live="polite" title="Sincronizar agora">conectando…</button>
+      <div class="row"><span class="marca">GYM</span><button class="sync" id="sync" aria-live="polite" title="Sincronizar agora">conectando…</button></div>
     </header>
+
     <div id="semModelo" class="card hide span">
       <h2 style="font-size:19px">Primeiro acesso</h2>
       <p class="mute" style="margin:0">Ainda não há fichas no repositório de dados. O app cria <b>treino/exercicios.md</b> e <b>treino/fichas.md</b> com a divisão ABC + D. Depois você pode editar os dois à mão.</p>
       <button class="big-btn" id="criarModelo">Criar fichas iniciais</button>
     </div>
-    <section class="hero" id="hero">
-      <div class="row sub" style="font-weight:700;font-size:13px" id="heroLbl">Próximo treino</div>
-      <div class="k" id="heroTit">—</div>
-      <div class="sub" id="heroSub"></div>
-      <button class="big-btn" id="heroBtn">Iniciar</button>
-      <button class="pill line hide" id="heroD">Fazer D · Full Body (opcional)</button>
-    </section>
-    <div class="card">
-      <div class="row between"><h2 style="font-size:17px">Semana</h2><span class="mute num" id="semanaLbl" style="font-size:13px"></span></div>
-      <div class="week" id="semana"></div>
-    </div>
-    <div class="card" id="nivelCard">
-      <div class="row between"><h2 style="font-size:17px" id="nivelTit">Nível</h2><span class="tag b" id="nivelTag"></span></div>
-      <div class="pills3" id="nivelPills"></div>
-      <div class="mute" style="font-size:13px" id="nivelRegra"></div>
-    </div>
-    <div class="card span" id="ultimoCard">
-      <h2 style="font-size:17px">Últimos treinos</h2>
-      <ul class="lista" id="ultimos"></ul>
+
+    <div id="inicio" style="display:contents">
+      <section class="hero span">
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+          <div class="sub" style="font-weight:600;font-size:13px">Volume da semana</div>
+          <div class="k num"><span id="hVol">0</span><small> kg</small></div>
+          <div class="sub num" id="hSub"></div>
+        </div>
+        <div class="anel">
+          <svg role="img" aria-label="Meta de treinos da semana" width="112" height="112" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#EEF4FF" stroke-width="12"/><circle id="hAnel" cx="60" cy="60" r="50" fill="none" stroke="#2563EB" stroke-width="12" stroke-dasharray="0 314.2" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg>
+          <div><b class="num" id="hMeta">0/0</b><span>treinos</span></div>
+        </div>
+      </section>
+      <div class="card">
+        <div class="row between"><h2 style="font-size:17px" id="mesLbl"></h2><span class="mute" style="font-size:13px">• dia treinado</span></div>
+        <div class="week" id="semana"></div>
+      </div>
+      <div class="grid2">
+        <div class="card mini"><div class="mute">Recordes no mês</div><div class="v num"><span id="hPr">0</span><small> PRs</small></div><div class="barra"><i class="a" id="hPrBar"></i></div></div>
+        <div class="card mini"><div class="mute">Tempo no mês</div><div class="v num"><span id="hMin">0</span><small> min</small></div><div class="barra"><i id="hMinBar"></i></div></div>
+      </div>
+      <div class="row between span" style="padding:4px 4px 0"><h2 style="font-size:19px">Fichas de hoje</h2><button class="link" data-go="fichas">Ver todas</button></div>
+      <div id="hFichas" class="span" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
   </section>
+
   <!-- ================= FICHAS ================= -->
   <section id="v-fichas" class="view hide">
     <header class="top span"><div><h1 style="font-size:22px">Fichas de treino</h1><div class="mute" style="font-size:13px" id="fPrograma"></div></div><button class="icon-btn" id="fEditar" aria-label="Editar este dia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></header>
+    <section class="nivel span">
+      <div class="row between"><div><div class="rot">Nível atual</div><div style="font-size:22px;font-weight:800" id="nivelTit"></div></div><div class="pills3" id="nivelPills"></div></div>
+      <div class="rot" style="font-weight:400;font-size:13px" id="nivelRegra"></div>
+      <div class="pend"><span>Próximo pendente</span><b id="nivelPend"></b></div>
+    </section>
     <div style="display:flex;flex-direction:column;gap:14px">
       <div class="abas"><div role="tablist" aria-label="Dias do treino" id="abas" style="display:contents"></div><button type="button" class="novo" id="fNovo">+ Novo dia</button></div>
       <button class="toggle" id="minimo" aria-pressed="false">
@@ -99,8 +110,9 @@
   <!-- ================= TREINO ATIVO ================= -->
   <section id="v-treino" class="view hide">
     <header class="top">
-      <div><div class="mute" style="font-size:13px" id="tData"></div><h1 style="font-size:20px" id="tTit">Treino</h1></div>
-      <span class="tag b num" id="tStatus"></span>
+      <button class="icon-btn" data-go="hoje" aria-label="Voltar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+      <div style="flex:1;min-width:0"><div class="mute" style="font-size:12px" id="tData"></div><h1 style="font-size:18px" id="tTit">Treino</h1></div>
+      <span class="relogio num" id="tStatus"></span>
     </header>
     <div id="tVazio" class="card hide">
       <h2 style="font-size:18px">Nenhum treino hoje</h2>
@@ -109,12 +121,35 @@
     </div>
     <div id="tCorpo" style="display:contents">
       <div class="prog"><i id="tProg" style="width:0%"></i></div>
-      <div class="row between mute num" style="font-size:13px"><span id="tResumo"></span><span id="tVolume"></span></div>
       <div id="tEx" style="display:flex;flex-direction:column;gap:12px"></div>
+      <section class="descanso hide" id="tDesc">
+        <div><div style="font-size:12px;font-weight:600;color:var(--on-blue)">Descanso</div><div class="num" style="font-size:26px;font-weight:800" id="tDescT">1:30</div></div>
+        <div class="row" style="gap:8px"><button type="button" class="pill" id="tMais">+30 s</button><button type="button" class="pill escuro" id="tPular">Pular</button></div>
+      </section>
+      <div class="row between" style="padding:2px 4px 0"><h2 style="font-size:16px">A seguir</h2><span class="mute" style="font-size:13px" id="tResta"></span></div>
+      <div id="tSeguir" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="mute num row between" style="font-size:13px"><span id="tResumo"></span><span id="tVolume"></span></div>
+      <button class="big-btn" id="tProximo">Próximo exercício</button>
       <button class="big-btn" id="tConcluir">Concluir treino</button>
       <details class="card" style="gap:8px"><summary class="mute" style="font-size:13px;cursor:pointer">Ver o markdown deste dia</summary><pre id="tMd" style="white-space:pre-wrap;font-size:12px;margin:0"></pre></details>
     </div>
   </section>
+
+  <!-- ================= EVOLUÇÃO ================= -->
+  <section id="v-evolucao" class="view hide">
+    <header class="top span"><h1 style="font-size:22px">Evolução</h1></header>
+    <div class="card span"><h2 style="font-size:17px">Últimos treinos</h2><ul class="lista" id="ultimos"></ul></div>
+  </section>
+
+  <!-- ================= PERFIL ================= -->
+  <section id="v-perfil" class="view hide">
+    <header class="top span"><h1 style="font-size:22px">Perfil</h1></header>
+    <div class="card span" id="contaCard">
+      <div class="mute" style="font-size:13px" id="conInfo"></div>
+      <button class="pill line" id="sair">Sair e apagar token</button>
+    </div>
+  </section>
+
   <!-- ================= LOGIN ================= -->
   <section id="v-login" class="view hide">
     <header class="top"><h1 style="font-size:18px">Conectar ao GitHub</h1></header>
@@ -137,15 +172,13 @@
       <p class="mute" style="margin:0;font-size:12px">O token não vai para nenhum outro lugar além de api.github.com. Para revogar: GitHub › Settings › Developer settings › Personal access tokens.</p>
     </form>
   </section>
-  <div class="card hide" id="contaCard">
-    <div class="mute" style="font-size:13px" id="conInfo"></div>
-    <button class="pill line" id="sair">Sair e apagar token</button>
-  </div>
 </main>
 <nav class="tabs" aria-label="Navegação">
   <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Início</button>
-  <button data-go="fichas"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Fichas</button>
-  <button data-go="treino"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Treino</button>
+  <button data-go="fichas"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinos</button>
+  <button class="mais" id="navMais" aria-label="Iniciar treino"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="evolucao"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Evolução</button>
+  <button data-go="perfil"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
 <dialog id="dlgTroca" aria-labelledby="trTit">

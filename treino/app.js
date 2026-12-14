@@ -2,7 +2,7 @@ import { lerConexao, conectar, sair, criarStore } from "../lib/conexao.js";
 import { ConflitoErro, SemConexaoErro, AuthErro } from "../lib/storage.js";
 import { registrarSW } from "../lib/pwa.js";
 import { Treino, OPS, mensagemCommit } from "./servico.js";
-import { tituloData, fmtSerie, parseAlvo, proximaLetra, slugEx } from "./motor.js";
+import { tituloData, fmtSerie, parseAlvo, proximaLetra, slugEx, resumoPainel } from "./motor.js";
 import { norm } from "../lib/md.js";
 
 const $ = (s) => document.querySelector(s);
@@ -14,7 +14,7 @@ const parseNum = (s) => { const t = String(s ?? "").trim().replace(",", "."); if
 const NOME_FICHA = (f) => f.nome;
 const nomeDe = (fichas, letra) => fichas.fichas.find((f) => f.letra === letra)?.nome ?? letra;
 const DSEM = ["D", "S", "T", "Q", "Q", "S", "S"];
-const VIEWS = ["hoje", "fichas", "editar", "treino", "login"];
+const VIEWS = ["hoje", "fichas", "editar", "treino", "evolucao", "perfil", "login"];
 
 let catalogoOk = false, conexao = lerConexao(), store = null, treino = null, painel = null, view = "hoje", aba = null, minimo = false, sessaoAtual = null;
 
@@ -36,7 +36,6 @@ function iniciarDados() {
   mostrarSync(store.estado());
   $("#avatar").textContent = conexao.owner[0].toUpperCase();
   $("#conInfo").textContent = `Repositório ${conexao.owner}/${conexao.repo}. Token guardado só neste navegador.`;
-  show($("#contaCard"), true);
 }
 
 async function rodar(fn) {
@@ -91,7 +90,6 @@ const NAVEGADOR_EMBUTIDO = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.te
 function mostrarLogin() {
   document.body.classList.add("login-mode");
   VIEWS.forEach((t) => show($("#v-" + t), t === "login"));
-  show($("#contaCard"), false);
   show($("#lAvisoEmbutido"), NAVEGADOR_EMBUTIDO);
   show($("#lApiBox"), ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname));
   $("#lToken").value = "";
@@ -117,7 +115,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
 function ir(v) {
   view = v;
   VIEWS.forEach((t) => show($("#v-" + t), t === v));
-  show($("#contaCard"), v === "hoje");
+  if (v !== "treino") pararDescanso();
   $$("nav.tabs button").forEach((b) => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
   recarregar();
@@ -131,12 +129,13 @@ async function recarregar() {
   const tem = await rodar(() => treino.temModelo());
   if (tem === undefined) return;
   show($("#semModelo"), !tem);
-  show($("#hero"), tem);
+  show($("#inicio"), tem);
   if (!tem) return;
   if (!catalogoOk) { catalogoOk = true; await rodar(() => treino.completarCatalogo()); }
   painel = await rodar(() => treino.painel());
   if (!painel) return;
   if (view === "hoje") renderHoje();
+  if (view === "evolucao") renderEvolucao();
   if (view === "fichas") renderFichas();
 }
 
@@ -147,58 +146,66 @@ $("#criarModelo").onclick = async () => {
 
 // ------------------------------------------------------------ início
 function renderHoje() {
-  const { prox, fichas, hoje, resumo } = painel;
+  const { prox, fichas, hoje, resumo, sessoes, exs } = painel;
   const h = new Date().getHours();
   $("#saud").textContent = h < 12 ? "Bom dia!" : h < 18 ? "Boa tarde!" : "Boa noite!";
   if (painel.nome) { $("#tituloApp").textContent = painel.nome; $("#avatar").textContent = painel.nome[0].toUpperCase(); }
-  const ficha = fichas.fichas.find((f) => f.letra === prox.letra);
-  const btn = $("#heroBtn");
-  show($("#heroD"), false);
-  if (prox.hojeSessao && prox.hojeSessao.status !== "feito") {
-    const f = fichas.fichas.find((x) => x.letra === prox.hojeSessao.ficha);
-    $("#heroLbl").textContent = "Treino em andamento";
-    $("#heroTit").textContent = f ? NOME_FICHA(f) : prox.hojeSessao.ficha;
-    $("#heroSub").textContent = "Começou hoje. Continue de onde parou.";
-    btn.textContent = "Continuar"; btn.disabled = false;
-    btn.onclick = () => ir("treino");
-  } else if (prox.jaTreinouHoje) {
-    $("#heroLbl").textContent = "Hoje já foi";
-    $("#heroTit").textContent = `Amanhã: ${ficha ? NOME_FICHA(ficha) : prox.letra}`;
-    $("#heroSub").textContent = "Nunca dois treinos no mesmo dia.";
-    btn.textContent = "Ver treino de hoje"; btn.disabled = false;
-    btn.onclick = () => ir("treino");
-  } else {
-    $("#heroLbl").textContent = prox.diasDesdeUltimo > 2 ? "Pendente" : "Próximo treino";
-    $("#heroTit").textContent = ficha ? NOME_FICHA(ficha) : prox.letra;
-    $("#heroSub").textContent = (ficha?.sub ? ficha.sub + " · " : "") + `${ficha?.itens.length ?? 0} exercícios` +
-      (prox.diasDesdeUltimo != null ? ` · último treino há ${prox.diasDesdeUltimo} dia${prox.diasDesdeUltimo === 1 ? "" : "s"}` : "");
-    btn.textContent = `Iniciar ${ficha ? ficha.nome : prox.letra}`; btn.disabled = false;
-    btn.onclick = () => iniciar(prox.letra, false);
-    const d = fichas.fichas.find((x) => x.letra === prox.opcional);
-    if (d) { show($("#heroD"), true); $("#heroD").textContent = `Fazer ${NOME_FICHA(d)} (opcional)`; $("#heroD").onclick = () => iniciar(d.letra, false); }
-  }
+
+  const r = resumoPainel(sessoes, exs, hoje);
+  $("#hVol").textContent = fmt(r.volume);
+  $("#hSub").textContent = `${r.treinos} treino${r.treinos === 1 ? "" : "s"} · ${r.series} série${r.series === 1 ? "" : "s"}`;
+  $("#hMeta").textContent = `${prox.obrigSemana}/${prox.meta}`;
+  $("#hAnel").setAttribute("stroke-dasharray", `${(314.2 * Math.min(1, prox.obrigSemana / prox.meta)).toFixed(1)} 314.2`);
+  $("#hAnel").style.opacity = prox.obrigSemana ? "1" : "0";
+  $("#hPr").textContent = r.recordes;
+  $("#hPrBar").style.width = `${Math.min(100, r.recordes * 20)}%`;
+  $("#hMin").textContent = r.minutos;
+  $("#hMinBar").style.width = `${Math.min(100, Math.round(r.minutos / (prox.meta * 4 * 60) * 100))}%`;
 
   // semana (segunda a domingo)
   const [y, m, dd] = hoje.split("-").map(Number);
   const base = new Date(Date.UTC(y, m - 1, dd));
   const off = (base.getUTCDay() + 6) % 7;
-  const porData = new Map(resumo.map((r) => [r.data, r]));
+  const porData = new Map(resumo.map((x) => [x.data, x]));
+  const mes = base.toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).replace(" de ", " ");
+  $("#mesLbl").textContent = mes[0].toUpperCase() + mes.slice(1);
   $("#semana").innerHTML = Array.from({ length: 7 }, (_, i) => {
     const x = new Date(base); x.setUTCDate(dd - off + i);
-    const k = x.toISOString().slice(0, 10), r = porData.get(k);
-    const cls = ["day", k === hoje ? "today" : "", r?.status === "feito" ? "feito" : ""].join(" ");
-    return `<div class="${cls}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><i>${r ? esc(nomeDe(fichas, r.ficha).slice(0, 4)) : ""}</i></div>`;
+    const k = x.toISOString().slice(0, 10), s = porData.get(k);
+    const cls = ["day", k === hoje ? "today" : "", s?.status === "feito" ? "feito" : ""].join(" ");
+    return `<div class="${cls}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><span class="pt"></span></div>`;
   }).join("");
-  const extras = prox.semana.length - prox.obrigSemana;
-  $("#semanaLbl").textContent = `${prox.obrigSemana} de ${prox.meta} na semana` + (extras ? ` + ${extras} opcional` : "");
 
-  $("#nivelTit").textContent = `${fichas.nivel}${fichas.nome_nivel ? " · " + fichas.nome_nivel : ""}`;
-  $("#nivelTag").textContent = fichas.rir != null ? `RIR ${fichas.rir}` : "";
-  const n = Number(String(fichas.nivel).replace(/\D/g, "")) || 0;
-  $("#nivelPills").innerHTML = Array.from({ length: fichas.niveis }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
-  $("#nivelRegra").textContent = fichas.regra;
+  // fichas de hoje: a atual (ou pendente) e a que vem depois no ciclo
+  const busca = (l) => fichas.fichas.find((f) => f.letra === l);
+  const card = (f, lbl, botao, attrs, depois) => `<article class="ficha-h${depois ? " depois" : ""}"><div style="min-width:0">
+      <div class="mute">${esc(lbl)}</div><h3>${esc(f.nome)}</h3><div class="mute">${esc(f.sub || "")}${f.sub ? " · " : ""}${f.itens.length} exercício${f.itens.length === 1 ? "" : "s"}</div></div>
+      <button class="pill ${depois ? "line" : "blue"}" ${attrs}>${botao}</button></article>`;
+  const andamento = prox.hojeSessao && prox.hojeSessao.status !== "feito";
+  const atual = busca(prox.hojeSessao ? prox.hojeSessao.ficha : prox.letra) || fichas.fichas[0];
+  const lbl = andamento ? "Em andamento" : prox.hojeSessao ? "Feito hoje" : prox.diasDesdeUltimo > 2 ? "Pendente" : "Próximo treino";
+  let html = card(atual, lbl, andamento ? "Continuar" : prox.hojeSessao ? "Ver" : "Iniciar", prox.hojeSessao ? `data-go="treino"` : `data-iniciar="${atual.letra}"`);
+  const ciclo = fichas.ciclo;
+  const seguinte = busca(prox.hojeSessao ? prox.letra : ciclo[(ciclo.indexOf(prox.letra) + 1) % ciclo.length]);
+  if (seguinte && seguinte !== atual) html += card(seguinte, "Depois", "Ver", `data-ver="${seguinte.letra}"`, true);
+  const extra = !prox.hojeSessao && busca(prox.opcional);
+  if (extra) html += card(extra, "Extra da semana", "Iniciar", `data-iniciar="${extra.letra}"`, true);
+  $("#hFichas").innerHTML = html;
+}
+$("#hFichas").addEventListener("click", (e) => {
+  const i = e.target.closest("[data-iniciar]"), v = e.target.closest("[data-ver]");
+  if (i) iniciar(i.dataset.iniciar, false);
+  if (v) { aba = v.dataset.ver; ir("fichas"); }
+});
+$("#navMais").onclick = () => {
+  if (!painel) return ir("hoje");
+  if (painel.prox.hojeSessao) return ir("treino");
+  iniciar(painel.prox.letra, false);
+};
 
-  const ult = [...resumo].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
+function renderEvolucao() {
+  const { fichas, resumo } = painel;
+  const ult = [...resumo].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
   $("#ultimos").innerHTML = ult.length ? ult.map((r) => {
     const f = fichas.fichas.find((x) => x.letra === r.ficha);
     return `<li><span class="n">${esc((f ? f.nome : r.ficha).slice(0, 1).toUpperCase())}</span><div><div class="nome">${esc(f ? f.nome : r.ficha)}</div><div class="mute" style="font-size:12px">${esc(tituloData(r.data))}</div></div>
@@ -222,6 +229,11 @@ function renderFichas() {
   $("#minimoTxt").textContent = `Dia ruim? Só os ${P} primeiros.`;
   $("#fRegra").textContent = `Ciclo ${fichas.ciclo.map((l) => nomeDe(fichas, l)).join(" → ")} · meta ${fichas.por_semana}x na semana. Faltou um treino? Faz o pendente no próximo dia. Nunca dois no mesmo dia. Nenhuma ficha do ciclo fica de fora.`;
   if (aba == null || !fichas.fichas.some((f) => f.letra === aba)) aba = prox.letra;
+  $("#nivelTit").textContent = [fichas.nivel, fichas.nome_nivel].filter(Boolean).join(" · ") || "—";
+  const n = Number(String(fichas.nivel).replace(/\D/g, "")) || 0;
+  $("#nivelPills").innerHTML = Array.from({ length: fichas.niveis }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
+  $("#nivelRegra").textContent = fichas.regra;
+  $("#nivelPend").textContent = nomeDe(fichas, prox.letra);
   $("#abas").innerHTML = fichas.fichas.map((f) =>
     `<button role="tab" aria-selected="${f.letra === aba}" data-aba="${f.letra}"><b>${esc(f.nome)}</b>${f.opcional ? "extra" : `${fichas.ciclo.indexOf(f.letra) + 1}º do ciclo`}</button>`).join("");
   const f = fichas.fichas.find((x) => x.letra === aba);
@@ -259,7 +271,6 @@ function abrirEditor(letra) {
   show($("#eBusca"), false);
   view = "editar";
   VIEWS.forEach((t) => show($("#v-" + t), t === "editar"));
-  show($("#contaCard"), false);
   window.scrollTo(0, 0);
   renderEditor();
   if (!f) $("#eNome").focus();
@@ -353,51 +364,93 @@ $("#eExcluir").onclick = async () => {
 };
 
 // ------------------------------------------------------------ treino ativo
+let atualEx = null, dataEx = null, fimDescanso = 0;
+const CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const TROCA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const alvoDe = (e) => { try { return parseAlvo(e.alvo); } catch { return { series: null, unidade: "reps" }; } };
+const completo = (e) => e.series.length >= (alvoDe(e).series || 1);
+
+function pararDescanso() { fimDescanso = 0; show($("#tDesc"), false); }
+function tique() {
+  if (view !== "treino" || !sessaoAtual) return;
+  const fm = sessaoAtual.sessao.fm;
+  if (fm.status !== "feito" && fm.inicio) {
+    const [h, m] = String(fm.inicio).split(":").map(Number), ag = new Date();
+    const seg = ag.getHours() * 3600 + ag.getMinutes() * 60 + ag.getSeconds() - (h * 3600 + m * 60);
+    $("#tStatus").textContent = seg < 0 ? "" : seg >= 3600 ? `${Math.floor(seg / 3600)}:${mmss(seg % 3600).padStart(5, "0")}` : mmss(seg);
+  }
+  if (fimDescanso) {
+    const resta = Math.ceil((fimDescanso - Date.now()) / 1000);
+    if (resta <= 0) { pararDescanso(); try { navigator.vibrate?.(300); } catch { /* sem vibração */ } }
+    else $("#tDescT").textContent = mmss(resta);
+  }
+}
+setInterval(tique, 1000);
+$("#tMais").onclick = () => { fimDescanso += 30000; tique(); };
+$("#tPular").onclick = pararDescanso;
+
 async function carregarTreino() {
   const data = treino.hoje();
   const r = await rodar(() => treino.sessao(data));
   if (r === undefined) return;
   sessaoAtual = r;
+  if (data !== dataEx) { dataEx = data; atualEx = null; pararDescanso(); }
   show($("#tVazio"), !r);
   show($("#tCorpo"), !!r);
-  $("#tData").textContent = tituloData(data);
-  if (!r) { $("#tTit").textContent = "Treino"; $("#tStatus").textContent = ""; return; }
+  if (!r) { atualEx = null; $("#tData").textContent = tituloData(data); $("#tTit").textContent = "Treino"; $("#tStatus").textContent = ""; return; }
   renderTreino();
 }
 
 function renderTreino() {
-  const { sessao, analise, exs, anteriores, markdown, data } = sessaoAtual;
+  const { sessao, analise, exs, anteriores, markdown } = sessaoAtual;
   const feito = sessao.fm.status === "feito";
-  $("#tTit").textContent = sessao.titulo.split(" · ").slice(1).join(" · ") || sessao.titulo;
-  $("#tStatus").textContent = feito ? `feito${analise.duracao != null ? ` · ${analise.duracao} min` : ""}` : `desde ${sessao.fm.inicio || "?"}`;
+  const lista = sessao.exercicios;
+  if (atualEx == null || !lista[atualEx]) { const k = lista.findIndex((x) => !completo(x)); atualEx = k < 0 ? 0 : k; }
+  const i = atualEx, e = lista[i], ex = exs.get(e.id), ant = anteriores[i];
+  $("#tData").textContent = `exercício ${i + 1} de ${lista.length}`;
+  $("#tTit").textContent = sessao.titulo.split(" · ").at(-1) || "Treino";
+  $("#tStatus").textContent = feito ? `feito${analise.duracao != null ? ` · ${analise.duracao} min` : ""}` : "";
   $("#tProg").style.width = `${analise.total ? Math.round(100 * analise.feitos / analise.total) : 0}%`;
   $("#tResumo").textContent = `${analise.feitos} de ${analise.total} exercícios · ${analise.series} séries`;
   $("#tVolume").textContent = `volume ${fmt(analise.volume)} kg`;
   $("#tMd").textContent = markdown;
+
+  const un = alvoDe(e).unidade, unLbl = { reps: "Reps", s: "Seg", min: "Min" }[un];
+  const kgTxt = (s) => s?.kg != null ? String(s.kg).replace(".", ",") : "";
+  const antTxt = (j) => { const s = ant?.series[j]; return s ? fmtSerie(s).slice(2).replace(/ \| .*/, "") : "—"; };
+  const ultima = e.series.at(-1) || ant?.series[0];
+  const linhas = e.series.map((s, j) => `<div class="sl ok"><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
+      <span class="val num">${s.kg != null ? esc(kgTxt(s)) : "PC"}</span><span class="val num">${s.reps}</span><span class="val num">${s.rir ?? "—"}</span>
+      ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck" data-rm="${i}:${j}" aria-label="Desmarcar série ${j + 1}">${CHECK}</button>`}</div>`).join("");
+  const nova = feito ? "" : `<form class="sl" data-add="${i}" data-un="${un}"><b class="num">${e.series.length + 1}</b><span class="ant num">${esc(antTxt(e.series.length))}</span>
+      <input inputmode="decimal" name="kg" aria-label="Carga em kg (vazio = peso do corpo)" value="${esc(kgTxt(ultima))}">
+      <input inputmode="numeric" name="reps" aria-label="${unLbl}" required value="${ultima?.reps ?? ""}">
+      <input inputmode="numeric" name="rir" aria-label="Repetições de sobra (RIR)" value="${ultima?.rir ?? ""}">
+      <button class="ck" aria-label="Marcar série como feita">${CHECK}</button></form>`;
+  $("#tEx").innerHTML = `<article class="ex">
+    <div class="hd"><div style="min-width:0"><h3>${esc(ex?.nome ?? e.id)}</h3>
+      <div class="chips">${ex ? `<span class="tag">${esc(ex.equipamento)}</span>` : ""}<span class="tag">${esc(e.alvo || "sem alvo")}</span>${e.troca ? `<span class="tag w">substituiu ${esc(exs.get(e.troca)?.nome ?? e.troca)}</span>` : ""}</div>
+      ${e.nota ? `<div class="mute" style="font-size:12px;margin-top:6px">${esc(e.nota)}</div>` : ""}</div>
+      ${feito ? "" : `<button type="button" class="trocar" data-trocar="${i}" aria-label="Substituir exercício">${TROCA}</button>`}</div>
+    <div class="sl cab"><span>Série</span><span>Anterior</span><span>kg</span><span>${unLbl}</span><span>RIR</span><span></span></div>
+    ${linhas}${nova}</article>`;
+
+  const todos = lista.map((_, j) => j);
+  const depois = [...todos.slice(i + 1), ...todos.slice(0, i)];
+  $("#tResta").textContent = `${depois.length} exercício${depois.length === 1 ? "" : "s"}`;
+  $("#tSeguir").innerHTML = depois.map((j) => { const x = lista[j], info = exs.get(x.id);
+    return `<button type="button" class="seguir" data-ir="${j}"><div><b>${esc(info?.nome ?? x.id)}</b><span>${esc([x.alvo, info?.equipamento].filter(Boolean).join(" · "))}</span></div><span>${completo(x) ? "✓" : `${j + 1}/${lista.length}`}</span></button>`; }).join("");
+  const ultimo = i === lista.length - 1;
+  show($("#tProximo"), !feito && !ultimo);
   show($("#tConcluir"), !feito);
-  $("#tEx").innerHTML = sessao.exercicios.map((e, i) => {
-    const ex = exs.get(e.id), ant = anteriores[i];
-    let un = "reps"; try { un = parseAlvo(e.alvo).unidade; } catch { /* alvo editado à mão */ }
-    const unLbl = { reps: "reps", s: "seg", min: "min" }[un];
-    const ultima = e.series.at(-1) || ant?.series[0];
-    return `<article class="ex ${e.series.length ? "done" : ""}">
-      <div class="hd"><div style="min-width:0">
-        <div class="mute" style="font-size:12px">${i + 1} · ${esc(e.alvo ? "alvo " + e.alvo : "sem alvo")}${ex ? " · " + esc(ex.equipamento) : ""}</div>
-        <h3>${esc(ex?.nome ?? e.id)}</h3>
-        ${e.troca ? `<span class="tag w">substituiu ${esc(exs.get(e.troca)?.nome ?? e.troca)}</span>` : ""}
-        ${e.nota ? `<div class="mute" style="font-size:12px">${esc(e.nota)}</div>` : ""}
-      </div>${feito ? "" : `<button class="icon-btn" style="background:var(--soft)" data-trocar="${i}" aria-label="Substituir ${esc(ex?.nome ?? e.id)}" title="Substituir">⇄</button>`}</div>
-      ${ant ? `<div class="ant">Anterior (${esc(tituloData(ant.data).slice(0, 5))}): ${esc(ant.series.map((s) => fmtSerie(s).slice(2)).join(" · "))}</div>` : ""}
-      <div class="series">${e.series.map((s, j) => `<div class="serie"><b class="num">${j + 1}</b><span class="num">${esc(fmtSerie(s).slice(2))}</span>
-        ${feito ? "<span></span>" : `<button class="x" data-rm="${i}:${j}" aria-label="Apagar série ${j + 1}">×</button>`}</div>`).join("")}</div>
-      ${feito ? "" : `<form class="add" data-add="${i}" data-un="${un}">
-        <input inputmode="decimal" name="kg" placeholder="kg" aria-label="Carga em kg (vazio = peso do corpo)" value="${ultima?.kg != null ? String(ultima.kg).replace(".", ",") : ""}">
-        <input inputmode="numeric" name="reps" placeholder="${unLbl}" aria-label="${un === "reps" ? "Repetições" : un === "s" ? "Segundos" : "Minutos"}" required value="${ultima?.reps ?? ""}">
-        <input inputmode="numeric" name="rir" placeholder="RIR" aria-label="Repetições de sobra (RIR)" value="${ultima?.rir ?? ""}">
-        <button aria-label="Registrar série">+</button></form>`}
-    </article>`;
-  }).join("");
+  $("#tConcluir").classList.toggle("line", !ultimo);
+  tique();
 }
+
+function irExercicio(j) { atualEx = j; pararDescanso(); renderTreino(); window.scrollTo(0, 0); }
+$("#tProximo").onclick = () => irExercicio(atualEx + 1);
+$("#tSeguir").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irExercicio(Number(b.dataset.ir)); });
 
 $("#tEx").addEventListener("submit", async (e) => {
   const f = e.target.closest("[data-add]");
@@ -405,8 +458,12 @@ $("#tEx").addEventListener("submit", async (e) => {
   e.preventDefault();
   const kg = parseNum(f.kg.value), reps = parseNum(f.reps.value), rir = parseNum(f.rir.value);
   if (Number.isNaN(kg) || Number.isNaN(reps) || Number.isNaN(rir) || reps == null) return toast("Confira carga, repetições e RIR.");
-  const r = await rodar(() => treino.serie(sessaoAtual.data, Number(f.dataset.add), { kg, reps, rir, unidade: f.dataset.un || "reps" }));
-  if (r) { if (r.pendente) toast("Guardado neste aparelho. Sobe quando voltar a conexão."); carregarTreino(); }
+  const un = f.dataset.un || "reps";
+  const r = await rodar(() => treino.serie(sessaoAtual.data, Number(f.dataset.add), { kg, reps, rir, unidade: un }));
+  if (!r) return;
+  if (r.pendente) toast("Guardado neste aparelho. Sobe quando voltar a conexão.");
+  if (un === "reps") { fimDescanso = Date.now() + 90000; show($("#tDesc"), true); }
+  await carregarTreino();
 });
 
 $("#tEx").addEventListener("click", async (e) => {

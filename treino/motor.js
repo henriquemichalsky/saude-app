@@ -429,3 +429,29 @@ export function substituir(atualId, exs, { indisponiveis = [], evitar = [], quan
   for (const e of ordem) if (out.length < quantos && !out.includes(e)) out.push(e);
   return out;
 }
+
+// ------------------------------------------------------------------ resumo do painel
+
+/** Números do Início: volume/séries/treinos da semana (segunda a domingo), minutos e recordes do mês. */
+export function resumoPainel(sessoes, exs, hoje) {
+  const [y, m, d] = checkDate(hoje).split("-").map(Number);
+  const dia = new Date(Date.UTC(y, m - 1, d));
+  dia.setUTCDate(d - ((dia.getUTCDay() + 6) % 7));
+  const segunda = dia.toISOString().slice(0, 10), mes = hoje.slice(0, 7);
+  const out = { volume: 0, series: 0, treinos: 0, minutos: 0, recordes: 0 };
+  const maximos = new Map(); // id -> maior carga antes da sessão atual
+  for (const { data, sessao } of [...sessoes].sort((a, b) => a.data.localeCompare(b.data))) {
+    if (data > hoje) continue;
+    const a = analisar(sessao, exs);
+    if (data >= segunda && a.series) { out.volume += a.volume; out.series += a.series; out.treinos++; }
+    if (data.startsWith(mes)) out.minutos += a.duracao || 0;
+    for (const e of sessao.exercicios) {
+      const top = Math.max(0, ...e.series.filter((s) => s.kg != null && s.unidade === "reps").map((s) => s.kg));
+      if (!top) continue;
+      const antes = maximos.get(e.id);
+      if (antes != null && top > antes && data.startsWith(mes)) out.recordes++;
+      maximos.set(e.id, Math.max(antes ?? 0, top));
+    }
+  }
+  return out;
+}

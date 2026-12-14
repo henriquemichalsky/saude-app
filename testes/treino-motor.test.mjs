@@ -330,3 +330,9 @@ test("completarCatalogo acrescenta só o que falta e não repete", async () => {
   assert.ok(e.has("esteira") && e.has("prancha") && e.has("bicicleta"));
   assert.equal(await t.completarCatalogo(), false);
 });
+
+test("resumoPainel: semana, minutos e recordes do mês", () => {
+  const s = (kg, inicio, fim) => M.parseSessao(`---\ndata: 2026-11-02\nficha: A\nstatus: feito\ninicio: ${inicio}\nfim: ${fim}\n---\n# t\n\n## supino-maquina\n- ${kg} kg x 10\n`);
+  const r = M.resumoPainel([{ data: "2026-11-02", sessao: s(40, "10:00", "10:50") }, { data: "2026-11-09", sessao: s(45, "10:00", "10:40") }], exs, "2026-11-11");
+  assert.deepEqual(r, { volume: 450, series: 1, treinos: 1, minutos: 90, recordes: 1 });
+});
