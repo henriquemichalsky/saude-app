@@ -220,7 +220,9 @@ function render(s) {
 
   const comidas = a.refeicoes.filter((m) => !m.plano).length, planos = a.refeicoes.length - comidas;
   $("#contRef").textContent = `${comidas} comida${comidas === 1 ? "" : "s"} · ${planos} no plano`;
-  $("#refeicoes").innerHTML = a.refeicoes.map((m) => `
+  // comidas em ordem de horário; o que ainda está no plano vem depois, na ordem do dia
+  const ordem = (m) => (m.plano ? "2" : "1" + (m.hora || "99:99").padStart(5, "0"));
+  $("#refeicoes").innerHTML = [...a.refeicoes].sort((x, y) => (x.plano && y.plano ? 0 : ordem(x).localeCompare(ordem(y)))).map((m) => `
     <article class="meal ${m.plano ? "plan" : ""}">
       <div class="hd">
         <div style="min-width:0"><div class="mute" style="font-size:12px">${m.plano ? "Plano" : esc(m.hora || "—")}</div><h3>${esc(m.nome)}</h3><button class="ed-ref" data-edref="${m.idx}" aria-label="Editar refeição ${esc(m.nome)}">Editar refeição</button></div>
