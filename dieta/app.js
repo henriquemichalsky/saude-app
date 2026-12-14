@@ -201,6 +201,17 @@ function render(s) {
   $("#barG .proj").style.width = temPlano ? pw(p.g, gmax) : "0";
   $("#mgx").textContent = (s.limites ? `${fmt(s.limites.gordura_min)} a ${fmt(gmax)} g` : "") + (temPlano ? ` · proj. ${fmt(p.g)}` : "");
 
+  // Selo do mínimo do dia: conta só o que já foi comido.
+  const mm = s.metas || {};
+  for (const [k, min] of [["p", a.piso_proteina], ["c", mm.carbo_min], ["g", mm.gordura_min]]) {
+    const el = $("#selo-" + k);
+    show(el, min != null);
+    if (min == null) continue;
+    const ok = c[k] >= min, txt = ok ? `Mínimo de ${fmt(min)} g atingido` : `Mínimo de ${fmt(min)} g ainda não atingido: faltam ${fmt(min - c[k])} g`;
+    el.className = "selo " + (ok ? "ok" : "falta");
+    el.textContent = ok ? "✓" : "!";
+    el.title = txt; el.setAttribute("aria-label", txt);
+  }
   let av = "";
   a.erros.forEach((t) => av += `<div class="note e">${ICON_WARN}<div>${esc(t)}</div></div>`);
   if (a.sugestao.length) av += `<div class="tip"><div class="ic">${ICON_TIP}</div><div style="display:flex;flex-direction:column;gap:4px"><div class="lbl">Sugestão opcional</div>${a.sugestao.map((t) => `<div style="font-size:14px">${esc(t.replace(/^Opcional: /, ""))}</div>`).join("")}</div></div>`;
