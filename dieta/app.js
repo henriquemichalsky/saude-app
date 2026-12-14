@@ -203,11 +203,11 @@ function render(s) {
 
   // Selo do mínimo do dia: conta só o que já foi comido.
   const mm = s.metas || {};
-  for (const [k, min] of [["p", a.piso_proteina], ["c", mm.carbo_min], ["g", mm.gordura_min]]) {
+  for (const [k, min, u = "g"] of [["kcal", mm.kcal_min, "kcal"], ["p", a.piso_proteina], ["c", mm.carbo_min], ["g", mm.gordura_min]]) {
     const el = $("#selo-" + k);
     show(el, min != null);
     if (min == null) continue;
-    const ok = c[k] >= min, txt = ok ? `Mínimo de ${fmt(min)} g atingido` : `Mínimo de ${fmt(min)} g ainda não atingido: faltam ${fmt(min - c[k])} g`;
+    const ok = c[k] >= min, txt = ok ? `Mínimo de ${fmt(min)} ${u} atingido` : `Mínimo de ${fmt(min)} ${u} ainda não atingido: faltam ${fmt(min - c[k])} ${u}`;
     el.className = "selo " + (ok ? "ok" : "falta");
     el.textContent = ok ? "✓" : "!";
     el.title = txt; el.setAttribute("aria-label", txt);

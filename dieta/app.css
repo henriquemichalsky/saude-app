@@ -194,6 +194,7 @@ nav.tabs .fab[aria-current="page"] { background: var(--ink); }
 
 .macro[data-macro] { cursor: pointer; position: relative; }
 .selo { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1; }
+.hero .selo { position: static; flex: none; }
 .selo.ok { background: var(--green); color: #fff; }
 .selo.falta { background: #FBEBD2; color: #9A5B00; }
 .macro[data-macro]:hover { box-shadow: 0 0 0 2px #DDE3D3 inset; }
