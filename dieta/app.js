@@ -220,9 +220,7 @@ function render(s) {
 
   const comidas = a.refeicoes.filter((m) => !m.plano).length, planos = a.refeicoes.length - comidas;
   $("#contRef").textContent = `${comidas} comida${comidas === 1 ? "" : "s"} · ${planos} no plano`;
-  // comidas em ordem de horário; o que ainda está no plano vem depois, na ordem do dia
-  const ordem = (m) => (m.plano ? "2" : "1" + (m.hora || "99:99").padStart(5, "0"));
-  $("#refeicoes").innerHTML = [...a.refeicoes].sort((x, y) => (x.plano && y.plano ? 0 : ordem(x).localeCompare(ordem(y)))).map((m) => `
+  $("#refeicoes").innerHTML = emOrdem(a.refeicoes).map((m) => `
     <article class="meal ${m.plano ? "plan" : ""}">
       <div class="hd">
         <div style="min-width:0"><div class="mute" style="font-size:12px">${m.plano ? "Plano" : esc(m.hora || "—")}</div><h3>${esc(m.nome)}</h3><button class="ed-ref" data-edref="${m.idx}" aria-label="Editar refeição ${esc(m.nome)}">Editar refeição</button></div>
@@ -478,35 +476,64 @@ $("#addBtn").onclick = async () => {
 };
 
 // ------------------------------------------------------------ detalhe dos macros
-const MACRO = { p: { nome: "Proteína" }, c: { nome: "Carboidrato" }, g: { nome: "Gordura" } };
+const MACRO = {
+  kcal: { nome: "Calorias", u: "kcal", d: 0 }, p: { nome: "Proteína", u: "g", d: 1 },
+  c: { nome: "Carboidrato", u: "g", d: 1 }, g: { nome: "Gordura", u: "g", d: 1 },
+};
+// comidas em ordem de horário; o que ainda está no plano vem depois, na ordem do dia
+function emOrdem(refeicoes) {
+  const ordem = (m) => (m.plano ? "2" : "1" + (m.hora || "99:99").padStart(5, "0"));
+  return [...refeicoes].sort((x, y) => (x.plano && y.plano ? 0 : ordem(x).localeCompare(ordem(y))));
+}
 function abrirMacro(k) {
   const s = estado; if (!s?.existe) return;
-  const a = s.analise, m = s.metas || {}, c = a.consumido[k], pj = a.projetado[k];
-  const R1 = (v) => fmt(v, 1), faixa = (x, y, u = " g") => x != null && y != null ? `${fmt(x)} a ${fmt(y)}${u}` : "–";
-  const linhas = [["Já comi", `${R1(c)} g`]];
-  if (a.refeicoes.some((r) => r.plano)) linhas.push(["Com o plano do dia", `${R1(pj)} g`]);
-  let metaTxt = [], nota = "";
-  if (k === "p") {
-    metaTxt = [["Piso (mínimo)", `${fmt(m.piso_proteina)} g`], ["Mínimo absoluto", `${fmt(m.piso_absoluto_proteina)} g`], ["Alvo", faixa(m.piso_proteina, m.proteina_alvo_max)], ["Teto de referência", `${fmt(m.teto_proteina_ref)} g`]];
-    const f = m.piso_proteina - c; linhas.push([f > 0 ? "Falta para o piso" : "Piso batido", f > 0 ? `${R1(f)} g` : "ok"]);
-    nota = "O teto não é limite de segurança: só evita pagar caro por proteína além do necessário.";
-  } else if (k === "c") {
-    metaTxt = [["Mínimo", `${fmt(m.carbo_min)} g`], ["Alvo", faixa(m.carbo_alvo_min, m.carbo_alvo_max)], ["Máximo", "sem máximo (é o ajuste)"]];
-    const f = m.carbo_alvo_min - c; linhas.push([f > 0 ? "Falta para o alvo" : "Alvo batido", f > 0 ? `${R1(f)} g` : "ok"]);
-    nota = "Carboidrato é o macro que fecha as calorias do dia.";
-  } else {
-    metaTxt = [["Mínimo", `${fmt(m.gordura_min)} g`], ["Alvo", faixa(m.gordura_alvo_min, m.gordura_alvo_max)], ["Máximo", `${fmt(m.gordura_max)} g`]];
-    const f = m.gordura_min - c; linhas.push([f > 0 ? "Falta para o mínimo" : "Mínimo batido", f > 0 ? `${R1(f)} g` : "ok"]);
-  }
-  const kcalDia = `${fmt(a.meta_kcal)} (faixa ${faixa(m.kcal_alvo_min, m.kcal_alvo_max, "")})`;
-  const refs = a.refeicoes.filter((r) => (r.total?.[k] || 0) > 0).map((r) => [(r.plano ? "Plano: " : "") + r.nome, `${R1(r.total[k])} g`]);
-  const kv = (arr) => `<div class="mc-kv">${arr.map(([x, y]) => `<span class="k">${esc(x)}</span><span class="v num">${esc(y)}</span>`).join("")}</div>`;
-  $("#mcTit").textContent = MACRO[k].nome + " hoje";
-  $("#mcCorpo").innerHTML = `<div class="mc-sec">Hoje</div>${kv(linhas)}<div class="mc-sec">Metas por dia</div>${kv(metaTxt.concat([["Calorias do dia", kcalDia]]))}`
-    + (refs.length ? `<div class="mc-sec">Por refeição</div>${kv(refs)}` : "") + (nota ? `<p class="mute" style="margin:0;font-size:13px">${esc(nota)}</p>` : "");
+  const a = s.analise, m = s.metas || {}, { nome, u, d } = MACRO[k], c = a.consumido[k], pj = a.projetado[k];
+  const [min, alvoMin, alvoMax, max] = {
+    kcal: [m.kcal_min, m.kcal_alvo_min, m.kcal_alvo_max, m.kcal_max],
+    p: [m.piso_proteina, m.piso_proteina, m.proteina_alvo_max, m.teto_proteina_ref],
+    c: [m.carbo_min, m.carbo_alvo_min, m.carbo_alvo_max, null],
+    g: [m.gordura_min, m.gordura_alvo_min, m.gordura_alvo_max, m.gordura_max],
+  }[k];
+  const q = (v) => `${fmt(v, d)} ${u}`, temPlano = a.refeicoes.some((r) => r.plano);
+  const situacao = (v) => {
+    if (alvoMin != null && v < alvoMin) return `faltam ${q(alvoMin - v)} para o alvo`;
+    if (max != null && v > max) return `${q(v - max)} acima do máximo`;
+    if (alvoMax != null && v > alvoMax) return `${q(v - alvoMax)} acima do alvo`;
+    return "dentro do alvo";
+  };
+  const cartao = (rot, v) => `<div><small>${rot}</small><b class="num">${q(v)}</b><span>${situacao(v)}</span></div>`;
+
+  // barra: comido (escuro), plano (lima), faixa do alvo (âmbar) e risco no mínimo
+  const escala = Math.max(c, pj, alvoMax || 0, max || 0) || 1, pc = (v) => Math.max(0, Math.min(100, v / escala * 100)).toFixed(1);
+  const barra = `<div class="det-bar" role="img" aria-label="Comido ${q(c)}, previsto ${q(pj)}${min != null ? `, mínimo ${q(min)}` : ""}">
+      ${alvoMin != null && alvoMax != null ? `<i class="alvo" style="left:${pc(alvoMin)}%;width:${(pc(alvoMax) - pc(alvoMin)).toFixed(1)}%"></i>` : ""}
+      ${temPlano ? `<i class="plano" style="width:${pc(pj)}%"></i>` : ""}<i class="comido" style="width:${pc(c)}%"></i>
+      ${min != null ? `<i class="min" style="left:${pc(min)}%"></i>` : ""}</div>
+    <div class="det-leg"><span><i class="comido"></i>comido</span>${temPlano ? '<span><i class="plano"></i>plano</span>' : ""}<span><i class="min"></i>mínimo</span><span><i class="alvo"></i>alvo</span></div>`;
+
+  const v = (x) => (x != null ? q(x) : "–");
+  const alvoTxt = alvoMin != null && alvoMax != null ? `${fmt(alvoMin)} a ${fmt(alvoMax)} ${u}` : "–";
+  const metas = `<table class="det-metas num" aria-label="Metas por dia"><thead><tr><th scope="col">Mínimo</th><th scope="col">Alvo</th><th scope="col">Máximo</th></tr></thead>
+    <tbody><tr><td>${v(min)}</td><td>${alvoTxt}</td><td>${max != null ? q(max) : "sem teto"}</td></tr></tbody></table>`;
+
+  const refs = emOrdem(a.refeicoes).filter((r) => (r.total?.[k] || 0) > 0);
+  const maior = Math.max(0, ...refs.map((r) => r.total[k])) || 1;
+  const tabela = refs.length ? `<table class="det-ref num" aria-label="${nome} por refeição"><thead><tr><th scope="col">Refeição</th><th scope="col"><span class="sr">Proporção</span></th><th scope="col">${k === "kcal" ? "kcal" : nome.slice(0, 5) === "Carbo" ? "Carbo" : nome}</th></tr></thead>
+    <tbody>${refs.map((r) => `<tr class="${r.plano ? "plano" : ""}"><th scope="row">${esc(r.nome)}<small>${r.plano ? "plano" : esc(r.hora || "—")}</small></th><td><i style="width:${(r.total[k] / maior * 100).toFixed(0)}%"></i></td><td>${q(r.total[k])}</td></tr>`).join("")}</tbody></table>` : "";
+
+  const kcalDia = `${fmt(a.meta_kcal)}${m.kcal_alvo_min != null ? `, faixa ${fmt(m.kcal_alvo_min)} a ${fmt(m.kcal_alvo_max)}` : ""}`;
+  const nota = {
+    kcal: `Meta do dia: ${kcalDia} kcal.`,
+    p: `Mínimo absoluto: ${fmt(m.piso_absoluto_proteina)} g. O teto não é limite de segurança: só evita pagar caro por proteína além do necessário.`,
+    c: `Carboidrato é o macro que fecha as calorias do dia (${kcalDia} kcal).`,
+    g: "",
+  }[k];
+  $("#mcTit").textContent = nome + " hoje";
+  $("#mcCorpo").innerHTML = `<div class="cmp-cards">${cartao("Já comi", c)}${temPlano ? cartao("Com o plano do dia", pj) : ""}</div>${barra}${metas}${tabela}`
+    + (nota ? `<p class="mute" style="margin:0;font-size:12px">${esc(nota)}</p>` : "");
   $("#dlgMacro").showModal();
 }
-$$(".macro[data-macro]").forEach((el) => {
+$$("[data-macro]").forEach((el) => {
   el.addEventListener("click", () => abrirMacro(el.dataset.macro));
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirMacro(el.dataset.macro); } });
 });

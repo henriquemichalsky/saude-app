@@ -225,9 +225,33 @@ dialog#dlgMacro::backdrop { background: rgba(20,24,20,.45); }
 .chip-d.ig { background: var(--lime-soft); color: var(--on-lime); }
 .chip-d.up { background: #E3EEF9; color: #174A7C; }
 .chip-d.dn { background: var(--amber); color: var(--on-amber); }
-.mc-kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; }
-.mc-kv .k { color: var(--mute); } .mc-kv .v { font-weight: 600; text-align: right; }
-.mc-sec { font-size: 12px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+#mcCorpo { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+.hero[data-macro] { cursor: pointer; }
+.det-bar { position: relative; height: 14px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+.det-bar i { position: absolute; top: 0; bottom: 0; left: 0; }
+.det-bar .alvo { background: var(--amber); } .det-bar .plano { background: var(--lime); } .det-bar .comido { background: var(--green); }
+.det-bar .min { width: 2px; background: var(--ink); }
+.det-leg { display: flex; gap: 12px; margin-top: -10px; font-size: 12px; color: var(--mute); }
+.det-leg span { display: flex; align-items: center; gap: 5px; }
+.det-leg i { width: 9px; height: 9px; border-radius: 3px; }
+.det-leg .comido { background: var(--green); } .det-leg .plano { background: var(--lime); }
+.det-leg .alvo { background: var(--amber); border: 1px solid var(--on-amber); } .det-leg .min { width: 2px; height: 11px; background: var(--ink); }
+.det-metas, .det-ref { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.det-metas { text-align: center; font-size: 14px; }
+.det-metas th { padding: 6px 4px; font-size: 12px; color: var(--mute); }
+.det-metas td { padding: 8px 4px; font-weight: 700; }
+.det-metas tr > :nth-child(2) { background: var(--lime-soft); color: var(--on-lime); }
+.det-metas th:nth-child(2) { border-radius: 10px 10px 0 0; } .det-metas td:nth-child(2) { border-radius: 0 0 10px 10px; }
+.det-ref { font-size: 14px; }
+.det-ref th, .det-ref td { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: left; }
+.det-ref tbody tr:last-child > * { border-bottom: 0; }
+.det-ref thead th { padding-top: 0; font-size: 12px; color: var(--mute); }
+.det-ref tr > :first-child { width: 42%; } .det-ref tr > :nth-child(3) { width: 24%; text-align: right; font-weight: 700; }
+.det-ref thead tr > :nth-child(2) { width: 34%; }
+.det-ref tbody th { font-weight: 600; } .det-ref small { display: block; font-size: 12px; font-weight: 400; color: var(--mute); }
+.det-ref tbody td:nth-child(2) { padding-left: 8px; padding-right: 8px; }
+.det-ref td i { display: block; height: 8px; border-radius: 999px; background: var(--green); }
+.det-ref tr.plano td i { background: var(--lime); } .det-ref tr.plano td:nth-child(3) { font-weight: 400; color: var(--ink2); }
 dialog#dlgRef { border: 0; width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 dialog#dlgRef[open] { display: flex; flex-direction: column; gap: 12px; }
 dialog#dlgRef::backdrop { background: rgba(20,24,20,.45); }
