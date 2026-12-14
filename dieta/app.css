@@ -212,13 +212,13 @@ dialog#dlgMacro::backdrop { background: rgba(20,24,20,.45); }
 .cmp-cards small { font-size: 12px; } .cmp-cards b { font-size: 24px; }
 .cmp-cards > span { align-self: center; flex: none; color: var(--green); font-size: 20px; font-weight: 700; }
 .cmp-tab { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; table-layout: fixed; }
-.cmp-tab th, .cmp-tab td { text-align: right; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.cmp-tab thead th { padding: 0 0 8px; font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-tab th, .cmp-tab td { text-align: center; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.cmp-tab thead th { padding: 0 4px 8px; font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-tab tbody tr:last-child > * { border-bottom: 0; }
-.cmp-tab tr > :first-child { text-align: left; width: 33%; }
-.cmp-tab tr > :nth-child(2) { width: 19%; }
-.cmp-tab tr > :nth-child(3) { width: 24%; background: var(--lime-soft); padding-left: 6px; padding-right: 8px; font-weight: 700; }
-.cmp-tab thead tr > :nth-child(3) { color: var(--on-lime); border-radius: 10px 10px 0 0; }
+.cmp-tab tr > :first-child { text-align: left; width: 31%; padding-left: 0; }
+.cmp-tab tr > :nth-child(n+2) { width: 23%; }
+.cmp-tab tr > :nth-child(3) { background: var(--lime-soft); font-weight: 700; }
+.cmp-tab thead tr > :nth-child(3) { color: var(--on-lime); border-radius: 10px 10px 0 0; padding-top: 6px; }
 .cmp-tab tbody tr:last-child > :nth-child(3) { border-radius: 0 0 10px 10px; }
 .cmp-tab .u { font-weight: 400; color: var(--mute); }
 .chip-d { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
