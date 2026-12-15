@@ -173,7 +173,7 @@ function renderHoje() {
     const x = new Date(base); x.setUTCDate(dd - off + i);
     const k = x.toISOString().slice(0, 10), s = porData.get(k);
     const cls = ["day", k === hoje ? "today" : "", s?.status === "feito" ? "feito" : ""].join(" ");
-    return `<div class="${cls}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><span class="pt"></span></div>`;
+    return `<button type="button" class="${cls}" data-dia="${k}" aria-label="Ver treino de ${esc(tituloData(k))}"><span>${DSEM[x.getUTCDay()]}</span><b class="num">${String(x.getUTCDate()).padStart(2, "0")}</b><span class="pt"></span></button>`;
   }).join("");
 
   // fichas de hoje: a atual (ou pendente) e a que vem depois no ciclo
@@ -197,6 +197,20 @@ $("#hFichas").addEventListener("click", (e) => {
   if (i) iniciar(i.dataset.iniciar, false);
   if (v) { aba = v.dataset.ver; ir("fichas"); }
 });
+// Treino de um dia: somente leitura, aberto pelo calendário ou pela lista de últimos treinos.
+function verDia(data) {
+  const s = painel.sessoes.find((x) => x.data === data)?.sessao;
+  if (!s) return toast(`Sem treino em ${tituloData(data)}.`);
+  const f = painel.fichas.fichas.find((x) => x.letra === s.fm.ficha);
+  $("#diaTit").textContent = f ? f.nome : s.fm.ficha;
+  $("#diaSub").textContent = [tituloData(data), s.fm.inicio && s.fm.fim ? `${s.fm.inicio} às ${s.fm.fim}` : "", s.fm.status === "feito" ? "" : "não concluído"].filter(Boolean).join(" · ");
+  $("#diaEx").innerHTML = s.exercicios.map((e) => `<div><b>${esc(painel.exs.get(e.id)?.nome ?? e.id)}</b>
+    <div class="mute num" style="font-size:13px">${e.series.length ? e.series.map((x) => esc(fmtSerie(x).slice(2).replace(/ \| .*/, ""))).join(" · ") : "sem séries"}</div></div>`).join("");
+  $("#dlgDia").showModal();
+}
+$("#semana").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) verDia(b.dataset.dia); });
+$("#ultimos").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) verDia(b.dataset.dia); });
+
 $("#navMais").onclick = () => {
   if (!painel) return ir("hoje");
   if (painel.prox.hojeSessao) return ir("treino");
@@ -208,7 +222,7 @@ function renderEvolucao() {
   const ult = [...resumo].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
   $("#ultimos").innerHTML = ult.length ? ult.map((r) => {
     const f = fichas.fichas.find((x) => x.letra === r.ficha);
-    return `<li><span class="n">${esc((f ? f.nome : r.ficha).slice(0, 1).toUpperCase())}</span><div><div class="nome">${esc(f ? f.nome : r.ficha)}</div><div class="mute" style="font-size:12px">${esc(tituloData(r.data))}</div></div>
+    return `<li data-dia="${r.data}" role="button" tabindex="0" style="cursor:pointer"><span class="n">${esc((f ? f.nome : r.ficha).slice(0, 1).toUpperCase())}</span><div><div class="nome">${esc(f ? f.nome : r.ficha)}</div><div class="mute" style="font-size:12px">${esc(tituloData(r.data))}</div></div>
       <span class="tag ${r.status === "feito" ? "ok" : "w"}" style="margin-left:auto">${r.status === "feito" ? "feito" : "aberto"}</span></li>`;
   }).join("") : `<li class="mute" style="font-size:14px">Nenhum treino registrado ainda.</li>`;
 }

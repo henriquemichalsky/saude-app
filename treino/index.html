@@ -185,6 +185,14 @@
   <button data-go="perfil"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
+<dialog id="dlgDia" aria-labelledby="diaTit">
+  <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
+    <div><h2 id="diaTit" style="font-size:18px"></h2><div class="mute" style="font-size:13px" id="diaSub"></div></div>
+    <div id="diaEx" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="pill blue">Fechar</button>
+  </form>
+</dialog>
+
 <dialog id="dlgTroca" aria-labelledby="trTit">
   <form method="dialog" style="display:flex;flex-direction:column;gap:12px">
     <h2 id="trTit" style="font-size:18px">Substituir exercício</h2>
