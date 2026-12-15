@@ -408,9 +408,9 @@ setInterval(tique, 1000);
 $("#tMais").onclick = () => { fimDescanso += 30000; tique(); };
 $("#tPular").onclick = pararDescanso;
 
-async function carregarTreino() {
+async function carregarTreino(textoNovo) {
   const data = treino.hoje();
-  const r = await rodar(() => treino.sessao(data));
+  const r = await rodar(() => treino.sessao(data, textoNovo));
   if (r === undefined) return;
   sessaoAtual = r;
   if (data !== dataEx) { dataEx = data; atualEx = null; editando = null; pararDescanso(); }
@@ -490,7 +490,7 @@ $("#tEx").addEventListener("submit", async (e) => {
   if (r.pendente) toast("Guardado neste aparelho. Sobe quando voltar a conexão.");
   if (f.dataset.serie != null) editando = null;
   else if (un === "reps") { fimDescanso = Date.now() + 180000; show($("#tDesc"), true); }
-  await carregarTreino();
+  await carregarTreino(r.texto);
 });
 
 $("#tEx").addEventListener("click", async (e) => {
@@ -499,7 +499,7 @@ $("#tEx").addEventListener("click", async (e) => {
     const [i, j] = rm.dataset.rm.split(":").map(Number);
     editando = null;
     const r = await rodar(() => treino.removerSerie(sessaoAtual.data, i, j));
-    if (r) carregarTreino();
+    if (r) carregarTreino(r.texto);
     return;
   }
   const ed = e.target.closest("[data-ed]");
@@ -526,7 +526,7 @@ async function abrirTroca(i) {
     const de = e.id;
     const ok = await rodar(() => treino.trocar(sessaoAtual.data, i, de, b.dataset.novo));
     if (!ok) return;
-    await carregarTreino();
+    await carregarTreino(ok.texto);
     toast("Trocado", 6000, { rotulo: "Desfazer", fn: async () => { await rodar(() => treino.trocar(sessaoAtual.data, i, b.dataset.novo, de)); carregarTreino(); } });
   };
   $("#dlgTroca").showModal();
@@ -535,7 +535,7 @@ async function abrirTroca(i) {
 $("#tConcluir").onclick = async () => {
   if (!confirm("Concluir o treino de hoje? Depois disso ele não aceita mais séries.")) return;
   const r = await rodar(() => treino.concluir(sessaoAtual.data));
-  if (r) { toast("Treino concluído."); carregarTreino(); }
+  if (r) { toast("Treino concluído."); carregarTreino(r.texto); }
 };
 
 // ------------------------------------------------------------ início do app

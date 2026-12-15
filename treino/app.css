@@ -143,7 +143,6 @@ button { cursor: pointer; }
 .sl input, .sl .val { height: 40px; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: var(--bg); text-align: center; font-size: 15px; font-weight: 700; }
 .sl .val { display: flex; align-items: center; justify-content: center; background: transparent; }
 .sl .ck { width: 44px; height: 40px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--blue); color: #fff; }
-.sl .ck.lapis { background: #fff; color: var(--blue); }
 .descanso { background: var(--blue-mid); border-radius: 22px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .descanso .pill { background: var(--card); }
 .descanso .pill.escuro { background: var(--ink); color: #fff; }

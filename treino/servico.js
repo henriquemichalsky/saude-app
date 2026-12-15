@@ -145,9 +145,11 @@ export class Treino {
     return { hoje, nome: ctx.nome, fichas: ctx.fichas, exs: ctx.exs, resumo, prox: M.proximo(resumo, hoje, ctx.fichas), sessoes };
   }
 
-  async sessao(data) {
+  /** Com `textoNovo` (devolvido por uma operação que acabou de gravar) não relê o arquivo: o GitHub pode devolver a versão antiga por alguns segundos. */
+  async sessao(data, textoNovo) {
     checkDate(data);
-    const [texto, ctx, todas] = await Promise.all([this.store.ler(sessaoPath(data)), this.contexto(), this.sessoes()]);
+    const [lido, ctx, todas] = await Promise.all([textoNovo != null ? textoNovo : this.store.ler(sessaoPath(data)), this.contexto(), this.sessoes()]);
+    const texto = textoNovo != null ? textoNovo : lido;
     if (texto == null) return null;
     const s = M.parseSessao(texto);
     return { data, sessao: s, analise: M.analisar(s, ctx.exs), exs: ctx.exs,
