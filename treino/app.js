@@ -262,8 +262,8 @@ let ed = null; // { letra, novo, nome, sub, opcional, itens: [{ id, alvo, nota }
 function abrirEditor(letra) {
   const { fichas } = painel;
   const f = letra ? fichas.fichas.find((x) => x.letra === letra) : null;
-  ed = f ? { letra: f.letra, novo: false, nome: f.nome, sub: f.sub, opcional: f.opcional, itens: f.itens.map((it) => ({ id: it.id, alvo: it.alvo.texto, nota: it.nota })) }
-    : { letra: proximaLetra(fichas.fichas), novo: true, nome: "", sub: "", opcional: false, itens: [] };
+  ed = f ? { letra: f.letra, novo: false, nome: f.nome, sub: f.sub, opcional: f.opcional, conta: f.conta, itens: f.itens.map((it) => ({ id: it.id, alvo: it.alvo.texto, nota: it.nota })) }
+    : { letra: proximaLetra(fichas.fichas), novo: true, nome: "", sub: "", opcional: false, conta: false, itens: [] };
   $("#eTit").textContent = f ? "Editar dia" : "Novo dia";
   $("#eInfo").textContent = f ? (f.opcional ? "dia extra" : `${fichas.ciclo.indexOf(f.letra) + 1}º do ciclo`) : `entra no fim do ciclo`;
   show($("#eExcluir"), !!f);
@@ -278,6 +278,8 @@ function abrirEditor(letra) {
 function renderEditor() {
   const P = painel.fichas.principais;
   $("#eExtra").setAttribute("aria-pressed", String(ed.opcional));
+  show($("#eConta"), ed.opcional);
+  $("#eConta").setAttribute("aria-pressed", String(ed.conta));
   $("#eQtd").textContent = `${ed.itens.length} exercício${ed.itens.length === 1 ? "" : "s"} · os ${P} primeiros são principais`;
   $("#eLista").innerHTML = ed.itens.map((it, i) => `<li data-i="${i}">
       <span class="mv"><button type="button" data-mv="-1" aria-label="Subir">▲</button><button type="button" data-mv="1" aria-label="Descer">▼</button></span>
@@ -306,6 +308,7 @@ $("#eLista").addEventListener("input", (e) => {
 $("#eNome").oninput = (e) => { ed.nome = e.target.value; };
 $("#eSub").oninput = (e) => { ed.sub = e.target.value; };
 $("#eExtra").onclick = () => { ed.opcional = !ed.opcional; renderEditor(); };
+$("#eConta").onclick = () => { ed.conta = !ed.conta; renderEditor(); };
 $("#eVoltar").onclick = () => ir("fichas");
 function renderBusca() {
   const q = norm($("#eBuscaTxt").value);

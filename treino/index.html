@@ -90,7 +90,11 @@
       <label class="field">Nome do dia<input id="eNome" maxlength="40" placeholder="Ex.: Push, Full Body 1, Upper"></label>
       <label class="field">Descrição (opcional)<input id="eSub" maxlength="80" placeholder="Ex.: Peito, ombro e tríceps"></label>
       <button type="button" class="toggle" id="eExtra" aria-pressed="false">
-        <div><b style="font-size:14px">Dia extra</b><div class="mute" style="font-size:12px">Fora do ciclo. Sugerido só depois da meta da semana.</div></div>
+        <div><b style="font-size:14px">Dia extra</b><div class="mute" style="font-size:12px">Fora do ciclo.</div></div>
+        <span class="knob" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="toggle hide" id="eConta" aria-pressed="false">
+        <div><b style="font-size:14px">Conta na meta da semana</b><div class="mute" style="font-size:12px">Para treino que substitui a academia. Não passa a vez do ciclo.</div></div>
         <span class="knob" aria-hidden="true"></span>
       </button>
     </div>

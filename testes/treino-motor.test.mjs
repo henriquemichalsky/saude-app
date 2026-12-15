@@ -336,3 +336,16 @@ test("resumoPainel: semana, minutos e recordes do mês", () => {
   const r = M.resumoPainel([{ data: "2026-11-02", sessao: s(40, "10:00", "10:50") }, { data: "2026-11-09", sessao: s(45, "10:00", "10:40") }], exs, "2026-11-11");
   assert.deepEqual(r, { volume: 450, series: 1, treinos: 1, minutos: 90, recordes: 1 });
 });
+
+test("dia extra com 'conta' vale para a meta e não passa a vez do ciclo", () => {
+  const itens = [{ id: "barra-fixa", alvo: "3x5" }];
+  const t = M.opFichaSalvar(FICHAS_MD, { novo: true, nome: "Casa", opcional: true, conta: true, itens }, exs);
+  const f = M.loadFichas(t, exs), casa = f.fichas.at(-1);
+  assert.equal(casa.conta, true);
+  assert.equal(casa.dia, "");
+  const p = M.proximo([{ data: "2026-11-02", ficha: casa.letra, status: "feito" }], "2026-11-03", f);
+  assert.equal(p.obrigSemana, 1);
+  assert.equal(p.letra, "A");
+  // editar sem informar "conta" preserva a marca
+  assert.equal(M.loadFichas(M.opFichaSalvar(t, { letra: casa.letra, nome: "Casa", opcional: true, itens }, exs), exs).fichas.at(-1).conta, true);
+});

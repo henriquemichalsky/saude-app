@@ -93,7 +93,7 @@ export function loadFichas(texto, exs) {
       if (!/^[A-Z]$/.test(letra)) throw new RegraErro(`fichas.md: título '${l}' (use ## A · Nome · dia)`);
       if (fichas.some((x) => x.letra === letra)) throw new RegraErro(`fichas.md: ficha ${letra} repetida`);
       const ehOpc = (p) => norm(p) === "opcional";
-      f = { letra, nome: partes[1] || letra, dia: partes[2] && !ehOpc(partes[2]) ? partes[2] : "", opcional: partes.slice(2).some(ehOpc), sub: "", itens: [] };
+      f = { letra, nome: partes[1] || letra, dia: partes[2] && !ehOpc(partes[2]) && norm(partes[2]) !== "conta" ? partes[2] : "", opcional: partes.slice(2).some(ehOpc), conta: partes.slice(2).some((p) => norm(p) === "conta"), sub: "", itens: [] };
       fichas.push(f);
       return;
     }
@@ -169,7 +169,7 @@ export function opFichaSalvar(texto, a, exs) {
   if (a.novo) { if (!letra || existe || !/^[A-Z]$/.test(letra)) letra = proximaLetra(atual.fichas); }
   else if (!existe) throw new RegraErro("esse dia não existe mais");
   const dia = a.novo ? "" : existe.dia || "";
-  const titulo = `## ${letra} · ${nome}${dia ? ` · ${dia}` : ""}${a.opcional ? " · opcional" : ""}`;
+  const titulo = `## ${letra} · ${nome}${dia ? ` · ${dia}` : ""}${a.opcional ? " · opcional" : ""}${a.opcional && (a.conta ?? existe?.conta) ? " · conta" : ""}`;
   const sub = String(a.sub ?? "").replace(/[\r\n|#]/g, " ").replace(/\s+/g, " ").trim().replace(/^-\s*/, "");
   const novo = trocarBloco(texto, letra, [titulo, ...(sub ? [sub] : []), ...ls]);
   loadFichas(novo, exs); // valida (ex.: pelo menos um dia no ciclo)
@@ -381,10 +381,10 @@ export function proximo(resumo, hoje, fichas) {
   const seg = segundaDe(hoje);
   const daSemana = feitos.filter((r) => r.data >= seg && r.data <= hoje);
   // conta para a meta todo treino da semana que não é ficha opcional (inclui os do programa anterior, se trocou no meio da semana)
-  const opcionais = new Set(fichas.fichas.filter((f) => f.opcional).map((f) => f.letra));
+  const opcionais = new Set(fichas.fichas.filter((f) => f.opcional && !f.conta).map((f) => f.letra)); // "conta" = fora do ciclo, mas vale para a meta
   const obrigSemana = daSemana.filter((r) => !opcionais.has(r.ficha)).length;
   const feitasSemana = new Set(daSemana.map((r) => r.ficha));
-  const opcional = obrigSemana >= por_semana ? fichas.fichas.find((f) => f.opcional && !feitasSemana.has(f.letra))?.letra ?? null : null;
+  const opcional = obrigSemana >= por_semana ? fichas.fichas.find((f) => f.opcional && !f.conta && !feitasSemana.has(f.letra))?.letra ?? null : null;
   return {
     letra,
     hojeSessao,                                   // já existe treino hoje (aberto ou feito)
