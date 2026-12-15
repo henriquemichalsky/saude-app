@@ -1,7 +1,7 @@
 // Liga o motor ao armazenamento. Mantém as mesmas rotas /api/... do servidor Python,
 // só que resolvidas aqui mesmo no navegador ("roteador virtual").
 import * as M from "./motor.js";
-import { RegraErro, checkDate, hojeISO, DATE_RE } from "../lib/md.js";
+import { RegraErro, checkDate, hojeISO, diaDaDieta, DATE_RE } from "../lib/md.js";
 
 export const ARQ = {
   perfil: "perfil.md",
@@ -67,6 +67,8 @@ export class Dieta {
   }
 
   hoje() { return hojeISO(this.agora()); }
+  /** Dia aberto por padrão: vira às 06:00 (o que se come de madrugada fecha o dia anterior). */
+  dia() { return diaDaDieta(this.agora()); }
 
   /** Tabelas de apoio (alimentos, metas, perfil, padrão). Guardadas por 60 s para não reler a cada toque. */
   async contexto() {
@@ -104,7 +106,7 @@ export class Dieta {
   /** Mesmas rotas GET do servidor Python. */
   async get(path, q = {}) {
     switch (path) {
-      case "/api/dia": return this.estado(checkDate(q.data || this.hoje()));
+      case "/api/dia": return this.estado(checkDate(q.data || this.dia()));
       case "/api/alimentos": {
         const { foods } = await this.contexto();
         const lst = q.q ? M.searchFoods(foods, q.q) : M.foodsOrdenados(foods);

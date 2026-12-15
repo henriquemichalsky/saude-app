@@ -10,6 +10,9 @@ const parseNum = (s) => { const v = parseFloat(String(s).replace(",", ".")); ret
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iso = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
 const hojeISO = () => iso(new Date());
+// o dia da dieta só vira às 06:00; antes disso ainda vale o dia anterior
+const VIRADA_H = 6;
+const diaISO = () => iso(new Date(Date.now() - VIRADA_H * 3600e3));
 const agora = () => new Date().toTimeString().slice(0, 5);
 const UN = { "100g": "g", "100ml": "ml", un: "un" };
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -119,7 +122,7 @@ $("#loginForm").addEventListener("submit", async (e) => {
     show($("#v-login"), false);
     iniciarDados();
     ir("hoje");
-    carregar(hojeISO());
+    carregar(diaISO());
   } catch (err) {
     toast(err instanceof SemConexaoErro ? "Sem conexão com o GitHub." : err.message, 6000);
   } finally { btn.disabled = false; btn.textContent = "Conectar"; }
@@ -153,7 +156,7 @@ async function carregar(data) {
 function semana(data) {
   const d = new Date(data + "T12:00"), ini = new Date(d); ini.setDate(d.getDate() - d.getDay());
   $("#mesLbl").textContent = MESES[d.getMonth()][0].toUpperCase() + MESES[d.getMonth()].slice(1) + " " + d.getFullYear();
-  const hoje = hojeISO();
+  const hoje = diaISO();
   $("#semana").innerHTML = Array.from({ length: 7 }, (_, i) => {
     const x = new Date(ini); x.setDate(ini.getDate() + i); const k = iso(x);
     const cls = ["day", k === data ? "sel" : "", diasComArquivo.has(k) ? "has" : "", k === hoje ? "today" : ""].join(" ");
@@ -266,7 +269,7 @@ const mover = (n) => { const d = new Date($("#data").value + "T12:00"); d.setDat
 $("#semAnt").onclick = () => mover(-7);
 $("#semProx").onclick = () => mover(7);
 $("#data").onchange = () => $("#data").value && carregar($("#data").value);
-$("#irHoje").onclick = () => carregar(hojeISO());
+$("#irHoje").onclick = () => carregar(diaISO());
 
 let refEd = null;
 function abrirRefeicao(idx) {
@@ -482,8 +485,8 @@ const MACRO = {
 };
 // comidas em ordem de horário; o que ainda está no plano vem depois, na ordem do dia
 function emOrdem(refeicoes) {
-  // antes das 05:00 é madrugada: ainda fecha o dia, então vai para o fim
-  const tarde = (h) => (h ? h.padStart(5, "0").replace(/^0[0-4]/, (x) => String(24 + +x)) : "99:99");
+  // antes da virada (06:00) é madrugada: ainda fecha o dia, então vai para o fim
+  const tarde = (h) => (h ? h.padStart(5, "0").replace(/^0[0-5]/, (x) => String(24 + +x)) : "99:99");
   const ordem = (m) => (m.plano ? "2" : "1" + tarde(m.hora));
   return [...refeicoes].sort((x, y) => (x.plano && y.plano ? 0 : ordem(x).localeCompare(ordem(y))));
 }
@@ -885,4 +888,4 @@ async function calcTrocas() {
 $("#pdata").value = hojeISO();
 registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
-if (conexao) { iniciarDados(); carregar(hojeISO()); } else mostrarLogin();
+if (conexao) { iniciarDados(); carregar(diaISO()); } else mostrarLogin();
