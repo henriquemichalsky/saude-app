@@ -482,7 +482,9 @@ const MACRO = {
 };
 // comidas em ordem de horário; o que ainda está no plano vem depois, na ordem do dia
 function emOrdem(refeicoes) {
-  const ordem = (m) => (m.plano ? "2" : "1" + (m.hora || "99:99").padStart(5, "0"));
+  // antes das 05:00 é madrugada: ainda fecha o dia, então vai para o fim
+  const tarde = (h) => (h ? h.padStart(5, "0").replace(/^0[0-4]/, (x) => String(24 + +x)) : "99:99");
+  const ordem = (m) => (m.plano ? "2" : "1" + tarde(m.hora));
   return [...refeicoes].sort((x, y) => (x.plano && y.plano ? 0 : ordem(x).localeCompare(ordem(y))));
 }
 function abrirMacro(k) {
