@@ -137,6 +137,7 @@ button { cursor: pointer; }
 .sl.cab { font-size: 12px; color: var(--mute); }
 .sl.ok { background: var(--blue-soft); }
 .sl.prox { opacity: .5; }
+.apagar { border: 0; background: none; color: var(--mute); font-size: 12px; text-decoration: underline; padding: 6px 0; justify-self: end; align-self: flex-end; }
 .sl .ant { font-size: 12px; color: var(--mute); }
 .sl b { text-align: center; }
 .sl input, .sl .val { height: 40px; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: var(--bg); text-align: center; font-size: 15px; font-weight: 700; }

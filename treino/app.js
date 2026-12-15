@@ -428,9 +428,9 @@ function renderTreino() {
       <input inputmode="numeric" name="reps" aria-label="${unLbl}" required value="${v?.reps ?? ""}">
       <input inputmode="numeric" name="rir" aria-label="Repetições de sobra (RIR)" value="${v?.rir ?? ""}">
       <button class="ck" aria-label="${extra ? "Salvar correção" : "Marcar série como feita"}">${CHECK}</button></form>`;
-  const linhas = e.series.map((s, j) => !feito && j === editando ? formSerie(j, s, ` data-serie="${j}"`) : `<div class="sl ok"${feito ? "" : ` data-ed="${j}"`}><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
+  const linhas = e.series.map((s, j) => !feito && j === editando ? formSerie(j, s, ` data-serie="${j}"`) + `<button type="button" class="apagar" data-rm="${i}:${j}">Apagar série ${j + 1}</button>` : `<div class="sl ok"${feito ? "" : ` data-ed="${j}"`}><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
       <span class="val num">${s.kg != null ? esc(kgTxt(s)) : "PC"}</span><span class="val num">${s.reps}</span><span class="val num">${s.rir ?? "—"}</span>
-      ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck" data-rm="${i}:${j}" aria-label="Desmarcar série ${j + 1}">${CHECK}</button>`}</div>`).join("");
+      ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck" aria-label="Editar série ${j + 1}">${CHECK}</button>`}</div>`).join("");
   const nova = feito || editando != null ? "" : formSerie(e.series.length, ultima);
   // Séries do alvo que ainda faltam, abaixo da linha ativa.
   const alvoN = alvoDe(e).series || 0;
@@ -443,7 +443,7 @@ function renderTreino() {
       ${feito ? "" : `<button type="button" class="trocar" data-trocar="${i}" aria-label="Substituir exercício">${TROCA}</button>`}</div>
     <div class="sl cab"><span>Série</span><span>Anterior</span><span>kg</span><span>${unLbl}</span><span>RIR</span><span></span></div>
     ${linhas}${nova}${faltam}
-    ${feito || !e.series.length ? "" : `<div class="mute" style="font-size:12px">Número errado? Toque na série para corrigir.</div>`}</article>`;
+    ${feito || !e.series.length ? "" : `<div class="mute" style="font-size:12px">Para editar uma série marcada, toque nela.</div>`}</article>`;
 
   const todos = lista.map((_, j) => j);
   const depois = [...todos.slice(i + 1), ...todos.slice(0, i)];
@@ -474,19 +474,8 @@ $("#tEx").addEventListener("submit", async (e) => {
   if (!r) { delete f.dataset.enviando; return; }
   if (r.pendente) toast("Guardado neste aparelho. Sobe quando voltar a conexão.");
   if (f.dataset.serie != null) editando = null;
-  else if (un === "reps") { fimDescanso = Date.now() + 90000; show($("#tDesc"), true); }
+  else if (un === "reps") { fimDescanso = Date.now() + 180000; show($("#tDesc"), true); }
   await carregarTreino();
-});
-
-// No iPhone o "OK" do teclado numérico só fecha o teclado, sem enviar o formulário.
-// Fechar o teclado em reps/RIR depois de digitar conta como marcar a série.
-$("#tEx").addEventListener("input", (e) => { const f = e.target.closest("[data-add]"); if (f) f.dataset.digitou = "1"; });
-$("#tEx").addEventListener("focusout", (e) => {
-  const f = e.target.closest("[data-add]");
-  if (!f || e.target.name === "kg") return;
-  setTimeout(() => {
-    if (f.isConnected && !f.contains(document.activeElement) && f.dataset.digitou && f.reps.value.trim()) f.requestSubmit();
-  }, 250);
 });
 
 $("#tEx").addEventListener("click", async (e) => {
