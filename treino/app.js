@@ -369,6 +369,7 @@ $("#eExcluir").onclick = async () => {
 // ------------------------------------------------------------ treino ativo
 let atualEx = null, dataEx = null, fimDescanso = 0, editando = null; // editando = índice da série sendo corrigida
 const CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+const LAPIS = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
 const TROCA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const alvoDe = (e) => { try { return parseAlvo(e.alvo); } catch { return { series: null, unidade: "reps" }; } };
@@ -430,7 +431,7 @@ function renderTreino() {
       <button class="ck" aria-label="${extra ? "Salvar correção" : "Marcar série como feita"}">${CHECK}</button></form>`;
   const linhas = e.series.map((s, j) => !feito && j === editando ? formSerie(j, s, ` data-serie="${j}"`) + `<button type="button" class="apagar" data-rm="${i}:${j}">Apagar série ${j + 1}</button>` : `<div class="sl ok"${feito ? "" : ` data-ed="${j}"`}><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
       <span class="val num">${s.kg != null ? esc(kgTxt(s)) : "PC"}</span><span class="val num">${s.reps}</span><span class="val num">${s.rir ?? "—"}</span>
-      ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck" aria-label="Editar série ${j + 1}">${CHECK}</button>`}</div>`).join("");
+      ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck lapis" aria-label="Editar série ${j + 1}">${LAPIS}</button>`}</div>`).join("");
   const nova = feito || editando != null ? "" : formSerie(e.series.length, ultima);
   // Séries do alvo que ainda faltam, abaixo da linha ativa.
   const alvoN = alvoDe(e).series || 0;
