@@ -367,7 +367,7 @@ $("#eExcluir").onclick = async () => {
 };
 
 // ------------------------------------------------------------ treino ativo
-let atualEx = null, dataEx = null, fimDescanso = 0;
+let atualEx = null, dataEx = null, fimDescanso = 0, editando = null; // editando = índice da série sendo corrigida
 const CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
 const TROCA = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -398,7 +398,7 @@ async function carregarTreino() {
   const r = await rodar(() => treino.sessao(data));
   if (r === undefined) return;
   sessaoAtual = r;
-  if (data !== dataEx) { dataEx = data; atualEx = null; pararDescanso(); }
+  if (data !== dataEx) { dataEx = data; atualEx = null; editando = null; pararDescanso(); }
   show($("#tVazio"), !r);
   show($("#tCorpo"), !!r);
   if (!r) { atualEx = null; $("#tData").textContent = tituloData(data); $("#tTit").textContent = "Treino"; $("#tStatus").textContent = ""; return; }
@@ -423,21 +423,27 @@ function renderTreino() {
   const kgTxt = (s) => s?.kg != null ? String(s.kg).replace(".", ",") : "";
   const antTxt = (j) => { const s = ant?.series[j]; return s ? fmtSerie(s).slice(2).replace(/ \| .*/, "") : "—"; };
   const ultima = e.series.at(-1) || ant?.series[0];
-  const linhas = e.series.map((s, j) => `<div class="sl ok"><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
+  const formSerie = (j, v, extra = "") => `<form class="sl" data-add="${i}"${extra} data-un="${un}"><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
+      <input inputmode="decimal" name="kg" aria-label="Carga em kg (vazio = peso do corpo)" value="${esc(kgTxt(v))}">
+      <input inputmode="numeric" name="reps" aria-label="${unLbl}" required value="${v?.reps ?? ""}">
+      <input inputmode="numeric" name="rir" aria-label="Repetições de sobra (RIR)" value="${v?.rir ?? ""}">
+      <button class="ck" aria-label="${extra ? "Salvar correção" : "Marcar série como feita"}">${CHECK}</button></form>`;
+  const linhas = e.series.map((s, j) => !feito && j === editando ? formSerie(j, s, ` data-serie="${j}"`) : `<div class="sl ok"${feito ? "" : ` data-ed="${j}"`}><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span>
       <span class="val num">${s.kg != null ? esc(kgTxt(s)) : "PC"}</span><span class="val num">${s.reps}</span><span class="val num">${s.rir ?? "—"}</span>
       ${feito ? `<span class="ck">${CHECK}</span>` : `<button type="button" class="ck" data-rm="${i}:${j}" aria-label="Desmarcar série ${j + 1}">${CHECK}</button>`}</div>`).join("");
-  const nova = feito ? "" : `<form class="sl" data-add="${i}" data-un="${un}"><b class="num">${e.series.length + 1}</b><span class="ant num">${esc(antTxt(e.series.length))}</span>
-      <input inputmode="decimal" name="kg" aria-label="Carga em kg (vazio = peso do corpo)" value="${esc(kgTxt(ultima))}">
-      <input inputmode="numeric" name="reps" aria-label="${unLbl}" required value="${ultima?.reps ?? ""}">
-      <input inputmode="numeric" name="rir" aria-label="Repetições de sobra (RIR)" value="${ultima?.rir ?? ""}">
-      <button class="ck" aria-label="Marcar série como feita">${CHECK}</button></form>`;
+  const nova = feito || editando != null ? "" : formSerie(e.series.length, ultima);
+  // Séries do alvo que ainda faltam, abaixo da linha ativa.
+  const alvoN = alvoDe(e).series || 0;
+  const faltam = feito ? "" : Array.from({ length: Math.max(0, alvoN - e.series.length - 1) }, (_, k) => e.series.length + 1 + k)
+    .map((j) => `<div class="sl prox"><b class="num">${j + 1}</b><span class="ant num">${esc(antTxt(j))}</span><span class="val">–</span><span class="val">–</span><span class="val">–</span><span class="ck">${CHECK}</span></div>`).join("");
   $("#tEx").innerHTML = `<article class="ex">
     <div class="hd"><div style="min-width:0"><h3>${esc(ex?.nome ?? e.id)}</h3>
       <div class="chips">${ex ? `<span class="tag">${esc(ex.equipamento)}</span>` : ""}<span class="tag">${esc(e.alvo || "sem alvo")}</span>${e.troca ? `<span class="tag w">substituiu ${esc(exs.get(e.troca)?.nome ?? e.troca)}</span>` : ""}</div>
       ${e.nota ? `<div class="mute" style="font-size:12px;margin-top:6px">${esc(e.nota)}</div>` : ""}</div>
       ${feito ? "" : `<button type="button" class="trocar" data-trocar="${i}" aria-label="Substituir exercício">${TROCA}</button>`}</div>
     <div class="sl cab"><span>Série</span><span>Anterior</span><span>kg</span><span>${unLbl}</span><span>RIR</span><span></span></div>
-    ${linhas}${nova}</article>`;
+    ${linhas}${nova}${faltam}
+    ${feito || !e.series.length ? "" : `<div class="mute" style="font-size:12px">Número errado? Toque na série para corrigir.</div>`}</article>`;
 
   const todos = lista.map((_, j) => j);
   const depois = [...todos.slice(i + 1), ...todos.slice(0, i)];
@@ -451,7 +457,7 @@ function renderTreino() {
   tique();
 }
 
-function irExercicio(j) { atualEx = j; pararDescanso(); renderTreino(); window.scrollTo(0, 0); }
+function irExercicio(j) { atualEx = j; editando = null; pararDescanso(); renderTreino(); window.scrollTo(0, 0); }
 $("#tProximo").onclick = () => irExercicio(atualEx + 1);
 $("#tSeguir").addEventListener("click", (e) => { const b = e.target.closest("[data-ir]"); if (b) irExercicio(Number(b.dataset.ir)); });
 
@@ -459,24 +465,41 @@ $("#tEx").addEventListener("submit", async (e) => {
   const f = e.target.closest("[data-add]");
   if (!f) return;
   e.preventDefault();
+  if (f.dataset.enviando) return;
   const kg = parseNum(f.kg.value), reps = parseNum(f.reps.value), rir = parseNum(f.rir.value);
   if (Number.isNaN(kg) || Number.isNaN(reps) || Number.isNaN(rir) || reps == null) return toast("Confira carga, repetições e RIR.");
   const un = f.dataset.un || "reps";
-  const r = await rodar(() => treino.serie(sessaoAtual.data, Number(f.dataset.add), { kg, reps, rir, unidade: un }));
-  if (!r) return;
+  f.dataset.enviando = "1";
+  const r = await rodar(() => treino.serie(sessaoAtual.data, Number(f.dataset.add), { kg, reps, rir, unidade: un, serie: f.dataset.serie == null ? null : Number(f.dataset.serie) }));
+  if (!r) { delete f.dataset.enviando; return; }
   if (r.pendente) toast("Guardado neste aparelho. Sobe quando voltar a conexão.");
-  if (un === "reps") { fimDescanso = Date.now() + 90000; show($("#tDesc"), true); }
+  if (f.dataset.serie != null) editando = null;
+  else if (un === "reps") { fimDescanso = Date.now() + 90000; show($("#tDesc"), true); }
   await carregarTreino();
+});
+
+// No iPhone o "OK" do teclado numérico só fecha o teclado, sem enviar o formulário.
+// Fechar o teclado em reps/RIR depois de digitar conta como marcar a série.
+$("#tEx").addEventListener("input", (e) => { const f = e.target.closest("[data-add]"); if (f) f.dataset.digitou = "1"; });
+$("#tEx").addEventListener("focusout", (e) => {
+  const f = e.target.closest("[data-add]");
+  if (!f || e.target.name === "kg") return;
+  setTimeout(() => {
+    if (f.isConnected && !f.contains(document.activeElement) && f.dataset.digitou && f.reps.value.trim()) f.requestSubmit();
+  }, 250);
 });
 
 $("#tEx").addEventListener("click", async (e) => {
   const rm = e.target.closest("[data-rm]");
   if (rm) {
     const [i, j] = rm.dataset.rm.split(":").map(Number);
+    editando = null;
     const r = await rodar(() => treino.removerSerie(sessaoAtual.data, i, j));
     if (r) carregarTreino();
     return;
   }
+  const ed = e.target.closest("[data-ed]");
+  if (ed) { editando = Number(ed.dataset.ed); renderTreino(); return; }
   const tr = e.target.closest("[data-trocar]");
   if (tr) abrirTroca(Number(tr.dataset.trocar));
 });

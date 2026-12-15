@@ -160,7 +160,7 @@ export class Treino {
   }
 
   iniciar(ficha, { minimo = false, data = this.hoje() } = {}) { return this._op("sessao.nova", data, { ficha, minimo, hora: this.hora() }); }
-  serie(data, ex, { kg, reps, rir, unidade = "reps" }) { return this._op("serie.add", data, { ex, kg, reps, rir, unidade }); }
+  serie(data, ex, { kg, reps, rir, unidade = "reps", serie = null }) { return this._op("serie.add", data, { ex, serie, kg, reps, rir, unidade }); }
 
   /** Troca o programa: guarda o fichas.md atual em fichas-antigas/ e grava o modelo escolhido. Sessões antigas não mudam. */
   async trocarPrograma(programa, por_semana) {

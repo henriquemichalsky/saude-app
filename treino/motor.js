@@ -289,14 +289,18 @@ function validaSerie({ kg, reps, rir, unidade }) {
   if (rir != null && (!Number.isInteger(rir) || rir < 0 || rir > 10)) throw new RegraErro("RIR inválido (0 a 10)");
 }
 
-export function opSerieAdd(texto, { ex, kg = null, reps, rir = null, nota = "", unidade = "reps" }) {
+export function opSerieAdd(texto, { ex, serie: pos = null, kg = null, reps, rir = null, nota = "", unidade = "reps" }) {
   const s = parseSessao(texto);
   exigeAberta(s);
   const e = pegaEx(s, ex);
   if (!["reps", "s", "min"].includes(unidade)) throw new RegraErro("unidade inválida (reps, s ou min)");
   const serie = { kg: kg == null || kg === "" ? null : Number(kg), reps: Number(reps), unidade, rir: rir == null || rir === "" ? null : Number(rir), nota };
   validaSerie(serie);
-  e.series.push(serie);
+  if (pos == null) e.series.push(serie);
+  else { // corrigir série já marcada, no mesmo lugar
+    if (!e.series[pos]) throw new RegraErro("essa série já não existe (mudou em outro aparelho?)");
+    e.series[pos] = { ...serie, nota: nota || e.series[pos].nota };
+  }
   return montarSessao(s);
 }
 

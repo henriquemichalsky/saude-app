@@ -349,3 +349,12 @@ test("dia extra com 'conta' vale para a meta e não passa a vez do ciclo", () =>
   // editar sem informar "conta" preserva a marca
   assert.equal(M.loadFichas(M.opFichaSalvar(t, { letra: casa.letra, nome: "Casa", opcional: true, itens }, exs), exs).fichas.at(-1).conta, true);
 });
+
+test("corrigir série mantém a posição e não cria outra", () => {
+  const base = ["---", "data: 2026-11-02", "ficha: A", "status: em andamento", "---", ""].join("\n");
+  const t0 = M.montarSessao({ ...M.parseSessao(base), exercicios: [{ id: "barra-fixa", alvo: "3x5", nota: "", troca: "", series: [], extras: [] }] });
+  const t2 = M.opSerieAdd(M.opSerieAdd(t0, { ex: 0, reps: 5 }), { ex: 0, reps: 50 });
+  const t3 = M.opSerieAdd(t2, { ex: 0, serie: 1, reps: 6 });
+  assert.deepEqual(M.parseSessao(t3).exercicios[0].series.map((s) => s.reps), [5, 6]);
+  assert.throws(() => M.opSerieAdd(t2, { ex: 0, serie: 5, reps: 6 }));
+});
