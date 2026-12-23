@@ -289,6 +289,15 @@ dialog.card::-webkit-scrollbar-button { display: none; }
 .ev-svg .barra.ok { fill: var(--green); }
 .ev-svg .barra.abaixo { fill: var(--fat); }
 .ev-svg .traco { stroke: var(--green); stroke-width: 2; }
+/* entrada: barras sobem da base; linha se desenha da esquerda para a direita. --t = posição no período, de 0 a 1 */
+.ev-svg rect.barra { transform-box: fill-box; transform-origin: 50% 100%; animation: ev-sobe .6s cubic-bezier(.22, 1, .36, 1) calc(var(--t) * .3s) backwards; }
+.ev-svg .traco { animation: ev-traca calc(.9s / var(--n)) linear calc(var(--t) * .9s) backwards; }
+.ev-svg circle.barra { animation: ev-surge .2s ease-out calc(var(--t) * .9s) backwards; }
+@keyframes ev-sobe { from { transform: scaleY(0); } }
+@keyframes ev-traca { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes ev-surge { from { opacity: 0; } }
+#v-evo[aria-busy] .ev-svg * { animation: none; } /* gráfico antigo não anima de novo enquanto o novo carrega */
+@media (prefers-reduced-motion: reduce) { .ev-svg .barra, .ev-svg .traco { animation: none !important; } }
 .ev-svg .minimo { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .toque { fill: transparent; cursor: pointer; outline: none; }
 .toque.sel { fill: rgba(23,32,26,.08); }

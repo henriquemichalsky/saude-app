@@ -713,19 +713,20 @@ function graficoEvo(r, k) {
   const y = (v) => T + (H - T - B) * (1 - v / topo), slot = (W - L - R) / bs.length, cx = (i) => L + slot * (i + .5), lb = Math.min(28, slot * .7);
   let s = "";
   for (let i = 0; i <= Math.round(topo / passo); i++) s += `<line class="grade" x1="${L}" x2="${W - R}" y1="${y(i * passo)}" y2="${y(i * passo)}"/><text x="${L - 6}" y="${y(i * passo) + 4}" text-anchor="end">${fmt(i * passo, passo % 1 ? 1 : 0)}</text>`;
+  const ini = Math.max(0, bs.findIndex((b) => b.total)), nAnim = bs.length - ini, t = (i) => (i - ini) / nAnim; // animação começa no primeiro dia com registro
   const cada = Math.ceil(bs.length / 7), abaixo = (b) => min != null && b.total[k] < min;
   bs.forEach((b, i) => {
     if ((bs.length - 1 - i) % cada === 0) s += `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle">${ddmm(b.fim)}</text>`;
     if (!b.total) return;
     const v = b.total[k], cls = abaixo(b) ? "abaixo" : "ok";
     if (evo.linhas) {
-      if (bs[i - 1]?.total) s += `<line class="traco" x1="${cx(i - 1)}" y1="${y(bs[i - 1].total[k])}" x2="${cx(i)}" y2="${y(v)}"/>`; // dia vazio interrompe a linha
-    } else s += `<rect class="barra ${cls}" x="${cx(i) - lb / 2}" y="${y(v)}" width="${lb}" height="${y(0) - y(v)}" rx="${Math.min(4, lb / 3)}"/>`;
+      if (bs[i - 1]?.total) s += `<line class="traco" pathLength="1" style="--t:${t(i - 1)}" x1="${cx(i - 1)}" y1="${y(bs[i - 1].total[k])}" x2="${cx(i)}" y2="${y(v)}"/>`; // dia vazio interrompe a linha
+    } else s += `<rect class="barra ${cls}" style="--t:${t(i)}" x="${cx(i) - lb / 2}" y="${y(v)}" width="${lb}" height="${y(0) - y(v)}" rx="${Math.min(4, lb / 3)}"/>`;
   });
-  if (evo.linhas) bs.forEach((b, i) => { if (b.total) s += `<circle class="barra ${abaixo(b) ? "abaixo" : "ok"}" cx="${cx(i)}" cy="${y(b.total[k])}" r="${slot < 20 ? 3.5 : 5}"/>`; });
+  if (evo.linhas) bs.forEach((b, i) => { if (b.total) s += `<circle class="barra ${abaixo(b) ? "abaixo" : "ok"}" style="--t:${t(i)}" cx="${cx(i)}" cy="${y(b.total[k])}" r="${slot < 20 ? 3.5 : 5}"/>`; });
   if (min != null) s += `<line class="minimo" x1="${L}" x2="${W - R}" y1="${y(min)}" y2="${y(min)}"/>`;
   s += bs.map((b, i) => `<rect class="toque" data-ev="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" role="button" tabindex="${i === bs.length - 1 ? 0 : -1}" aria-label="${rotuloBarra(b)}: ${b.total ? `${fmt(b.total[k])} ${u}${abaixo(b) ? ", abaixo do mínimo" : ""}` : semTotal(b)}"/>`).join("");
-  return `<svg class="ev-svg num" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gráfico de ${nome}, últimos ${r.n} dias. Use as setas para andar.">${s}</svg>`;
+  return `<svg class="ev-svg num" style="--n:${nAnim}" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gráfico de ${nome}, últimos ${r.n} dias. Use as setas para andar.">${s}</svg>`;
 }
 
 function detalheEvo() {
