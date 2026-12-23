@@ -274,3 +274,26 @@ dialog.card::-webkit-scrollbar-button { display: none; }
 .grid4 input { min-width: 0; }
 #refeicoes .item { cursor: pointer; border-radius: 12px; }
 #refeicoes .item:hover { background: var(--bg); }
+
+/* evolução */
+.ev-card { display: flex; flex-direction: column; gap: 12px; }
+.cmp-seg.claro { background: #E6E9E0; }
+#evFrase { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; min-height: 4.2em; }
+#evTipo { min-height: 36px; padding: 0 12px; }
+#v-evo[aria-busy] #evGraf { opacity: .4; }
+.ev-svg { display: block; overflow: visible; }
+.ev-svg text { font-size: 12px; fill: var(--mute); }
+.ev-svg .grade { stroke: var(--line); }
+.ev-svg .barra.ok { fill: var(--green); }
+.ev-svg .barra.abaixo { fill: var(--fat); }
+.ev-svg .traco { stroke: var(--green); stroke-width: 2; }
+.ev-svg .minimo { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.toque { fill: transparent; cursor: pointer; outline: none; }
+.toque.sel { fill: rgba(23,32,26,.08); }
+.toque:focus-visible { stroke: var(--green); stroke-width: 2; }
+@media (hover: hover) { .toque:not(.sel):hover { fill: rgba(23,32,26,.04); } }
+.ev-det { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 13px; color: var(--ink2); }
+.ev-det .pill { flex: none; }
+.ev-tab tr > :first-child { width: 34%; }
+.ev-tab tr > :nth-child(n+2) { width: auto; text-align: right; font-weight: 400; padding: 9px 0; }
+.ev-tab tbody th { white-space: nowrap; }

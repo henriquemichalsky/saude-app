@@ -70,6 +70,7 @@
         </div>
       </div>
       <div class="week" id="semana"></div>
+      <button class="pill line" data-go="evo" style="width:100%;margin-top:12px">Ver evolução</button>
     </section>
     <div id="avisos" class="hide" style="display:contents"></div>
     </div>
@@ -160,6 +161,35 @@
     <button class="pill line" id="cestaAdd" disabled>+ Pôr na lista e escolher outro</button>
     <div id="cesta" class="card hide" style="padding:8px 16px"></div>
     <button class="big-btn" style="background:var(--lime)" id="addBtn" disabled>Adicionar</button>
+    </div>
+  </section>
+  <!-- ================= EVOLUÇÃO ================= -->
+  <section id="v-evo" class="view hide">
+    <header class="top span">
+      <button class="icon-btn" data-go="hoje" aria-label="Voltar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h1 style="font-size:18px">Evolução</h1>
+      <div style="width:44px"></div>
+    </header>
+    <div class="col">
+      <div class="cmp-seg claro" id="evPeriodo" role="group" aria-label="Período">
+        <button data-n="7">7 dias</button><button data-n="30">30 dias</button><button data-n="90">90 dias</button>
+      </div>
+      <section class="card ev-card">
+        <div class="cmp-seg" id="evMacro" role="group" aria-label="O que mostrar">
+          <button data-k="kcal">Calorias</button><button data-k="p">Proteína</button><button data-k="c">Carbo</button><button data-k="g">Gordura</button>
+        </div>
+        <p id="evFrase" aria-live="polite"></p>
+        <div class="row between"><span class="mute" style="font-size:12px" id="evLeg"></span>
+          <button class="tag" id="evTipo"></button></div>
+        <div id="evGraf"></div>
+        <div class="ev-det" id="evDet" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="col">
+      <div class="note ok hide" id="evFalta"></div>
+      <div class="note w hide" id="evAviso"></div>
+      <section class="card"><h2 style="font-size:16px">Tabela</h2><div id="evTab"></div></section>
+      <p class="mute" style="margin:0 4px;font-size:12px">Conta só o que foi comido, em dias completos: hoje entra amanhã. Dia sem registro fica vazio e não entra na média. Os mínimos são os atuais de metas.md.</p>
     </div>
   </section>
   <!-- ================= PESO ================= -->

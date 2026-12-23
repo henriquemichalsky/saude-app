@@ -1,6 +1,7 @@
 import { lerConexao, conectar, sair, criarStore } from "../lib/conexao.js";
 import { ConflitoErro, SemConexaoErro, AuthErro } from "../lib/storage.js";
 import { registrarSW } from "../lib/pwa.js";
+import { MACROS } from "./evolucao.js";
 import { Dieta, OPS, mensagemCommit } from "./servico.js";
 
 const $ = (s) => document.querySelector(s);
@@ -17,6 +18,7 @@ const agora = () => new Date().toTimeString().slice(0, 5);
 const UN = { "100g": "g", "100ml": "ml", un: "un" };
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const VIEWS = ["hoje", "add", "peso", "alim", "arq", "evo"];
 const CIRC = 2 * Math.PI * 52;
 const ICON_FIRE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-2 2-2 4-3 5-1-2-2-3-4-4 0 4-3 6-3 9 0 3 3 6 7 6z"/></svg>';
 const ICON_TIP = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17201A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
@@ -103,7 +105,7 @@ const NAVEGADOR_EMBUTIDO = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.te
 function mostrarLogin() {
   show($("#lAvisoEmbutido"), NAVEGADOR_EMBUTIDO);
   document.body.classList.add("login-mode");
-  ["hoje", "add", "peso", "alim", "arq"].forEach((t) => show($("#v-" + t), false));
+  VIEWS.forEach((t) => show($("#v-" + t), false));
   show($("#v-login"), true);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   show($("#lApiBox"), local);
@@ -133,11 +135,12 @@ const show = (el, on) => el.classList.toggle("hide", !on);
 // ------------------------------------------------------------ navegação
 function ir(v) {
   view = v;
-  ["hoje", "add", "peso", "alim", "arq"].forEach((t) => show($("#v-" + t), t === v));
-  $$("nav.tabs button").forEach((b) => b.dataset.go === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  VIEWS.forEach((t) => show($("#v-" + t), t === v));
+  $$("nav.tabs button").forEach((b) => b.dataset.go === (v === "evo" ? "hoje" : v) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
   if (v === "peso") carregarPeso();
   if (v === "alim") carregarAlim();
+  if (v === "evo") carregarEvo();
   if (v === "add") prepararAdd();
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) ir(b.dataset.go); });
@@ -625,12 +628,114 @@ function graficoPeso(r) {
   const faixa = r.meta_min && r.meta_max ? `<rect x="${L}" width="${W - L - R}" y="${y(r.meta_max)}" height="${y(r.meta_min) - y(r.meta_max)}" fill="#E9F8C6"/><text x="${W - R - 4}" y="${y(r.meta_max) + 13}" text-anchor="end" font-size="13" fill="#2F4A1C">meta</text>` : "";
   const pts = v.map(([d, kg]) => `${x(d).toFixed(1)},${y(kg).toFixed(1)}`).join(" ");
   const dm = (d) => d.split("-").reverse().slice(0, 2).join("/");
-  const marcas = v.map(([d, kg]) => `<circle cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"><title>${dm(d)}: ${fmt(kg, 1)} kg</title></circle>`).join("");
+  const marcas = v.map(([d, kg]) => `<circle cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"/>`).join("");
+  // área de toque: cada ponto responde até a metade do caminho para o vizinho
+  const xs = v.map(([d]) => x(d));
+  const toques = v.map(([d, kg], i) => {
+    const a = i ? (xs[i - 1] + xs[i]) / 2 : L, b = i < v.length - 1 ? (xs[i] + xs[i + 1]) / 2 : W - R;
+    const ant = i ? kg - v[i - 1][1] : null;
+    const txt = `${d.split("-").reverse().join("/")}: ${fmt(kg, 1)} kg` + (ant == null ? "" : ` (${ant > 0 ? "+" : ""}${fmt(ant, 1)} kg desde a anterior)`);
+    return `<rect class="toque" x="${a}" y="${T}" width="${Math.max(1, b - a)}" height="${H - T - B}" data-det="${esc(txt)}" role="button" tabindex="${i === v.length - 1 ? 0 : -1}" aria-label="${esc(txt)}"/>`;
+  }).join("");
   const eixo = `<text x="${L}" y="${H - 8}" font-size="13" fill="#5E6660">${dm(v[0][0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="13" fill="#5E6660">${dm(v.at(-1)[0])}</text>`;
   const varia = v.at(-1)[1] - v[0][1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}</svg>
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}${toques}</svg>
+    <div class="ev-det" aria-live="polite">Toque no gráfico para ver cada pesagem.</div>
     <div class="mute" style="font-size:12px;margin:2px 0 8px">Só pesagens válidas. Variação no período: ${varia > 0 ? "+" : ""}${fmt(varia, 1)} kg.</div>`;
 }
+
+// Gráficos (peso e evolução): setas andam entre os pontos; Enter ou espaço escolhe.
+document.addEventListener("keydown", (e) => {
+  const t = e.target; if (!t.matches?.(".toque")) return;
+  const todosT = [...t.parentNode.querySelectorAll(".toque")], i = todosT.indexOf(t);
+  const vai = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: todosT.length - 1 }[e.key];
+  if (vai != null) { e.preventDefault(); const n = todosT[vai]; if (n) { t.setAttribute("tabindex", -1); n.setAttribute("tabindex", 0); n.focus(); } }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); }
+});
+document.addEventListener("click", (e) => {
+  const t = e.target.closest?.(".toque[data-det]"); if (!t) return;
+  t.parentNode.querySelectorAll(".toque").forEach((x) => x.classList.toggle("sel", x === t));
+  t.closest(".pgraf").querySelector(".ev-det").textContent = t.dataset.det;
+});
+
+// ------------------------------------------------------------ evolução
+const evo = { n: 7, k: "kcal", linhas: false, sel: null, r: null, vez: 0 };
+const ddmm = (d) => d.split("-").reverse().slice(0, 2).join("/");
+const rotuloBarra = (b) => b.ini === b.fim ? `${DIAS[new Date(b.ini + "T12:00").getDay()]}, ${ddmm(b.ini)}` : `${ddmm(b.ini)} a ${ddmm(b.fim)}`;
+
+async function carregarEvo() {
+  const vez = ++evo.vez;
+  $$("#evPeriodo button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.n === evo.n));
+  $("#evFrase").textContent = "Carregando…";
+  $("#v-evo").setAttribute("aria-busy", "true");
+  try {
+    const r = await api(`/api/evolucao?n=${evo.n}`);
+    if (vez !== evo.vez) return; // trocou de período enquanto carregava
+    evo.r = r; evo.sel = null;
+    renderEvo();
+  } catch (e) {
+    if (vez !== evo.vez) return;
+    evo.r = null;
+    ["#evGraf", "#evDet", "#evTab", "#evLeg"].forEach((s) => $(s).textContent = "");
+    show($("#evFalta"), false); show($("#evAviso"), false);
+    $("#evFrase").textContent = "Não foi possível carregar a evolução."; toast(e.message);
+  } finally { if (vez === evo.vez) $("#v-evo").removeAttribute("aria-busy"); }
+}
+
+function renderEvo() {
+  const { r, k } = evo; if (!r) return;
+  const m = r.macros[k], { nome, u } = MACROS[k];
+  $$("#evMacro button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k));
+  $("#evFrase").textContent = r.frases[k];
+  $("#evLeg").textContent = (r.porSemana ? "Média por dia, a cada 7 dias" : "Total por dia") + (m.min != null ? ` · tracejado: mínimo de ${fmt(m.min)} ${u}` : "");
+  $("#evTipo").textContent = evo.linhas ? "Ver em barras" : "Ver em linhas";
+  $("#evFalta").textContent = r.falta; $("#evFalta").className = "note " + (r.falta.startsWith("Todos") ? "ok" : "w"); show($("#evFalta"), !!r.falta);
+  const lista = (ds) => ds.slice(0, 5).map(ddmm).join(", ") + (ds.length > 5 ? ` e mais ${ds.length - 5}` : "");
+  const av = [];
+  if (r.naoBaixados.length) av.push(`Sem conexão: faltam neste aparelho ${lista(r.naoBaixados)}.`);
+  if (r.comErro.length) av.push(`Fora da conta por erro no registro: ${lista(r.comErro)}.`);
+  $("#evAviso").textContent = av.join(" "); show($("#evAviso"), av.length > 0);
+  $("#evGraf").innerHTML = graficoEvo(r, k);
+  detalheEvo();
+  $("#evTab").innerHTML = `<table class="det-ref ev-tab num" aria-label="Totais por período"><thead><tr><th scope="col">${r.porSemana ? "Semana" : "Dia"}</th><th scope="col">kcal</th><th scope="col">P</th><th scope="col">C</th><th scope="col">G</th></tr></thead><tbody>`
+    + [...r.barras].reverse().map((b) => `<tr><th scope="row">${r.porSemana ? rotuloBarra(b) : ddmm(b.ini)}</th>${b.total ? ["kcal", "p", "c", "g"].map((x) => `<td>${fmt(b.total[x])}</td>`).join("") : '<td colspan="4" class="mute">sem registro</td>'}</tr>`).join("") + "</tbody></table>";
+}
+
+function graficoEvo(r, k) {
+  const { min } = r.macros[k], { nome, u } = MACROS[k], bs = r.barras, W = 400, H = 210, L = 40, R = 6, T = 12, B = 24;
+  const max = Math.max(min || 0, ...bs.map((b) => b.total?.[k] || 0)) || 1;
+  const base = 10 ** Math.floor(Math.log10(max / 4)), passo = [1, 2, 2.5, 5, 10].map((f) => f * base).find((p) => max / p <= 4), topo = Math.ceil(max / passo) * passo;
+  const y = (v) => T + (H - T - B) * (1 - v / topo), slot = (W - L - R) / bs.length, cx = (i) => L + slot * (i + .5), lb = Math.min(28, slot * .7);
+  let s = "";
+  for (let i = 0; i <= Math.round(topo / passo); i++) s += `<line class="grade" x1="${L}" x2="${W - R}" y1="${y(i * passo)}" y2="${y(i * passo)}"/><text x="${L - 6}" y="${y(i * passo) + 4}" text-anchor="end">${fmt(i * passo, passo % 1 ? 1 : 0)}</text>`;
+  const cada = Math.ceil(bs.length / 7), abaixo = (b) => min != null && b.total[k] < min;
+  bs.forEach((b, i) => {
+    if ((bs.length - 1 - i) % cada === 0) s += `<text x="${cx(i)}" y="${H - 6}" text-anchor="middle">${ddmm(b.fim)}</text>`;
+    if (!b.total) return;
+    const v = b.total[k], cls = abaixo(b) ? "abaixo" : "ok";
+    if (evo.linhas) {
+      if (bs[i - 1]?.total) s += `<line class="traco" x1="${cx(i - 1)}" y1="${y(bs[i - 1].total[k])}" x2="${cx(i)}" y2="${y(v)}"/>`; // dia vazio interrompe a linha
+    } else s += `<rect class="barra ${cls}" x="${cx(i) - lb / 2}" y="${y(v)}" width="${lb}" height="${y(0) - y(v)}" rx="${Math.min(4, lb / 3)}"/>`;
+  });
+  if (evo.linhas) bs.forEach((b, i) => { if (b.total) s += `<circle class="barra ${abaixo(b) ? "abaixo" : "ok"}" cx="${cx(i)}" cy="${y(b.total[k])}" r="${slot < 20 ? 3.5 : 5}"/>`; });
+  if (min != null) s += `<line class="minimo" x1="${L}" x2="${W - R}" y1="${y(min)}" y2="${y(min)}"/>`;
+  s += bs.map((b, i) => `<rect class="toque" data-ev="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" role="button" tabindex="${i === bs.length - 1 ? 0 : -1}" aria-label="${rotuloBarra(b)}: ${b.total ? `${fmt(b.total[k])} ${u}${abaixo(b) ? ", abaixo do mínimo" : ""}` : "sem registro"}"/>`).join("");
+  return `<svg class="ev-svg num" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gráfico de ${nome}, últimos ${r.n} dias. Use as setas para andar.">${s}</svg>`;
+}
+
+function detalheEvo() {
+  const b = evo.r?.barras[evo.sel], el = $("#evDet");
+  $$("#evGraf .toque").forEach((t) => t.classList.toggle("sel", +t.dataset.ev === evo.sel));
+  if (!b) { el.textContent = "Toque no gráfico para ver os números."; return; }
+  const um = b.ini === b.fim, t = b.total;
+  el.innerHTML = `<div style="min-width:0"><b>${rotuloBarra(b)}</b><div class="num">${t ? `${fmt(t.kcal)} kcal · ${fmt(t.p)} P · ${fmt(t.c)} C · ${fmt(t.g)} G` : "sem registro"}</div>${um || !t ? "" : `<div>média de ${b.registrados} dia${b.registrados === 1 ? "" : "s"} registrado${b.registrados === 1 ? "" : "s"}</div>`}</div>`
+    + (um ? `<button class="pill line" data-abre="${b.ini}">Abrir dia</button>` : "");
+}
+$("#evPeriodo").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) { evo.n = +b.dataset.n; carregarEvo(); } });
+$("#evMacro").addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (b) { evo.k = b.dataset.k; renderEvo(); } });
+$("#evTipo").onclick = () => { evo.linhas = !evo.linhas; renderEvo(); };
+$("#evGraf").addEventListener("click", (e) => { const t = e.target.closest("[data-ev]"); if (t) { evo.sel = +t.dataset.ev; detalheEvo(); } });
+$("#evDet").addEventListener("click", (e) => { const b = e.target.closest("[data-abre]"); if (b) { ir("hoje"); carregar(b.dataset.abre); } });
 
 // ------------------------------------------------------------ dados para o IMC
 const classeImc = (v) => v < 18.5 ? "abaixo do peso" : v < 25 ? "faixa normal" : v < 30 ? "sobrepeso" : "obesidade";
@@ -886,6 +991,6 @@ async function calcTrocas() {
 }
 
 $("#pdata").value = hojeISO();
-registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
 if (conexao) { iniciarDados(); carregar(diaISO()); } else mostrarLogin();

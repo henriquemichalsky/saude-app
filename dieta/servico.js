@@ -1,6 +1,7 @@
 // Liga o motor ao armazenamento. Mantém as mesmas rotas /api/... do servidor Python,
 // só que resolvidas aqui mesmo no navegador ("roteador virtual").
 import * as M from "./motor.js";
+import { evolucao, diasAte, somaDias, PERIODOS } from "./evolucao.js";
 import { RegraErro, checkDate, hojeISO, diaDaDieta, DATE_RE } from "../lib/md.js";
 
 export const ARQ = {
@@ -97,6 +98,26 @@ export class Dieta {
     return M.analyzePesos(texto ?? PESOS_NOVO, ctx.metas, this.hoje());
   }
 
+  /** Totais comidos nos últimos n dias completos (o dia aberto fica de fora), comparados com os n anteriores. */
+  async evolucao(n) {
+    if (!PERIODOS.includes(n)) throw new RegraErro(`período inválido: use ${PERIODOS.join(", ")} dias`);
+    const datas = diasAte(somaDias(this.dia(), -1), 2 * n);
+    const [textos, ctx] = await Promise.all([this.store.lerDaPasta(ARQ.dias, datas.map((d) => `${d}.md`)), this.contexto()]);
+    const naoBaixados = [], comErro = [];
+    const dias = datas.map((data, i) => {
+      const texto = textos[`${data}.md`], visivel = i >= n;
+      if (texto === undefined) return { data, total: null };
+      if (texto === null) { if (visivel) naoBaixados.push(data); return { data, total: null }; }
+      try {
+        const a = M.analyze(M.parseDay(texto), ctx.foods, ctx.metas), comidas = a.refeicoes.filter((m) => !m.plano);
+        // item com erro soma zero e deixaria o dia menor do que foi: melhor fora da conta, com aviso
+        if (comidas.some((m) => m.itens.some((it) => it.erro))) throw new RegraErro("item com erro");
+        return { data, total: comidas.some((m) => m.itens.length) ? a.consumido : null };
+      } catch { if (visivel) comErro.push(data); return { data, total: null }; }
+    });
+    return { ...evolucao(dias, ctx.metas, n), naoBaixados, comErro };
+  }
+
   async _op(tipo, arquivo, args) {
     const r = await this.store.executar(tipo, arquivo, args);
     if (tipo === "perfil.set" || tipo === "alimento.novo") this.esquecerContexto();
@@ -118,6 +139,7 @@ export class Dieta {
       }
       case "/api/dias": return (await this.store.listar(ARQ.dias)).map((n) => n.replace(/\.md$/, "")).filter((n) => DATE_RE.test(n)).sort();
       case "/api/peso": return this.pesos();
+      case "/api/evolucao": return this.evolucao(Number(q.n));
       case "/api/variantes": return [...M.loadPadrao((await this.contexto()).padrao).variantes.values()].map((v) => v.nome);
       case "/api/checar": return this.checar();
       default: throw new RegraErro("rota desconhecida");
