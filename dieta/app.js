@@ -572,7 +572,11 @@ $("#epSalvar").onclick = () => {
 $("#epExcluir").onclick = () => { if (confirm("Excluir esta pesagem?")) salvarPeso({ excluir: true }, "Pesagem excluída."); };
 $("#epCancelar").onclick = () => $("#dlgPeso").close();
 
+// Gráfico do peso: a animação espera o gráfico aparecer na tela.
+const verPeso = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("espera"); verPeso.unobserve(e.target); } }), { threshold: .4 });
+
 async function carregarPeso(r) {
+  if (!r) $$(".peso-svg").forEach((s) => s.classList.add("parado")); // o gráfico antigo não anima de novo enquanto o novo carrega
   try { r = r || await api("/api/peso"); } catch (e) { toast(e.message); return; }
   const ult = r.validas.at(-1);
   $("#pKg").textContent = ult ? fmt(ult[1], 1) : "–";
@@ -606,7 +610,8 @@ async function carregarPeso(r) {
       <span class="tag ${p.valida ? "ok" : "w"}">${p.valida ? "válida" : "não vale"}</span>
     </div>`).join("") || '<div class="mute">Nenhuma pesagem.</div>';
   $$(".plist").forEach((el) => el.innerHTML = hist);
-  $$(".pgraf").forEach((el) => el.innerHTML = graficoPeso(r));
+  verPeso.disconnect();
+  $$(".pgraf").forEach((el) => { el.innerHTML = graficoPeso(r); const s = el.querySelector("svg"); if (s) verPeso.observe(s); });
   perfil(r, ult);
 }
 
@@ -629,7 +634,10 @@ function graficoPeso(r) {
   const faixa = r.meta_min && r.meta_max ? `<rect x="${L}" width="${W - L - R}" y="${y(r.meta_max)}" height="${y(r.meta_min) - y(r.meta_max)}" fill="#E9F8C6"/><text x="${W - R - 4}" y="${y(r.meta_max) + 13}" text-anchor="end" font-size="13" fill="#2F4A1C">meta</text>` : "";
   const pts = v.map(([d, kg]) => `${x(d).toFixed(1)},${y(kg).toFixed(1)}`).join(" ");
   const dm = (d) => d.split("-").reverse().slice(0, 2).join("/");
-  const marcas = v.map(([d, kg]) => `<circle cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"/>`).join("");
+  // --t: parte da linha já desenhada ao chegar em cada ponto, de 0 a 1
+  let soma = 0;
+  const ate = v.map(([d, kg], i) => soma += i ? Math.hypot(x(d) - x(v[i - 1][0]), y(kg) - y(v[i - 1][1])) : 0);
+  const marcas = v.map(([d, kg], i) => `<circle class="ponto" style="--t:${soma ? ate[i] / soma : 0}" cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"/>`).join("");
   // área de toque: cada ponto responde até a metade do caminho para o vizinho
   const xs = v.map(([d]) => x(d));
   const toques = v.map(([d, kg], i) => {
@@ -640,7 +648,7 @@ function graficoPeso(r) {
   }).join("");
   const eixo = `<text x="${L}" y="${H - 8}" font-size="13" fill="#5E6660">${dm(v[0][0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="13" fill="#5E6660">${dm(v.at(-1)[0])}</text>`;
   const varia = v.at(-1)[1] - v[0][1];
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}${toques}</svg>
+  return `<svg class="peso-svg espera" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline class="traco" pathLength="1" points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}${toques}</svg>
     <div class="ev-det" aria-live="polite">Toque no gráfico para ver cada pesagem.</div>
     <div class="mute" style="font-size:12px;margin:2px 0 8px">Só pesagens válidas. Variação no período: ${varia > 0 ? "+" : ""}${fmt(varia, 1)} kg.</div>`;
 }

@@ -297,7 +297,12 @@ dialog.card::-webkit-scrollbar-button { display: none; }
 @keyframes ev-traca { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 @keyframes ev-surge { from { opacity: 0; } }
 #v-evo[aria-busy] .ev-svg * { animation: none; } /* gráfico antigo não anima de novo enquanto o novo carrega */
-@media (prefers-reduced-motion: reduce) { .ev-svg .barra, .ev-svg .traco { animation: none !important; } }
+/* peso: só começa quando o gráfico aparece na tela (no celular ele fica no fim da página) */
+.peso-svg .traco { animation: ev-traca .9s linear backwards; }
+.peso-svg .ponto { animation: ev-surge .2s ease-out calc(var(--t) * .9s) backwards; }
+.peso-svg.espera * { animation-play-state: paused; }
+.peso-svg.parado * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ev-svg .barra, .ev-svg .traco, .peso-svg .traco, .peso-svg .ponto { animation: none !important; } }
 .ev-svg .minimo { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .toque { fill: transparent; cursor: pointer; outline: none; }
 .toque.sel { fill: rgba(23,32,26,.08); }
