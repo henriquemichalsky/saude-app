@@ -2,7 +2,7 @@
 // acima do gráfico (o dedo não cobre o número). Os valores também ficam numa tabela, para leitor de tela.
 
 const NS = "http://www.w3.org/2000/svg";
-const el = (tag, attrs, pai) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); pai?.appendChild(e); return e; };
+const el = (tag, attrs, pai) => { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); pai?.appendChild(e); return e; };
 const html = (tag, cls, texto = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = texto; return e; };
 
 /** Marcas "redondas" do eixo (1, 2, 2,5 ou 5 vezes uma potência de 10), cobrindo min e max. */
@@ -23,7 +23,12 @@ export function escala(min, max, { zero = false } = {}) {
  * opções: titulo, eixoY(v) formata a marca, zero = eixo começa em 0.
  */
 export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = false }) {
+  // mesmos dados (a tela só foi relida): mantém o gráfico, o ponto escolhido e a tabela aberta
+  const chave = JSON.stringify([titulo, pontos]);
+  if (alvo._chave === chave) return;
+  alvo._chave = chave;
   alvo._observador?.disconnect();
+  alvo._visto?.disconnect();
   alvo.replaceChildren();
   const leitura = html("div", "g-leitura num"), area = html("div", "g-area");
   leitura.append(html("b", ""), html("span", "mute"));
@@ -44,7 +49,9 @@ export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = fals
     posX = pontos.map((p) => dx ? m.l + 6 + ((p.x - x0) / dx) * (W - m.l - m.r - 6) : (m.l + W - m.r) / 2);
     const y = (v) => m.t + (1 - (v - de) / (ate - de)) * (H - m.t - m.b);
     posY = vals.map(y);
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": titulo });
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": titulo,
+      class: "g-svg " + (marcador ? "parado" : "espera") }); // redesenho por mudança de largura não anima de novo
+    const t = (i) => dx ? (pontos[i].x - x0) / dx : 0;
     for (const v of marcas) {
       el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "g-grade" }, svg);
       el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "g-txt" }, svg).textContent = eixoY(v);
@@ -58,8 +65,9 @@ export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = fals
     }
     const guia = el("line", { y1: m.t, y2: H - m.b, class: "g-guia" }, svg);
     for (let i = 1; i < pontos.length; i++)
-      el("line", { x1: posX[i - 1], y1: posY[i - 1], x2: posX[i], y2: posY[i], class: "g-linha" + (pontos[i].parcial ? " parcial" : "") }, svg);
-    pontos.forEach((_, i) => el("circle", { cx: posX[i], cy: posY[i], r: 3.5, class: "g-ponto" }, svg));
+      el("line", { x1: posX[i - 1], y1: posY[i - 1], x2: posX[i], y2: posY[i], pathLength: pontos[i].parcial ? null : 1,
+        class: "g-linha" + (pontos[i].parcial ? " parcial" : ""), style: `--t:${t(i - 1)};--d:${t(i) - t(i - 1)}` }, svg);
+    pontos.forEach((_, i) => el("circle", { cx: posX[i], cy: posY[i], r: 3.5, class: "g-ponto", style: `--t:${t(i)}` }, svg));
     marcador = { guia, bola: el("circle", { r: 6.5, class: "g-atual" }, svg) };
     area.replaceChildren(svg);
     mostrar(atual);
@@ -79,4 +87,7 @@ export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = fals
 
   alvo._observador = new ResizeObserver(() => { const w = Math.round(area.clientWidth); if (w && w !== largura) { largura = w; desenhar(); } });
   alvo._observador.observe(area);
+  // a animação espera o gráfico aparecer acima do menu; ao trocar de tela e voltar, o CSS recomeça e espera de novo
+  alvo._visto = new IntersectionObserver(([e]) => area.firstChild?.classList.toggle("espera", !e.isIntersecting), { threshold: 0.7, rootMargin: "0px 0px -100px" });
+  alvo._visto.observe(area);
 }

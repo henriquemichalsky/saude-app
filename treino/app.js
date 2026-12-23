@@ -585,5 +585,5 @@ $("#tConcluir").onclick = async () => {
 // ------------------------------------------------------------ início do app
 if (conexao) { iniciarDados(); ir("hoje"); } else mostrarLogin();
 
-registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "modelo.js", "grafico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "modelo.js", "grafico.js", "tema.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
