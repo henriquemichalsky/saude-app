@@ -21,9 +21,9 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const VIEWS = ["hoje", "add", "peso", "alim", "arq", "evo"];
 const CIRC = 2 * Math.PI * 52;
 const ICON_FIRE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-2 2-2 4-3 5-1-2-2-3-4-4 0 4-3 6-3 9 0 3 3 6 7 6z"/></svg>';
-const ICON_TIP = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17201A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
+const ICON_TIP = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
 const ICON_WARN = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
-const ICON_OK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17201A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_OK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--on-acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 let estado = null, diasComArquivo = new Set(), escolhido = null, modo = "busca", refSel = null, origem = "pesado", view = "hoje";
 
@@ -630,14 +630,14 @@ function graficoPeso(r) {
   const passo = hi - lo > 12 ? 4 : hi - lo > 6 ? 2 : 1;
   let g = "";
   for (let k = Math.ceil(lo / passo) * passo; k <= hi; k += passo)
-    g += `<line x1="${L}" x2="${W - R}" y1="${y(k)}" y2="${y(k)}" stroke="#E6E9E0"/><text x="${L - 6}" y="${y(k) + 4}" text-anchor="end" font-size="13" fill="#5E6660">${k}</text>`;
-  const faixa = r.meta_min && r.meta_max ? `<rect x="${L}" width="${W - L - R}" y="${y(r.meta_max)}" height="${y(r.meta_min) - y(r.meta_max)}" fill="#E9F8C6"/><text x="${W - R - 4}" y="${y(r.meta_max) + 13}" text-anchor="end" font-size="13" fill="#2F4A1C">meta</text>` : "";
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(k) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${k}</text>`;
+  const faixa = r.meta_min && r.meta_max ? `<rect x="${L}" width="${W - L - R}" y="${y(r.meta_max)}" height="${y(r.meta_min) - y(r.meta_max)}" fill="var(--lime-soft)"/><text x="${W - R - 4}" y="${y(r.meta_max) + 13}" text-anchor="end" font-size="13" fill="var(--on-soft)">meta</text>` : "";
   const pts = v.map(([d, kg]) => `${x(d).toFixed(1)},${y(kg).toFixed(1)}`).join(" ");
   const dm = (d) => d.split("-").reverse().slice(0, 2).join("/");
   // --t: parte da linha já desenhada ao chegar em cada ponto, de 0 a 1
   let soma = 0;
   const ate = v.map(([d, kg], i) => soma += i ? Math.hypot(x(d) - x(v[i - 1][0]), y(kg) - y(v[i - 1][1])) : 0);
-  const marcas = v.map(([d, kg], i) => `<circle class="ponto" style="--t:${soma ? ate[i] / soma : 0}" cx="${x(d)}" cy="${y(kg)}" r="4" fill="#2F5D1E"/>`).join("");
+  const marcas = v.map(([d, kg], i) => `<circle class="ponto" style="--t:${soma ? ate[i] / soma : 0}" cx="${x(d)}" cy="${y(kg)}" r="4" fill="var(--green)"/>`).join("");
   // área de toque: cada ponto responde até a metade do caminho para o vizinho
   const xs = v.map(([d]) => x(d));
   const toques = v.map(([d, kg], i) => {
@@ -646,9 +646,9 @@ function graficoPeso(r) {
     const txt = `${d.split("-").reverse().join("/")}: ${fmt(kg, 1)} kg` + (ant == null ? "" : ` (${ant > 0 ? "+" : ""}${fmt(ant, 1)} kg desde a anterior)`);
     return `<rect class="toque" x="${a}" y="${T}" width="${Math.max(1, b - a)}" height="${H - T - B}" data-det="${esc(txt)}" role="button" tabindex="${i === v.length - 1 ? 0 : -1}" aria-label="${esc(txt)}"/>`;
   }).join("");
-  const eixo = `<text x="${L}" y="${H - 8}" font-size="13" fill="#5E6660">${dm(v[0][0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="13" fill="#5E6660">${dm(v.at(-1)[0])}</text>`;
+  const eixo = `<text x="${L}" y="${H - 8}" font-size="13" fill="var(--mute)">${dm(v[0][0])}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="13" fill="var(--mute)">${dm(v.at(-1)[0])}</text>`;
   const varia = v.at(-1)[1] - v[0][1];
-  return `<svg class="peso-svg espera" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline class="traco" pathLength="1" points="${pts}" fill="none" stroke="#2F5D1E" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}${toques}</svg>
+  return `<svg class="peso-svg espera" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Evolução do peso: de ${fmt(v[0][1], 1)} kg em ${dm(v[0][0])} a ${fmt(v.at(-1)[1], 1)} kg em ${dm(v.at(-1)[0])}">${faixa}${g}<polyline class="traco" pathLength="1" points="${pts}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>${marcas}${eixo}${toques}</svg>
     <div class="ev-det" aria-live="polite">Toque no gráfico para ver cada pesagem.</div>
     <div class="mute" style="font-size:12px;margin:2px 0 8px">Só pesagens válidas. Variação no período: ${varia > 0 ? "+" : ""}${fmt(varia, 1)} kg.</div>`;
 }
@@ -1004,7 +1004,12 @@ async function calcTrocas() {
     <p class="mute" style="font-size:12px;margin:0 4px">Quantidades arredondadas para cima. Lembre das regras de metas.md (ex.: no máximo 1 ovo inteiro + 2 claras por refeição).</p>`;
 }
 
+// ------------------------------------------------------------ aparência (tema.js já aplicou o tema antes da tela aparecer)
+const marcarTema = () => $$("#tema button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.temaOp === temaDieta.ler()));
+$("#tema").addEventListener("click", (e) => { const b = e.target.closest("[data-tema-op]"); if (b) { temaDieta.escolher(b.dataset.temaOp); marcarTema(); } });
+marcarTema();
+
 $("#pdata").value = hojeISO();
-registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "tema.js", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
 if (conexao) { iniciarDados(); carregar(diaISO()); } else mostrarLogin();

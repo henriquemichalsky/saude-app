@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
+<script src="tema.js"></script>
 <link rel="stylesheet" href="app.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -36,7 +37,7 @@
     <div id="vazio" class="card hide" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="vazioTit" style="font-size:20px">Dia sem registro</h2>
       <p class="mute" style="margin:0">Comece pelo plano padrão. As refeições entram como plano e viram registro quando você toca em “Comi”.</p>
-      <button class="big-btn" style="background:var(--lime)" data-novo="padrao">Plano padrão</button>
+      <button class="big-btn" style="background:var(--lime);color:var(--on-acc)" data-novo="padrao">Plano padrão</button>
       <div class="grid2" id="variantes"><button class="pill line" data-novo="vazio">Dia vazio</button></div>
     </div>
     <div id="dia" class="hide" style="display:contents">
@@ -48,9 +49,9 @@
         </div>
         <div class="ring">
           <svg id="ringSvg" role="img" aria-label="" width="124" height="124" viewBox="0 0 124 124">
-            <circle cx="62" cy="62" r="52" fill="none" stroke="#E4F7B5" stroke-width="12"/>
-            <circle id="rProj" cx="62" cy="62" r="52" fill="none" stroke="#97C83F" stroke-width="12" stroke-linecap="round" transform="rotate(-90 62 62)" stroke-dasharray="0 327"/>
-            <circle id="rCons" cx="62" cy="62" r="52" fill="none" stroke="#2F5D1E" stroke-width="12" stroke-linecap="round" transform="rotate(-90 62 62)" stroke-dasharray="0 327"/>
+            <circle cx="62" cy="62" r="52" fill="none" stroke="var(--anel)" stroke-width="12"/>
+            <circle id="rProj" cx="62" cy="62" r="52" fill="none" stroke="var(--anel-plano)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 62 62)" stroke-dasharray="0 327"/>
+            <circle id="rCons" cx="62" cy="62" r="52" fill="none" stroke="var(--anel-comido)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 62 62)" stroke-dasharray="0 327"/>
           </svg>
           <div class="c"><b class="num" id="pct">0%</b><span id="pctProj"></span></div>
         </div>
@@ -77,7 +78,7 @@
     <div class="col hide" id="dia2">
       <div class="sec-h"><h2>Refeições</h2><span class="mute" style="font-size:13px" id="contRef"></span></div>
       <div id="refeicoes" style="display:contents"></div>
-      <button class="big-btn" style="background:var(--lime)" data-go="add">Adicionar o que comi</button>
+      <button class="big-btn" style="background:var(--lime);color:var(--on-acc)" data-go="add">Adicionar o que comi</button>
     </div>
   </section>
   <!-- ================= ADICIONAR ================= -->
@@ -100,7 +101,7 @@
     </div>
     <div id="boxBusca" style="display:contents">
       <label class="search">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <span class="sr">Buscar alimento</span>
         <input id="busca" placeholder="arroz, frango, mcchicken…" autocomplete="off">
       </label>
@@ -160,7 +161,7 @@
     <div class="mute" id="previaMsg" style="font-size:13px;text-align:center;margin-top:-6px"></div>
     <button class="pill line" id="cestaAdd" disabled>+ Pôr na lista e escolher outro</button>
     <div id="cesta" class="card hide" style="padding:8px 16px"></div>
-    <button class="big-btn" style="background:var(--lime)" id="addBtn" disabled>Adicionar</button>
+    <button class="big-btn" style="background:var(--lime);color:var(--on-acc)" id="addBtn" disabled>Adicionar</button>
     </div>
   </section>
   <!-- ================= EVOLUÇÃO ================= -->
@@ -224,7 +225,7 @@
       </div>
       <div class="grid2" style="text-align:center">
         <div style="background:var(--bg);border-radius:16px;padding:10px"><div class="mute" style="font-size:11px">IMC atual</div><div class="num" style="font-size:18px;font-weight:800" id="fImc">–</div><div class="mute" style="font-size:11px" id="fClasse"></div></div>
-        <div style="background:var(--lime-soft);border-radius:16px;padding:10px"><div style="font-size:11px;color:var(--on-lime)">IMC na meta</div><div class="num" style="font-size:18px;font-weight:800" id="fImcMeta">–</div><div style="font-size:11px;color:var(--on-lime)" id="fMetaKg"></div></div>
+        <div style="background:var(--lime-soft);border-radius:16px;padding:10px"><div style="font-size:11px;color:var(--on-soft)">IMC na meta</div><div class="num" style="font-size:18px;font-weight:800" id="fImcMeta">–</div><div style="font-size:11px;color:var(--on-soft)" id="fMetaKg"></div></div>
       </div>
       <p class="mute" style="font-size:12px;margin:0" id="fRef"></p>
       <button class="pill dark" id="fSalvar">Salvar dados</button>
@@ -237,7 +238,7 @@
       </div>
       <label class="row" style="font-size:14px;color:var(--ink2);min-height:44px"><input type="checkbox" id="pval" checked style="width:22px;height:22px;accent-color:var(--green)"> Jejum ≥ 8 h, sem roupa, mesma balança</label>
       <label class="field">Nota<input id="pnota"></label>
-      <button class="big-btn" style="background:var(--green);color:#fff" id="padd">Salvar pesagem</button>
+      <button class="big-btn" style="background:var(--btn);color:#fff" id="padd">Salvar pesagem</button>
     </section>
     <section class="card mobile-only"><h2 style="font-size:16px;margin-bottom:4px">Histórico</h2><div class="pgraf"></div><div class="plist"></div></section>
     </div>
@@ -252,7 +253,7 @@
     <div id="boxTrocas" style="display:flex;flex-direction:column;gap:12px">
       <p class="mute" style="font-size:13px;margin:0 4px">Quanto de outro alimento substitui o que está no plano. Proteína para frango, ovo, atum…; calorias para arroz, macarrão, pão… Calculado com os alimentos cadastrados: cadastrou um novo, ele já aparece aqui.</p>
       <label class="search">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <span class="sr">Alimento a trocar</span><input id="tBusca" placeholder="O que vai trocar? ex.: frango" autocomplete="off">
       </label>
       <div class="results hide" id="tRes"></div>
@@ -264,7 +265,7 @@
     </div>
     <div id="boxLista" class="hide" style="display:flex;flex-direction:column;gap:12px">
     <label class="search">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
       <span class="sr">Filtrar alimentos</span><input id="abusca" placeholder="Filtrar…">
     </label>
     <button class="pill line" id="alimNovo">Cadastrar alimento novo</button>
@@ -276,8 +277,13 @@
   <section id="v-arq" class="view one hide">
     <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Arquivo do dia</h1><div style="width:44px"></div></header>
     <div class="note ok" id="fechInfo"></div>
-    <button class="big-btn" style="background:var(--green);color:#fff" id="fechar">Fechar o dia</button>
+    <button class="big-btn" style="background:var(--btn);color:#fff" id="fechar">Fechar o dia</button>
     <pre id="md"></pre>
+    <section class="card" style="display:flex;flex-direction:column;gap:10px">
+      <h2 style="font-size:16px" id="temaTit">Aparência</h2>
+      <div class="cmp-seg" id="tema" role="group" aria-labelledby="temaTit"><button data-tema-op="auto">Automático</button><button data-tema-op="claro">Claro</button><button data-tema-op="escuro">Escuro</button></div>
+      <p class="mute" style="margin:0;font-size:12px">Automático segue o tema do aparelho. A escolha vale só neste aparelho.</p>
+    </section>
     <section class="card" style="display:flex;flex-direction:column;gap:10px">
       <h2 style="font-size:16px">Conexão</h2>
       <p class="mute" style="margin:0;font-size:13px" id="conInfo"></p>
@@ -304,17 +310,17 @@
       </div>
       <label class="field">Token<input id="lToken" type="password" required autocapitalize="none" spellcheck="false" placeholder="github_pat_…"></label>
       <label class="field hide" id="lApiBox">API (só em teste local)<input id="lApi" value="https://api.github.com" spellcheck="false"></label>
-      <button class="big-btn" style="background:var(--lime)" id="lEntrar">Conectar</button>
+      <button class="big-btn" style="background:var(--lime);color:var(--on-acc)" id="lEntrar">Conectar</button>
       <p class="mute" style="margin:0;font-size:12px">O token não vai para nenhum outro lugar além de api.github.com. Para revogar: GitHub › Settings › Developer settings › Personal access tokens.</p>
     </form>
   </section>
 </main>
 <nav class="tabs" aria-label="Navegação">
-  <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Hoje</button>
-  <button data-go="peso"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 15l3-4 2 2 3-5"/></svg>Peso</button>
+  <button data-go="hoje" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg>Hoje</button>
+  <button data-go="peso"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 15l3-4 2 2 3-5"/></svg>Peso</button>
   <button data-go="add" class="fab" aria-label="Adicionar o que comeu"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C6EF6A" stroke-width="2.4" stroke-linecap="round" style="stroke:#C6EF6A"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-go="alim"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Alimentos</button>
-  <button data-go="arq"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Arquivo</button>
+  <button data-go="alim"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Alimentos</button>
+  <button data-go="arq"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Arquivo</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
   <!-- ================= EDITAR ITEM ================= -->
@@ -330,7 +336,7 @@
     <p class="mute" style="margin:0;font-size:13px">Para mudar um alimento ou quantidade, toque no item.</p>
     <button class="pill dark" id="rfSalvar">Salvar</button>
     <button class="pill line" id="rfCancelar">Cancelar</button>
-    <button class="pill line" id="rfExcluir" style="color:#B3261E">Excluir refeição</button>
+    <button class="pill line" id="rfExcluir" style="color:var(--perigo)">Excluir refeição</button>
   </dialog>
   <dialog id="dlgPeso" class="card" aria-labelledby="epTit">
     <h2 id="epTit" style="font-size:18px">Editar pesagem</h2>
@@ -348,7 +354,7 @@
       <div class="mute" style="font-size:13px" id="edAtual"></div>
       <div class="tiles num" id="edMac" aria-live="polite"><div><b>–</b><span>kcal</span></div><div><b>–</b><span>P (g)</span></div><div><b>–</b><span>C (g)</span></div><div><b>–</b><span>G (g)</span></div></div>
       <label class="search">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6660" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <span class="sr">Trocar alimento</span><input id="edBusca" placeholder="Trocar alimento (opcional)" autocomplete="off">
       </label>
       <div class="results hide" id="edRes"></div>
