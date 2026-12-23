@@ -30,7 +30,7 @@
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
           <input type="date" id="data">
         </label>
-        <button class="icon-btn" id="irHoje" aria-label="Voltar para hoje"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg></button>
+        <button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button>
       </div>
     </header>
     <div class="col">
@@ -66,6 +66,7 @@
       <div class="row between">
         <h2 style="font-size:17px" id="mesLbl"></h2>
         <div class="row" style="gap:6px">
+          <button class="icon-btn soft" id="irHoje" aria-label="Voltar para hoje"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></svg></button>
           <button class="icon-btn soft" id="semAnt" aria-label="Semana anterior"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
           <button class="icon-btn soft" id="semProx" aria-label="Próxima semana"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
@@ -86,7 +87,7 @@
     <header class="top span">
       <button class="icon-btn" data-go="hoje" aria-label="Voltar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h1 style="font-size:18px">Adicionar</h1>
-      <div style="width:44px"></div>
+      <button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button>
     </header>
     <div class="mute span" style="font-size:13px;margin:-4px 4px 0" id="addDia"></div>
     <div class="col">
@@ -169,7 +170,7 @@
     <header class="top span">
       <button class="icon-btn" data-go="hoje" aria-label="Voltar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h1 style="font-size:18px">Evolução</h1>
-      <div style="width:44px"></div>
+      <button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button>
     </header>
     <div class="col">
       <div class="cmp-seg claro" id="evPeriodo" role="group" aria-label="Período">
@@ -195,7 +196,7 @@
   </section>
   <!-- ================= PESO ================= -->
   <section id="v-peso" class="view hide">
-    <header class="top span"><div style="width:44px"></div><h1 style="font-size:18px">Peso</h1><div style="width:44px"></div></header>
+    <header class="top span"><div style="width:44px"></div><h1 style="font-size:18px">Peso</h1><button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button></header>
     <div class="col">
     <section class="card" style="border-radius:var(--r-xl);padding:22px;display:flex;flex-direction:column;gap:16px">
       <div class="row between" style="align-items:flex-end">
@@ -245,7 +246,7 @@
   </section>
   <!-- ================= ALIMENTOS ================= -->
   <section id="v-alim" class="view one hide">
-    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Alimentos</h1><div style="width:44px"></div></header>
+    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Alimentos</h1><button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button></header>
     <div class="seg" role="tablist">
       <button role="tab" id="segTrocas" aria-selected="true">Trocas</button>
       <button role="tab" id="segLista" aria-selected="false">Lista</button>
@@ -275,7 +276,7 @@
   </section>
   <!-- ================= ARQUIVO ================= -->
   <section id="v-arq" class="view one hide">
-    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Arquivo do dia</h1><div style="width:44px"></div></header>
+    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Arquivo do dia</h1><button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button></header>
     <div class="note ok" id="fechInfo"></div>
     <button class="big-btn" style="background:var(--btn);color:#fff" id="fechar">Fechar o dia</button>
     <pre id="md"></pre>
@@ -294,7 +295,7 @@
   </section>
   <!-- ================= LOGIN ================= -->
   <section id="v-login" class="view one hide">
-    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Conectar ao GitHub</h1><div style="width:44px"></div></header>
+    <header class="top"><div style="width:44px"></div><h1 style="font-size:18px">Conectar ao GitHub</h1><button class="icon-btn tema-btn" aria-label="Trocar entre tema claro e escuro" title="Tema claro ou escuro"></button></header>
     <form class="card" id="loginForm" autocomplete="off">
       <div class="note w hide" id="lAvisoEmbutido"><div>Este link abriu dentro de outro app (WhatsApp, Instagram…). Esse navegador apaga o login ao fechar. Toque em ⋮ e escolha <b>Abrir no Chrome</b> (ou no Safari), e conecte lá.</div></div>
       <p style="margin:0;font-size:14px">Os dados ficam no seu repositório privado. Cada aparelho usa um token próprio, guardado só neste navegador.</p>

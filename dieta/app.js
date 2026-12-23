@@ -1008,6 +1008,12 @@ async function calcTrocas() {
 const marcarTema = () => $$("#tema button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.temaOp === temaDieta.ler()));
 $("#tema").addEventListener("click", (e) => { const b = e.target.closest("[data-tema-op]"); if (b) { temaDieta.escolher(b.dataset.temaOp); marcarTema(); } });
 marcarTema();
+// Botão do topo: mostra o sol no escuro e a lua no claro (o CSS escolhe qual).
+const SVG_TEMA = 'aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+$$(".tema-btn").forEach((b) => {
+  b.innerHTML = `<svg class="sol" ${SVG_TEMA}><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg><svg class="lua" ${SVG_TEMA}><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>`;
+  b.onclick = () => { temaDieta.escolher(document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"); marcarTema(); };
+});
 
 $("#pdata").value = hojeISO();
 registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "tema.js", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
