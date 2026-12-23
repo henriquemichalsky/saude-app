@@ -103,19 +103,21 @@ export class Dieta {
     if (!PERIODOS.includes(n)) throw new RegraErro(`período inválido: use ${PERIODOS.join(", ")} dias`);
     const datas = diasAte(somaDias(this.dia(), -1), 2 * n);
     const [textos, ctx] = await Promise.all([this.store.lerDaPasta(ARQ.dias, datas.map((d) => `${d}.md`)), this.contexto()]);
-    const naoBaixados = [], comErro = [];
+    const naoBaixados = [], comErro = [], incompletos = [];
     const dias = datas.map((data, i) => {
       const texto = textos[`${data}.md`], visivel = i >= n;
       if (texto === undefined) return { data, total: null };
       if (texto === null) { if (visivel) naoBaixados.push(data); return { data, total: null }; }
       try {
-        const a = M.analyze(M.parseDay(texto), ctx.foods, ctx.metas), comidas = a.refeicoes.filter((m) => !m.plano);
+        const day = M.parseDay(texto), a = M.analyze(day, ctx.foods, ctx.metas), comidas = a.refeicoes.filter((m) => !m.plano);
         // item com erro soma zero e deixaria o dia menor do que foi: melhor fora da conta, com aviso
         if (comidas.some((m) => m.itens.some((it) => it.erro))) throw new RegraErro("item com erro");
+        // importado do chat traz só parte do dia: não dá para comparar com o mínimo
+        if (day.fm.importado) { if (visivel) incompletos.push(data); return { data, total: null }; }
         return { data, total: comidas.some((m) => m.itens.length) ? a.consumido : null };
       } catch { if (visivel) comErro.push(data); return { data, total: null }; }
     });
-    return { ...evolucao(dias, ctx.metas, n), naoBaixados, comErro };
+    return { ...evolucao(dias, ctx.metas, n), naoBaixados, comErro, incompletos };
   }
 
   async _op(tipo, arquivo, args) {

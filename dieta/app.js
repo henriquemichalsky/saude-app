@@ -663,6 +663,8 @@ const evo = { n: 7, k: "kcal", linhas: false, sel: null, r: null, vez: 0 };
 const ddmm = (d) => d.split("-").reverse().slice(0, 2).join("/");
 const rotuloBarra = (b) => b.ini === b.fim ? `${DIAS[new Date(b.ini + "T12:00").getDay()]}, ${ddmm(b.ini)}` : `${ddmm(b.ini)} a ${ddmm(b.fim)}`;
 
+const semTotal = (b) => b.ini === b.fim && evo.r.incompletos.includes(b.ini) ? "registro incompleto" : "sem registro";
+
 async function carregarEvo() {
   const vez = ++evo.vez;
   $$("#evPeriodo button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.n === evo.n));
@@ -694,11 +696,13 @@ function renderEvo() {
   const av = [];
   if (r.naoBaixados.length) av.push(`Sem conexão: faltam neste aparelho ${lista(r.naoBaixados)}.`);
   if (r.comErro.length) av.push(`Fora da conta por erro no registro: ${lista(r.comErro)}.`);
+  const inc = r.incompletos.length;
+  if (inc) av.push(`${inc} dia${inc === 1 ? "" : "s"} fora da conta por registro incompleto, sem as calorias de tudo que foi comido (${lista(r.incompletos)}).`);
   $("#evAviso").textContent = av.join(" "); show($("#evAviso"), av.length > 0);
   $("#evGraf").innerHTML = graficoEvo(r, k);
   detalheEvo();
   $("#evTab").innerHTML = `<table class="det-ref ev-tab num" aria-label="Totais por período"><thead><tr><th scope="col">${r.porSemana ? "Semana" : "Dia"}</th><th scope="col">kcal</th><th scope="col">P</th><th scope="col">C</th><th scope="col">G</th></tr></thead><tbody>`
-    + [...r.barras].reverse().map((b) => `<tr><th scope="row">${r.porSemana ? rotuloBarra(b) : ddmm(b.ini)}</th>${b.total ? ["kcal", "p", "c", "g"].map((x) => `<td>${fmt(b.total[x])}</td>`).join("") : '<td colspan="4" class="mute">sem registro</td>'}</tr>`).join("") + "</tbody></table>";
+    + [...r.barras].reverse().map((b) => `<tr><th scope="row">${r.porSemana ? rotuloBarra(b) : ddmm(b.ini)}</th>${b.total ? ["kcal", "p", "c", "g"].map((x) => `<td>${fmt(b.total[x])}</td>`).join("") : `<td colspan="4" class="mute">${semTotal(b)}</td>`}</tr>`).join("") + "</tbody></table>";
 }
 
 function graficoEvo(r, k) {
@@ -719,7 +723,7 @@ function graficoEvo(r, k) {
   });
   if (evo.linhas) bs.forEach((b, i) => { if (b.total) s += `<circle class="barra ${abaixo(b) ? "abaixo" : "ok"}" cx="${cx(i)}" cy="${y(b.total[k])}" r="${slot < 20 ? 3.5 : 5}"/>`; });
   if (min != null) s += `<line class="minimo" x1="${L}" x2="${W - R}" y1="${y(min)}" y2="${y(min)}"/>`;
-  s += bs.map((b, i) => `<rect class="toque" data-ev="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" role="button" tabindex="${i === bs.length - 1 ? 0 : -1}" aria-label="${rotuloBarra(b)}: ${b.total ? `${fmt(b.total[k])} ${u}${abaixo(b) ? ", abaixo do mínimo" : ""}` : "sem registro"}"/>`).join("");
+  s += bs.map((b, i) => `<rect class="toque" data-ev="${i}" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" role="button" tabindex="${i === bs.length - 1 ? 0 : -1}" aria-label="${rotuloBarra(b)}: ${b.total ? `${fmt(b.total[k])} ${u}${abaixo(b) ? ", abaixo do mínimo" : ""}` : semTotal(b)}"/>`).join("");
   return `<svg class="ev-svg num" viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gráfico de ${nome}, últimos ${r.n} dias. Use as setas para andar.">${s}</svg>`;
 }
 
@@ -728,7 +732,7 @@ function detalheEvo() {
   $$("#evGraf .toque").forEach((t) => t.classList.toggle("sel", +t.dataset.ev === evo.sel));
   if (!b) { el.textContent = "Toque no gráfico para ver os números."; return; }
   const um = b.ini === b.fim, t = b.total;
-  el.innerHTML = `<div style="min-width:0"><b>${rotuloBarra(b)}</b><div class="num">${t ? `${fmt(t.kcal)} kcal · ${fmt(t.p)} P · ${fmt(t.c)} C · ${fmt(t.g)} G` : "sem registro"}</div>${um || !t ? "" : `<div>média de ${b.registrados} dia${b.registrados === 1 ? "" : "s"} registrado${b.registrados === 1 ? "" : "s"}</div>`}</div>`
+  el.innerHTML = `<div style="min-width:0"><b>${rotuloBarra(b)}</b><div class="num">${t ? `${fmt(t.kcal)} kcal · ${fmt(t.p)} P · ${fmt(t.c)} C · ${fmt(t.g)} G` : semTotal(b)}</div>${um || !t ? "" : `<div>média de ${b.registrados} dia${b.registrados === 1 ? "" : "s"} registrado${b.registrados === 1 ? "" : "s"}</div>`}</div>`
     + (um ? `<button class="pill line" data-abre="${b.ini}">Abrir dia</button>` : "");
 }
 $("#evPeriodo").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) { evo.n = +b.dataset.n; carregarEvo(); } });

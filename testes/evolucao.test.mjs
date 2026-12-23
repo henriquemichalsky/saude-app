@@ -78,6 +78,15 @@ test("rota: dia só com plano não conta; dia com erro é avisado", async () => 
   assert.deepEqual(r.comErro, ["2026-10-31"]);
 });
 
+test("rota: dia importado do chat (incompleto) fica fora da conta, com aviso", async () => {
+  const arq = { ...fixture(), "dieta/dias/2026-11-01.md": "---\ndata: 2026-11-01\n---\n# x\n\n## 08:00 Café\n- banana | 100 g\n",
+    "dieta/dias/2026-10-31.md": "---\ndata: 2026-10-31\nimportado: registro do chat\n---\n# x\n\n## 08:00 Café\n- banana | 100 g\n" };
+  const r = await montar(arq, new Date(2026, 10, 3, 12)).dieta.get("/api/evolucao", { n: 7 });
+  assert.equal(r.registrados, 2);
+  assert.deepEqual(r.incompletos, ["2026-10-31"]);
+  assert.deepEqual(r.comErro, []);
+});
+
 test("só baixa de novo o dia que mudou, e sem conexão avisa o que falta", async () => {
   const { dieta, mem, store, lidos } = montar(fixture(), new Date(2026, 10, 3, 12));
   const baixou = () => lidos.filter((p) => p === DIA).length;
