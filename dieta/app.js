@@ -185,6 +185,7 @@ function render(s) {
   $("#diaLbl").textContent = `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
   $("#kc").textContent = fmt(c.kcal);
   $("#falta").innerHTML = a.falta.kcal >= 0 ? `de ${fmt(a.meta_kcal)} kcal · <b>faltam ${fmt(a.falta.kcal)}</b>` : `de ${fmt(a.meta_kcal)} kcal · <b>passou ${fmt(-a.falta.kcal)}</b>`;
+  void $("#ringSvg").getBoundingClientRect(); // fixa o ponto de partida: sem isto, donut e barras não animam ao sair do display:none
   const fc = c.kcal / a.meta_kcal, fp = p.kcal / a.meta_kcal;
   $("#rCons").setAttribute("stroke-dasharray", `${Math.min(fc, 1) * CIRC} ${CIRC}`);
   $("#rProj").setAttribute("stroke-dasharray", `${temPlano ? Math.min(fp, 1) * CIRC : 0} ${CIRC}`);
