@@ -2,7 +2,8 @@ import { lerConexao, conectar, sair, criarStore } from "../lib/conexao.js";
 import { ConflitoErro, SemConexaoErro, AuthErro } from "../lib/storage.js";
 import { registrarSW } from "../lib/pwa.js";
 import { Treino, OPS, mensagemCommit } from "./servico.js";
-import { tituloData, fmtSerie, parseAlvo, proximaLetra, slugEx, resumoPainel } from "./motor.js";
+import { tituloData, fmtSerie, parseAlvo, proximaLetra, slugEx, resumoPainel, volumePorSemana, evolucaoExercicios } from "./motor.js";
+import { graficoLinha } from "./grafico.js";
 import { norm } from "../lib/md.js";
 
 const $ = (s) => document.querySelector(s);
@@ -210,6 +211,7 @@ function verDia(data) {
 }
 $("#semana").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) verDia(b.dataset.dia); });
 $("#ultimos").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) verDia(b.dataset.dia); });
+$("#ultimos").addEventListener("keydown", (e) => { const b = e.target.closest("[data-dia]"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); verDia(b.dataset.dia); } });
 
 $("#navMais").onclick = () => {
   if (!painel) return ir("hoje");
@@ -217,7 +219,49 @@ $("#navMais").onclick = () => {
   iniciar(painel.prox.letra, false);
 };
 
+const UNIDADE = { kg: "kg", reps: "repetições", s: "s", min: "min" };
+const fmtN = (v) => Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+const diaMes = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+const emDias = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5;
+let evEx = null, evMedida = null;
+
+function renderGrafExercicio() {
+  const { exs, sessoes, hoje } = painel;
+  const evo = evolucaoExercicios(sessoes, hoje);
+  show($("#evExCard"), evo.size > 0);
+  if (!evo.size) return;
+  const nome = (id) => exs.get(id)?.nome ?? id;
+  // mais treinados primeiro: são os que têm linha para mostrar
+  const ids = [...evo.keys()].sort((a, b) => evo.get(b).pontos.length - evo.get(a).pontos.length || nome(a).localeCompare(nome(b), "pt-BR"));
+  if (!evo.has(evEx)) evEx = ids[0];
+  $("#evEx").innerHTML = ids.map((id) => `<option value="${esc(id)}"${id === evEx ? " selected" : ""}>${esc(nome(id))}</option>`).join("");
+  const { metrica, pontos } = evo.get(evEx), un = UNIDADE[metrica], p0 = pontos[0], pn = pontos.at(-1), dif = pn.valor - p0.valor;
+  $("#evExFrase").textContent = pontos.length < 2 ? "Só um treino até agora. A linha aparece no próximo."
+    : dif ? `${dif > 0 ? "+" : "−"}${fmtN(Math.abs(dif))} ${un} desde ${diaMes(p0.data)}, em ${pontos.length} treinos.`
+    : `Mesmo valor de ${diaMes(p0.data)}, em ${pontos.length} treinos.`;
+  graficoLinha($("#evExGraf"), pontos.map((p) => ({ x: emDias(p.data), valor: p.valor, eixo: diaMes(p.data), nome: tituloData(p.data),
+    texto: metrica === "kg" ? `${fmtN(p.valor)} kg x ${p.reps}` : `${fmtN(p.valor)} ${un}` })),
+    { titulo: `${nome(evEx)}: melhor série por treino, em ${un}`, eixoY: fmtN });
+}
+$("#evEx").addEventListener("change", (e) => { evEx = e.target.value; renderGrafExercicio(); });
+
+function renderGrafSemana() {
+  const { exs, sessoes, hoje } = painel;
+  const sem = volumePorSemana(sessoes, exs, hoje);
+  show($("#evSemCard"), sem.length > 0);
+  if (!sem.length) return;
+  const medida = evMedida ?? (sem.some((s) => s.volume) ? "volume" : "series"); // só peso do corpo: volume seria sempre 0
+  $$("[data-medida]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.medida === medida)));
+  graficoLinha($("#evSemGraf"), sem.map((s) => ({ x: emDias(s.inicio), valor: s[medida], eixo: diaMes(s.inicio), parcial: s.parcial,
+    nome: s.parcial ? "Esta semana, em andamento" : `Semana de ${diaMes(s.inicio)}`,
+    texto: medida === "volume" ? `${fmtN(s.volume)} kg` : `${s.series} série${s.series === 1 ? "" : "s"}` })),
+    { titulo: medida === "volume" ? "Volume por semana, em kg" : "Séries por semana", eixoY: fmtN, zero: true });
+}
+$$("[data-medida]").forEach((b) => { b.onclick = () => { evMedida = b.dataset.medida; renderGrafSemana(); }; });
+
 function renderEvolucao() {
+  renderGrafExercicio();
+  renderGrafSemana();
   const { fichas, resumo } = painel;
   const ult = [...resumo].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
   $("#ultimos").innerHTML = ult.length ? ult.map((r) => {
@@ -541,5 +585,5 @@ $("#tConcluir").onclick = async () => {
 // ------------------------------------------------------------ início do app
 if (conexao) { iniciarDados(); ir("hoje"); } else mostrarLogin();
 
-registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "modelo.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "motor.js", "servico.js", "modelo.js", "grafico.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);

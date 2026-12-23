@@ -459,3 +459,55 @@ export function resumoPainel(sessoes, exs, hoje) {
   }
   return out;
 }
+
+// ------------------------------------------------------------------ evolução
+
+/** Volume e séries de cada semana (segunda a domingo), da primeira com treino até a atual, no máximo `semanas`. A atual vem com parcial e só entra depois do primeiro treino. */
+export function volumePorSemana(sessoes, exs, hoje, semanas = 12) {
+  const atual = segundaDe(checkDate(hoje)), porSemana = new Map();
+  for (const { data, sessao } of sessoes) {
+    if (data > hoje) continue;
+    const a = analisar(sessao, exs);
+    if (!a.series) continue;
+    const s = porSemana.get(segundaDe(data)) || { volume: 0, series: 0 };
+    porSemana.set(segundaDe(data), { volume: s.volume + a.volume, series: s.series + a.series });
+  }
+  if (!porSemana.size) return [];
+  const primeira = [...porSemana.keys()].sort()[0], out = [];
+  const [y, m, d] = atual.split("-").map(Number);
+  for (let i = 0; i < semanas; i++) {
+    const inicio = new Date(Date.UTC(y, m - 1, d - 7 * i)).toISOString().slice(0, 10);
+    if (inicio < primeira) break;
+    if (i === 0 && !porSemana.has(inicio)) continue; // semana que ainda não teve treino pareceria uma queda a zero
+    out.unshift({ inicio, ...(porSemana.get(inicio) || { volume: 0, series: 0 }), parcial: i === 0 });
+  }
+  return out;
+}
+
+/**
+ * Melhor série de cada treino, por exercício: Map id -> { metrica: "kg"|"reps"|"s"|"min", pontos: [{ data, valor, reps }] }.
+ * Exercício que já teve carga é medido em kg (treinos só com peso do corpo ficam de fora); sem carga, em repetições ou tempo.
+ * No empate de carga vale a série com mais repetições.
+ */
+export function evolucaoExercicios(sessoes, hoje) {
+  const series = new Map();
+  for (const { data, sessao } of [...sessoes].sort((a, b) => a.data.localeCompare(b.data))) {
+    if (data > hoje) continue;
+    for (const e of sessao.exercicios) if (e.series.length) series.set(e.id, [...(series.get(e.id) || []), { data, series: e.series }]);
+  }
+  const un = (x) => x.unidade ?? "reps", comKg = (x) => x.kg != null && un(x) === "reps";
+  const out = new Map();
+  for (const [id, dias] of series) {
+    const metrica = dias.some((d) => d.series.some(comKg)) ? "kg" : un(dias.at(-1).series[0]);
+    const pontos = [];
+    for (const d of dias) {
+      const valem = d.series.filter((x) => metrica === "kg" ? comKg(x) : un(x) === metrica);
+      if (!valem.length) continue;
+      const m = valem.reduce((a, b) => metrica === "kg" ? (b.kg > a.kg || (b.kg === a.kg && b.reps > a.reps) ? b : a) : b.reps > a.reps ? b : a);
+      const p = { data: d.data, valor: metrica === "kg" ? m.kg : m.reps, reps: m.reps };
+      pontos.push(p);
+    }
+    out.set(id, { metrica, pontos });
+  }
+  return out;
+}

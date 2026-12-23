@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { MemoriaStorage, StorageOffline, Persistencia } from "../lib/storage.js";
 import { RegraErro, setFrontMatter } from "../lib/md.js";
 import * as M from "../treino/motor.js";
+import { escala } from "../treino/grafico.js";
 import { Treino, OPS, mensagemCommit, ARQ, sessaoPath } from "../treino/servico.js";
 import { EXERCICIOS_MD, FICHAS_MD, PROGRAMAS } from "../treino/modelo.js";
 import { AreaFalsa, DADOS } from "./util.mjs";
@@ -357,4 +358,39 @@ test("corrigir série mantém a posição e não cria outra", () => {
   const t3 = M.opSerieAdd(t2, { ex: 0, serie: 1, reps: 6 });
   assert.deepEqual(M.parseSessao(t3).exercicios[0].series.map((s) => s.reps), [5, 6]);
   assert.throws(() => M.opSerieAdd(t2, { ex: 0, serie: 5, reps: 6 }));
+});
+
+const sessaoDe = (data, corpo) => ({ data, sessao: M.parseSessao(`---\ndata: ${data}\nficha: A\nstatus: feito\n---\n# t\n\n${corpo}\n`) });
+
+test("volumePorSemana: preenche semana sem treino, corta no limite e marca a atual", () => {
+  const ss = [sessaoDe("2026-11-02", "## supino-maquina\n- 40 kg x 10\n- PC x 5"), sessaoDe("2026-11-18", "## supino-maquina\n- 50 kg x 10"), sessaoDe("2026-12-30", "## supino-maquina\n- 90 kg x 10")];
+  assert.deepEqual(M.volumePorSemana(ss, exs, "2026-11-22"), [
+    { inicio: "2026-11-02", volume: 400, series: 2, parcial: false },
+    { inicio: "2026-11-09", volume: 0, series: 0, parcial: false },
+    { inicio: "2026-11-16", volume: 500, series: 1, parcial: true },
+  ]);
+  assert.equal(M.volumePorSemana(ss, exs, "2026-11-22", 2).length, 2);
+  assert.equal(M.volumePorSemana(ss, exs, "2026-11-25").at(-1).inicio, "2026-11-16");
+  assert.deepEqual(M.volumePorSemana([], exs, "2026-11-22"), []);
+});
+
+test("evolucaoExercicios: melhor série por treino em kg, reps ou tempo", () => {
+  const e = M.evolucaoExercicios([
+    sessaoDe("2026-11-09", "## supino-maquina\n- 45 kg x 6\n- 45 kg x 8\n- 40 kg x 12\n\n## barra-fixa\n- PC x 6\n- PC x 5"),
+    sessaoDe("2026-11-02", "## supino-maquina\n- 40 kg x 10\n\n## prancha\n- PC x 30 s\n- PC x 40 s"),
+    sessaoDe("2026-11-11", "## supino-maquina\n- PC x 20"),
+    sessaoDe("2026-12-30", "## supino-maquina\n- 99 kg x 1"),
+  ], "2026-11-22");
+  assert.deepEqual(e.get("supino-maquina"), { metrica: "kg", pontos: [{ data: "2026-11-02", valor: 40, reps: 10 }, { data: "2026-11-09", valor: 45, reps: 8 }] });
+  assert.deepEqual(e.get("barra-fixa"), { metrica: "reps", pontos: [{ data: "2026-11-09", valor: 6, reps: 6 }] });
+  assert.deepEqual(e.get("prancha"), { metrica: "s", pontos: [{ data: "2026-11-02", valor: 40, reps: 40 }] });
+});
+
+test("escala do gráfico: marcas redondas que cobrem os valores", () => {
+  assert.deepEqual(escala(40, 45).marcas, [40, 42, 44, 46]);
+  assert.deepEqual(escala(0, 0, { zero: true }).marcas[0], 0);
+  for (const [a, b, zero] of [[22.5, 22.5], [0, 12400, true], [6, 7], [97.5, 142.5]]) {
+    const m = escala(a, b, { zero });
+    assert.ok(m.de <= a && m.ate >= b && m.ate > m.de && m.marcas.length <= 6, JSON.stringify([a, b, m]));
+  }
 });

@@ -142,6 +142,17 @@
   <!-- ================= EVOLUÇÃO ================= -->
   <section id="v-evolucao" class="view hide">
     <header class="top span"><h1 style="font-size:22px">Evolução</h1></header>
+    <div class="card hide" id="evExCard">
+      <h2 style="font-size:17px" id="evExTit">Melhor série por treino</h2>
+      <label class="field">Exercício<select id="evEx"></select></label>
+      <p class="g-frase" id="evExFrase"></p>
+      <div id="evExGraf"></div>
+    </div>
+    <div class="card hide" id="evSemCard">
+      <div class="row between"><h2 style="font-size:17px">Por semana</h2>
+        <div class="seg" role="group" aria-label="Medida"><button type="button" data-medida="volume">Volume</button><button type="button" data-medida="series">Séries</button></div></div>
+      <div id="evSemGraf"></div>
+    </div>
     <div class="card span"><h2 style="font-size:17px">Últimos treinos</h2><ul class="lista" id="ultimos"></ul></div>
   </section>
 
