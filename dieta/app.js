@@ -1016,6 +1016,6 @@ $$(".tema-btn").forEach((b) => {
 });
 
 $("#pdata").value = hojeISO();
-registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "tema.js", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "icone-192.png", "icone-512.png",
+registrarSW("../sw.js", ["./", "index.html", "app.js", "app.css", "tema.js", "motor.js", "servico.js", "evolucao.js", "manifest.webmanifest", "bouffe-180.png", "bouffe-192.png", "bouffe-512.png",
   "../lib/md.js", "../lib/storage.js", "../lib/conexao.js", "../lib/pwa.js"]);
 if (conexao) { iniciarDados(); carregar(diaISO()); } else mostrarLogin();
