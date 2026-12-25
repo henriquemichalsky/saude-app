@@ -2,7 +2,7 @@
 
 Apps de saúde em páginas estáticas (sem servidor, sem build). Os dados ficam em arquivos markdown num repositório **privado** do próprio usuário e são lidos e gravados pela API do GitHub, direto do navegador, com um token pessoal guardado só no aparelho.
 
-- `dieta/`: registro de dieta com contas feitas por código.
+- `dieta/` (Bouffe): registro de dieta com contas feitas por código.
 - `treino/`: (futuro).
 - `lib/`: armazenamento (GitHub + cópia local + fila offline), conexão e utilidades comuns.
 
