@@ -50,7 +50,7 @@ export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = fals
     const y = (v) => m.t + (1 - (v - de) / (ate - de)) * (H - m.t - m.b);
     posY = vals.map(y);
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": titulo,
-      class: "g-svg " + (marcador ? "parado" : "espera") }); // redesenho por mudança de largura não anima de novo
+      class: "g-svg " + (marcador ? "parado" : "espera") + (dx ? "" : " unico") }); // redesenho por mudança de largura não anima de novo
     const t = (i) => dx ? (pontos[i].x - x0) / dx : 0;
     for (const v of marcas) {
       el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "g-grade" }, svg);
@@ -65,7 +65,7 @@ export function graficoLinha(alvo, pontos, { titulo, eixoY = String, zero = fals
     }
     const guia = el("line", { y1: m.t, y2: H - m.b, class: "g-guia" }, svg);
     for (let i = 1; i < pontos.length; i++)
-      el("line", { x1: posX[i - 1], y1: posY[i - 1], x2: posX[i], y2: posY[i], pathLength: pontos[i].parcial ? null : 1,
+      el("path", { d: `M${posX[i - 1]},${posY[i - 1]}L${posX[i]},${posY[i]}`, pathLength: pontos[i].parcial ? null : 1,
         class: "g-linha" + (pontos[i].parcial ? " parcial" : ""), style: `--t:${t(i - 1)};--d:${t(i) - t(i - 1)}` }, svg);
     pontos.forEach((_, i) => el("circle", { cx: posX[i], cy: posY[i], r: 3.5, class: "g-ponto", style: `--t:${t(i)}` }, svg));
     marcador = { guia, bola: el("circle", { r: 6.5, class: "g-atual" }, svg) };

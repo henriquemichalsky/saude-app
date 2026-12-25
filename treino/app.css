@@ -232,10 +232,13 @@ a { color: var(--blue-t); }
 .g-linha { animation: g-traca calc(var(--d) * .9s) linear calc(var(--t) * .9s) backwards; }
 .g-linha.parcial { animation: surge .2s ease-out .8s backwards; }
 .g-ponto { animation: surge .2s ease-out calc(var(--t) * .9s) backwards; }
-.g-atual, .g-guia { animation: surge .25s ease-out .9s backwards; }
+.g-guia { animation: surge .25s ease-out .9s backwards; }
+.g-atual { transform-box: fill-box; transform-origin: center; animation: g-ponto .5s var(--suave) .9s backwards; }
+.g-svg.unico .g-atual { animation-delay: .2s; } /* um treino só: sem linha para esperar */
 .g-svg.espera * { animation-play-state: paused; }
 .g-svg.parado * { animation: none; }
 @keyframes g-traca { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes g-ponto { from { opacity: 0; transform: scale(3); } }
 @keyframes surge { from { opacity: 0; } }
 @keyframes enche { from { width: 0; } }
 @keyframes anel { from { stroke-dasharray: 0 314.2; } }
